@@ -1,6 +1,6 @@
 # Design: Renewly 1.0
 
-Cycle: full. Status: draft for Gate 2.
+Cycle: full. Status: structure, flows and rules approved 2026-12-29; look still to design.
 Audit: new product, nothing to reuse.
 Problem and task: a person sees what needs a decision, decides, and trusts the next reminder. The main risk is an app that lists dates without leading to an action.
 
@@ -20,12 +20,15 @@ Problem and task: a person sees what needs a decision, decides, and trusts the n
 4. **Subscribe from a calendar:** Settings -> create private link -> add to Google, Outlook or Apple -> can be replaced or switched off at any time.
 5. **Leave:** Settings -> export -> delete account -> type to confirm -> everything is removed.
 
-## Proposed rules
+## Rules
 - **Due soon** depends on the rhythm: 30 days for annual and one-time dates, 7 days for monthly ones. With 30 days for all, every monthly subscription would always be "due soon".
 - **Automatic renewal:** after the due date the item moves to its next occurrence and is recorded as "renewed automatically", not overdue.
 - **Month ends:** an item due on the 31st falls on the last day of shorter months, then returns to the 31st.
 - **Money:** totals are shown per currency; nothing is converted in 1.0. One-time costs are left out of recurring totals.
 - **Reminder already in the past** when an item is added: it is skipped, and the form says so.
+
+## Look, agreed so far
+Modern, confident and clear. New identity, light and dark themes. Phone for quick actions, desktop for the calendar and overview, equal care for both. Three directions to choose from before Gate 4.
 
 ## States
 Loading, empty, error, offline and success for each screen. The empty dashboard leads to the first item instead of showing zeros.

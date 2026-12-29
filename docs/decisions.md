@@ -13,7 +13,7 @@
 
 - Date: 2026-12-29. Status: Accepted by the user
 - Context: the owner wants $0 and no domain. Supabase's built-in email only reaches the project team, at 2 emails an hour. Brevo replaces free Gmail senders and warns of spam.
-- Decision: Google is the only sign-in. Reminders are shown in the app and in a private calendar feed.
+- Decision: Google is the only sign-in. Reminders are shown in the app and in a private calendar feed (browser push added by decision 6).
 - Alternatives: buy a domain before launch (reliable email, yearly cost); send from a Gmail account (low limits, may be locked).
 - Consequences: no password to store or reset. People without a Google account cannot join. The feed link must be secret and revocable. Reconsider when a domain is bought or if reminders are missed.
 - Evidence: https://supabase.com/docs/guides/auth/auth-smtp, https://help.brevo.com/hc/en-us/articles/14925263522578 (search summaries seen 2026-12-29; full pages to be read at Gate 3)
@@ -44,3 +44,12 @@
 - Alternatives: encrypted fields, which add risk without helping reminders.
 - Consequences: less harm if data leaks. Revisit with the document vault in 2.0.
 - Evidence: owner's source plans.
+
+## 6. Browser push in 1.0
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: without email, only a calendar feed would reach people outside the app, and it may update slowly.
+- Decision: add browser push to 1.0, with a basic installable app for iPhone.
+- Alternatives: calendar feed only; push in 1.1.
+- Consequences: permission is optional and asked only when useful. The app must work without it. Reconsider if the Gate 3 checks fail.
+- Evidence: none yet; cost, domain and iPhone behaviour are checked at Gate 3.

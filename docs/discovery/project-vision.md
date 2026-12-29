@@ -1,6 +1,6 @@
 # Renewly: project vision
 
-Status: Gate 1 approved 2026-12-29. Next: Gate 2, product direction (drafts in `docs/planning/implementation-roadmap.md` and `docs/design/renewly-1.0.md`).
+Status: Gate 2 approved 2026-12-29. Next: Gate 3, research and technical direction.
 
 ## Description
 A free, public web app that tracks what expires or renews, reminds people in time, and records what they did about it.
@@ -27,7 +27,7 @@ People in Canada, in English and French, managing their own obligations. Working
 ## Success measures
 | Measure | How | Target | Baseline |
 |---|---|---|---|
-| **Main:** due items handled on time | Occurrences marked renewed, cancelled or dismissed on or before the due date, divided by all occurrences that came due | Proposed 60%, to confirm at Gate 2 | Unknown; measured from launch |
+| **Main:** due items handled on time | Occurrences marked renewed, cancelled or dismissed on or before the due date, divided by all occurrences that came due | 60%, a starting target not based on data | Unknown; measured from launch |
 | Reminder reliability | Reminders delivered exactly once, within the agreed delay | Set at Gate 4 | Unknown |
 
 Items that renew by themselves are the weak point of the main measure: they need no action to continue. They count only when the user confirms the decision.
@@ -40,6 +40,7 @@ Items that renew by themselves are the weak point of the main measure: they need
 | Assumption | If wrong | How to check | Result |
 |---|---|---|---|
 | Calendar apps refresh feeds quickly and show alerts from them | Reminders arrive late or silently | Official docs, then a small test | Open, Gate 3 |
+| Browser push is free, needs no domain, and works on iPhone once the app is on the home screen | Weaker reminders outside the app | Official docs, then a test on a real phone | Open, Gate 3 |
 | Google sign-in can go public on a free hosting address | No public launch without a domain | Google's verification rules | Open, Gate 3 |
 | Free database tier is safe enough without managed backups | Data loss or downtime | Design an off-site backup with a tested restore | Open, Gate 3 |
 | Free hosting terms cover a free public product | Forced move or cost | Read the full terms | Open, Gate 3 |
