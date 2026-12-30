@@ -231,7 +231,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
           {[tracked.slice(0, 7), tracked.slice(7)].map((row, line) => (
             <ul key={line} className={`strip flex flex-wrap justify-center gap-2 ${line ? "strip-back" : ""}`}>
               {row.map((name) => (
-                <li key={name} className="flex items-center gap-3 rounded-full bg-surface px-6 py-3 text-h2 whitespace-nowrap">
+                <li key={name} className="flex items-center gap-3 rounded-full bg-surface px-6 py-3 text-h2">
                   <span aria-hidden className={line ? reminderMark : dueMark} />
                   {name}
                 </li>

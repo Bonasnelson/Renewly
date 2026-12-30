@@ -121,6 +121,9 @@ details[open] .plus {
       animation: sweep linear both;
       animation-timeline: view();
     }
+    .strip > li {
+      white-space: nowrap;
+    }
     .strip-back {
       animation-direction: reverse;
     }
