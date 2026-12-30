@@ -40,6 +40,10 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 33 | 1.1 database for packages A, C, D, E | coder-2 | `supabase/` (new migrations), `supabase/functions/` | Spec criteria A, C, D, E; two users separated | queued after 27 |
 | 34 | 1.1 screens: notice period, trials, states, templates, offline (A, E templates, F) | coder-1 | `app/[locale]/(app)/items/`, `app/[locale]/(app)/settings/`, `components/`, `public/sw.js`, `lib/`, `tests/` | Spec criteria A, E, F | queued after 29 and 33 |
 | 35 | 1.1 screens: forecast, import, bulk changes, day view (B, C, D, E) | coder-2 | dashboard, `app/[locale]/(app)/items/import/`, list selection, calendar page, `tests/` | Spec criteria B, C, D; reuse `lib/import` and `lib/forecast` | queued after 33 and 34 (both touch the items list) |
+| 36 | Release 2.0 specification | lead | `docs/specs/2026-12-30-release-2.0.md` | A spec per package; documents wait for their own design | done |
+| 37 | 2.0 packages A to F: database | coder-2 | `supabase/` | Spec criteria; two users separated | queued after 35 |
+| 38 | 2.0 packages A to F: screens | coder-1 | `app/`, `components/`, `messages/`, `lib/`, `tests/` | Spec criteria | queued after 34 and 37 |
+| 39 | 2.0 documents: privacy and security design | lead | `docs/architecture/` | Covers the points in spec G; reviewed by the owner before code | queued |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
