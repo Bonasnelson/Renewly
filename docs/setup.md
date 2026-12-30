@@ -150,3 +150,66 @@ GitHub runs the checks of `.github/workflows/checks.yml` on every push: lint, ty
 ### Check that sign-up is closed
 
 Run `node --env-file=.env.local scripts/check-signup.mjs` once for each project, the second time with a file that holds the live address and publishable key. It tries to sign up by email, phone and anonymously, and reports any account it managed to create.
+
+## 8. Backups
+
+`scripts/backup.sh` writes the accounts and data to one encrypted file. `scripts/restore.sh` puts it into a new, empty project: first the structure from `supabase/migrations/`, then the data. The automatic checks try both against the temporary database. **Enter no real data until you have restored a backup into an empty project yourself.**
+
+### The key pair, once
+
+On your computer (Git Bash): `gpg --quick-generate-key "renewly backup" default default never`, give it a passphrase, then `gpg --armor --export "renewly backup" > public.asc`. Keep the private half (`gpg --armor --export-secret-keys "renewly backup"`) offline in two places. **Without it the backups cannot be read by anyone.** The public half can only encrypt.
+
+### The nightly job
+
+Create a **private** repository holding `public.asc` and this file, `.github/workflows/backup.yml`. Add one secret, `DB_URL`: the live project's **session pooler** address (**Connect** > **Session pooler**), with the database password in it. Start it once by hand from the **Actions** tab. This file has not been run yet.
+
+```yaml
+name: Backup
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Bonasnelson/Renewly
+          path: app
+          persist-credentials: false
+      - name: Install the PostgreSQL 17 client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - run: mkdir out && bash app/scripts/backup.sh public.asc out
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+      # Kept 30 days and never committed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup
+          path: out/*.sql.gpg
+          retention-days: 30
+          if-no-files-found: error
+```
+
+GitHub emails you when the job fails. Once a month, download the newest backup to your computer.
+
+### Restore
+
+1. Create a new Supabase project (sections 1, 3 and 4). Do **not** run the migrations in it.
+2. Check out the code that was live when the backup was made.
+3. In Git Bash, with `psql` 17 and `gpg` installed: `DB_URL='<session pooler address>' bash scripts/restore.sh <backup file>`. Everything is applied, or nothing.
+
+### After a restore
+
+1. Set up the sign-up hook and the sign-up setting again (section 6), and the variables in Vercel (section 5).
+2. Sign in and look at your items.
+3. Tell users what was lost since the backup.
+
+Deleted accounts, calendar links, push devices and overdue reminders need their own steps here once those features exist (phases 3, 4 and 6).

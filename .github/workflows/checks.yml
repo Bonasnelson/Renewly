@@ -27,21 +27,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:scripts
+      - run: bash scripts/backup.test.sh
 
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.8.0
       - run: supabase start
       # Before the end-to-end tests, whose users would change what these tests count.
-      - name: Run the database tests
-        run: |
-          set -o pipefail
-          # A full log needs a GitHub login to read; the failing lines go on the run's summary as well.
-          supabase test db 2>&1 | tee "$RUNNER_TEMP/db.log" || {
-            lines=$(grep -aE 'ERROR|DETAIL|not ok|^# |Failed|Looks like|Result:' "$RUNNER_TEMP/db.log" | head -n 60 | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')
-            echo "::error title=Database tests::$lines"
-            exit 1
-          }
+      - run: bash scripts/report.sh "Database tests" supabase test db
 
       # These keys belong to the temporary database and vanish with it.
       - name: Point the tests at the temporary database
@@ -58,4 +51,6 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
       # Builds the production app first (playwright.config.ts), so this is the build check too.
-      - run: npm run test:e2e
+      - run: bash scripts/report.sh "End-to-end tests" npm run test:e2e
+      # Last: it empties the temporary database.
+      - run: bash scripts/report.sh "Backup and restore" bash scripts/restore-check.sh

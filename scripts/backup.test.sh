@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# backup.sh and restore.sh with the real gpg and stand-ins for pg_dump and psql. Run: bash scripts/backup.test.sh
+set -uo pipefail
+scripts=$(cd "$(dirname "$0")" && pwd)
+t=$(mktemp -d)
+export GNUPGHOME="$t/gnupg"
+trap 'gpgconf --kill gpg-agent 2>/dev/null; rm -rf "$t"' EXIT
+mkdir "$GNUPGHOME"
+chmod 700 "$GNUPGHOME" 2>/dev/null # gpg wants it private; Windows may refuse
+mkdir "$t/bin" "$t/out" "$t/migrations"
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' --quick-generate-key 'test@example.com' default default never 2>/dev/null
+gpg --armor --export > "$t/public.asc"
+
+cat > "$t/bin/pg_dump" <<'STUB'
+#!/usr/bin/env bash
+echo "COPY public.items (name) FROM stdin; -- made-up lease"
+[ -z "${DUMP_FAILS:-}" ]
+STUB
+cat > "$t/bin/psql" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *'count(*)'*) echo "${ACCOUNTS:-0}" ;;
+  *) cat > "$RECEIVED" ;;
+esac
+STUB
+chmod +x "$t/bin/pg_dump" "$t/bin/psql"
+export PATH="$t/bin:$PATH" DB_URL=made-up RECEIVED="$t/received.sql" MIGRATIONS="$t/migrations"
+printf -- '-- first' > "$MIGRATIONS/1.sql"
+printf 'create table second ();\n' > "$MIGRATIONS/2.sql"
+
+failures=0
+check() { # check "what should hold" command...
+  local what=$1; shift
+  if "$@" >/dev/null 2>&1; then echo "ok - $what"; else echo "not ok - $what"; failures=$((failures + 1)); fi
+}
+refused() { ! "$@"; }
+
+file=$(bash "$scripts/backup.sh" "$t/public.asc" "$t/out")
+check "a backup file is written" test -s "$file"
+check "it is not readable without the key" refused grep -a 'made-up lease' "$file"
+
+check "a failed dump reports failure" refused env DUMP_FAILS=1 bash "$scripts/backup.sh" "$t/public.asc" "$t"
+check "a failed dump leaves no file" refused ls "$t"/renewly-*
+
+check "a restore runs" bash "$scripts/restore.sh" "$file"
+# Both migrations in order, each on its own lines, then triggers off, then the data.
+printf -- '-- first\ncreate table second ();\n\nset session_replication_role = replica;\nCOPY public.items (name) FROM stdin; -- made-up lease\n' > "$t/expected.sql"
+check "the database receives structure, then data" diff "$t/expected.sql" "$RECEIVED"
+
+rm "$RECEIVED"
+check "a project with accounts is refused" refused env ACCOUNTS=1 bash "$scripts/restore.sh" "$file"
+check "and nothing is sent to it" test ! -e "$RECEIVED"
+head -c 100 "$file" > "$t/damaged.gpg"
+check "a damaged backup is refused" refused bash "$scripts/restore.sh" "$t/damaged.gpg"
+check "and nothing is sent to the database" test ! -e "$RECEIVED"
+
+[ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
