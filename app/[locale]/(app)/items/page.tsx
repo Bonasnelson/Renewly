@@ -31,6 +31,7 @@ export default async function ItemsPage({ params, searchParams }: Props) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lead min-[701px]:text-h1">{t("title")}</h1>
         <div className="flex flex-wrap gap-2">
+          <Link href={`/${locale}/items/templates`} className={button}>{t("templates.open")}</Link>
           <Link href={`/${locale}/items/import`} className={button}>{importing("open")}</Link>
           <Link href={`/${locale}/items/new`} className={primary}>{t("add")}</Link>
         </div>

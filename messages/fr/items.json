@@ -284,5 +284,36 @@
     "chosen": "choisi par vous",
     "how": "Comment le niveau de risque est calculé",
     "rule": "Un élément en retard est à risque élevé. Sinon, un point pour chacun : échéance dans 30 jours ou moins, aucun rappel à venir, catégorie importante (documents personnels, assurance, documents du véhicule). Aucun point : faible; un : moyen; deux ou plus : élevé. Le niveau que vous choisissez l’emporte."
+  },
+  "templates": {
+    "open": "Partir d’une liste",
+    "title": "Partir d’une liste",
+    "intro": "Cochez ce qui vous concerne et donnez la date de chaque élément. Le reste se modifie ensuite sur l’élément.",
+    "events": {
+      "move": "Déménagement",
+      "car": "Nouvelle voiture"
+    },
+    "names": {
+      "homeInsurance": "Assurance habitation",
+      "lease": "Renouvellement du bail ou de l’hypothèque",
+      "internet": "Forfait Internet",
+      "mailForwarding": "Réacheminement du courrier",
+      "parkingPermit": "Permis de stationnement",
+      "carInsurance": "Assurance auto",
+      "registration": "Immatriculation du véhicule",
+      "driversLicence": "Permis de conduire",
+      "carWarranty": "Garantie du véhicule",
+      "roadside": "Assistance routière"
+    },
+    "rhythm": {
+      "month": "Se répète tous les mois",
+      "year": "Se répète tous les ans",
+      "once": "Une seule date"
+    },
+    "date": "Date pour {name}",
+    "add": "Ajouter les éléments cochés",
+    "adding": "Ajout…",
+    "none": "Cochez au moins un élément.",
+    "wrongDate": "Choisissez une date à partir d’aujourd’hui."
   }
 }

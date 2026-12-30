@@ -284,5 +284,36 @@
     "chosen": "set by you",
     "how": "How the risk level is worked out",
     "rule": "An overdue item is high. Otherwise one point each for: due within 30 days, no reminder ahead, and an important category (personal documents, insurance, vehicle documents). No point is low, one is medium, two or more is high. A level you set wins."
+  },
+  "templates": {
+    "open": "Start from a list",
+    "title": "Start from a list",
+    "intro": "Tick what applies to you and give each one its date. You can change the rest on the item afterwards.",
+    "events": {
+      "move": "Moving home",
+      "car": "A new car"
+    },
+    "names": {
+      "homeInsurance": "Home insurance",
+      "lease": "Lease or mortgage renewal",
+      "internet": "Internet plan",
+      "mailForwarding": "Mail forwarding",
+      "parkingPermit": "Parking permit",
+      "carInsurance": "Car insurance",
+      "registration": "Vehicle registration",
+      "driversLicence": "Driver’s licence",
+      "carWarranty": "Car warranty",
+      "roadside": "Roadside assistance"
+    },
+    "rhythm": {
+      "month": "Repeats every month",
+      "year": "Repeats every year",
+      "once": "One date"
+    },
+    "date": "Date for {name}",
+    "add": "Add the ticked items",
+    "adding": "Adding…",
+    "none": "Tick at least one item.",
+    "wrongDate": "Choose a date, today or later."
   }
 }

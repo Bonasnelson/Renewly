@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import calendar from "../../messages/en/calendar.json" with { type: "json" };
 import dashboard from "../../messages/en/dashboard.json" with { type: "json" };
 import messages from "../../messages/en/import.json" with { type: "json" };
 import items from "../../messages/en/items.json" with { type: "json" };
@@ -108,4 +109,37 @@ test("a calendar file is checked, then its coming entries are added", async ({ p
   await clean(page);
   await page.getByRole("button", { name: "Save 1 item" }).click();
   await expect(page.getByRole("status")).toHaveText("1 item added.");
+});
+
+test("a ready list adds the ticked dates, and the timeline shows them", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "cards"));
+  const words = items.templates;
+  const soon = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+  const dateFor = (name: string) => page.getByLabel(words.date.replace("{name}", name));
+
+  await page.goto("/en/items");
+  await page.getByRole("link", { name: words.open }).click();
+  const car = page.getByRole("form", { name: words.events.car });
+  const add = car.getByRole("button", { name: words.add });
+  await add.click();
+  await expect(car.getByRole("alert")).toHaveText(words.none);
+
+  // Typing a date ticks its row; a ticked row without a date stops the whole list.
+  await dateFor(words.names.carInsurance).fill(soon);
+  await expect(car.getByRole("checkbox", { name: words.names.carInsurance })).toBeChecked();
+  const licence = car.getByRole("checkbox", { name: words.names.driversLicence });
+  await licence.check();
+  await add.click();
+  await expect(car.getByRole("alert")).toHaveText(words.wrongDate);
+  await expect(dateFor(words.names.carInsurance)).toHaveValue(soon);
+  await clean(page);
+  await licence.uncheck();
+  await add.click();
+  await expect(page.getByRole("status")).toHaveText("1 item added.");
+
+  await page.goto("/en/calendar");
+  await page.getByRole("link", { name: calendar.timeline.open }).click();
+  await expect(page.getByRole("heading", { level: 1, name: calendar.timeline.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: words.names.carInsurance }).first()).toBeVisible();
+  await clean(page);
 });

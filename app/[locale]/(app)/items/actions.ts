@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { isDate, parseCost, parseItem, todayIn, type Field } from "@/lib/items/items";
 import { parsePayment, recordPayment, removePayment } from "@/lib/items/money";
 import * as store from "@/lib/items/store";
+import { templateItems, type TemplateKey } from "@/lib/items/templates";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = {
@@ -156,4 +158,32 @@ export async function deletePayment(locale: string, occurrence: string): Promise
 export async function offlineItems() {
   const client = await createClient();
   return client ? store.readOfflineItems(client).catch(() => null) : null;
+}
+
+export type TemplateAnswer =
+  | { saved: number }
+  | { error: "none" | "activeLimit" | "totalLimit" | "rate" | "failed" }
+  | { error: "date"; keys: TemplateKey[] };
+
+/** Adds the ticked rows of a ready list, all or none. */
+export async function addTemplate(locale: string, event: string, data: FormData): Promise<TemplateAnswer> {
+  const client = await signedIn(locale);
+  try {
+    const [{ timezone, sets }, names] = await Promise.all([
+      store.readProfile(client),
+      getTranslations({ locale: known(locale), namespace: "items.templates.names" }),
+    ]);
+    const result = templateItems(event, data, { name: (key) => names(key), sets, today: todayIn(timezone) });
+    if ("error" in result) return result;
+    const { data: saved, error } = await client.rpc("import_items", { p_items: result.items });
+    if (error) {
+      const problem = store.problemOf(error);
+      return { error: problem === "activeLimit" || problem === "totalLimit" || problem === "rate" ? problem : "failed" };
+    }
+    revalidatePath("/[locale]/items", "layout");
+    return { saved: saved as number };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: "failed" };
+  }
 }
