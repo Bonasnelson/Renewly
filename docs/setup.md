@@ -132,3 +132,21 @@ In the Supabase table editor, open `allowed_emails` and insert a row with the ad
 2. Open [**Authentication > Users**](https://supabase.com/dashboard/project/_/auth/users) and delete the user. This cannot be undone.
 
 A device that is already signed in keeps working until its current access token expires ([reference](https://supabase.com/docs/guides/auth/managing-user-data)). If the person used both projects, do this in each.
+
+## 7. Automatic checks and release
+
+GitHub runs the checks of `.github/workflows/checks.yml` on every push: lint, types, tests, a temporary database and the end-to-end tests. The steps below are for the owner, after the first run that passes. None of them has been tried yet.
+
+### Block a failing release
+
+1. In Vercel: the project > **Settings** > **Deployment Checks** > **Add Checks** > **GitHub** > `checks`. Keep automatic production aliasing on. Whether the free plan offers this is not confirmed.
+2. Try it with a commit that fails on purpose: the live site must not change. "Force Promote" in Vercel skips the check.
+
+### Try a rollback once
+
+1. In Vercel, on the production deployment: **Instant Rollback** > **Confirm**. The free plan goes back one release only.
+2. Then **Manage** > select the newest release > **Confirm**. Without this, new pushes stay off the live address.
+
+### Check that sign-up is closed
+
+Run `node --env-file=.env.local scripts/check-signup.mjs` once for each project, the second time with a file that holds the live address and publishable key. It tries to sign up by email, phone and anonymously, and reports any account it managed to create.

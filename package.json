@@ -13,6 +13,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "check:signup": "node scripts/check-signup.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -1,0 +1,27 @@
+# The temporary database only: on a developer's computer and in the automatic checks.
+# The hosted projects are set in the Supabase dashboard (docs/setup.md), where email sign-in stays off.
+project_id = "renewly"
+
+[db]
+major_version = 17
+
+[db.seed]
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "http://localhost:3126"
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.rate_limit]
+# The end-to-end tests sign in many times from one address within minutes; the default is 30.
+sign_in_sign_ups = 1000
+
+# Test sign-in: the end-to-end tests cannot drive Google, so they use a password.
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/refuse_unlisted_email"

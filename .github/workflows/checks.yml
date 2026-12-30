@@ -1,0 +1,53 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Vercel and GitHub find this check by the job's name: renaming it silently drops the release gate.
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:scripts
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - run: supabase start
+      # Before the end-to-end tests, whose users would change what these tests count.
+      - run: supabase test db
+
+      # These keys belong to the temporary database and vanish with it.
+      - name: Point the tests at the temporary database
+        run: |
+          supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.secret_key=E2E_SUPABASE_SECRET_KEY |
+            grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|E2E_SUPABASE_SECRET_KEY)=' |
+            tr -d '"' > "$RUNNER_TEMP/e2e.env"
+          # Without all three, the tests would fall back to their stand-in and pass without a database.
+          test "$(grep -c '=.' "$RUNNER_TEMP/e2e.env")" -eq 3
+          cat "$RUNNER_TEMP/e2e.env" >> "$GITHUB_ENV"
+
+      - run: npx playwright install --with-deps chromium
+      # Builds the production app first (playwright.config.ts), so this is the build check too.
+      - run: npm run test:e2e
