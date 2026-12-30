@@ -33,6 +33,8 @@ prepare expected_table_rights as
     ('authenticated', 'public.reminders', 'SELECT'),
     ('authenticated', 'public.item_events', 'SELECT'),
     ('authenticated', 'public.item_list', 'SELECT'),
+    ('authenticated', 'public.notifications', 'SELECT'),
+    ('authenticated', 'public.push_devices', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
@@ -50,6 +52,20 @@ prepare expected_function_rights as
     ('authenticated', 'public.delete_item(uuid, integer)'),
     ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
     ('authenticated', 'public.renew_due_items()'),
+    ('authenticated', 'public.snooze_reminder(uuid, date, time without time zone)'),
+    ('authenticated', 'public.move_reminder(uuid, date, time without time zone, boolean)'),
+    ('authenticated', 'public.mark_notification_read(uuid)'),
+    ('authenticated', 'public.mark_all_notifications_read()'),
+    ('authenticated', 'public.add_push_device(text, text, text, text, boolean)'),
+    ('authenticated', 'public.remove_push_device(uuid, text)'),
+    ('authenticated', 'public.send_test_message(uuid)'),
+    ('authenticated', 'public.decline_push_offer()'),
+    ('service_role', 'public.claim_push_deliveries(integer)'),
+    ('service_role', 'public.record_push_delivery(uuid, text)'),
+    ('anon', 'public.health()'),
+    ('authenticated', 'public.health()'),
+    ('anon', 'public.report_error(text, text, text)'),
+    ('authenticated', 'public.report_error(text, text, text)'),
     ('supabase_auth_admin', 'public.refuse_unlisted_email(jsonb)');
 
 select set_eq('table_rights', 'expected_table_rights', 'table rights are exactly the expected ones');
