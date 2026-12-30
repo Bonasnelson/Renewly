@@ -1,0 +1,85 @@
+// Stands in for Supabase where Docker is missing: only the calls the app and the tests make.
+// It checks no rights; the database's own tests do that.
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+
+const users = new Map(); // by email
+const sessions = new Map(); // by access token
+
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+
+function session(user) {
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  // HS256: the client then asks /auth/v1/user instead of checking the signature itself.
+  const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: user.id, exp, jti: randomUUID() })}.${"s".repeat(43)}`;
+  sessions.set(token, user);
+  return {
+    access_token: token,
+    refresh_token: randomUUID(),
+    expires_in: 3600,
+    expires_at: exp,
+    token_type: "bearer",
+    user: publicUser(user),
+  };
+}
+
+const publicUser = ({ id, email }) => ({ id, email, aud: "authenticated" });
+
+function answer(method, path, body, token) {
+  const user = sessions.get(token);
+  if (path === "/health") return [200, {}];
+
+  if (path === "/auth/v1/admin/users" && method === "POST") {
+    if (users.has(body.email)) return [422, { error_code: "email_exists", msg: "already registered" }];
+    const created = {
+      id: randomUUID(),
+      email: body.email,
+      password: body.password,
+      profile: { language: "en", timezone: "America/Toronto", theme: "system", saved_at: null },
+    };
+    users.set(created.email, created);
+    return [200, publicUser(created)];
+  }
+  if (path === "/auth/v1/token") {
+    const found = users.get(body.email);
+    if (found && found.password === body.password) return [200, session(found)];
+    // A Google token lands here too and is always refused.
+    return [400, { error_code: "invalid_credentials", msg: "refused" }];
+  }
+  if (path === "/auth/v1/user") {
+    return user ? [200, publicUser(user)] : [403, { error_code: "session_not_found", msg: "no session" }];
+  }
+  if (path === "/auth/v1/logout") {
+    sessions.delete(token);
+    return [204];
+  }
+  if (path === "/rest/v1/profiles") return [200, user ? [user.profile] : []];
+  if (path === "/rest/v1/rpc/save_profile" && user) {
+    if (!Intl.supportedValuesOf("timeZone").includes(body.timezone)) {
+      return [400, { code: "22023", message: "unknown timezone" }];
+    }
+    Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
+    return [204];
+  }
+  return [404, { message: `not faked: ${method} ${path}` }];
+}
+
+createServer((request, response) => {
+  let text = "";
+  request.on("data", (chunk) => (text += chunk));
+  request.on("end", () => {
+    let status, value;
+    try {
+      [status, value] = answer(
+        request.method,
+        new URL(request.url, "http://fake").pathname,
+        text ? JSON.parse(text) : {},
+        request.headers.authorization?.replace("Bearer ", ""),
+      );
+    } catch (error) {
+      [status, value] = [500, { message: String(error) }];
+    }
+    response.writeHead(status, { "content-type": "application/json" });
+    response.end(value === undefined ? "" : JSON.stringify(value));
+  });
+}).listen(54998, "127.0.0.1");

@@ -1,0 +1,85 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { signIn, test, testUser } from "./helpers";
+
+// Every screen, in both languages. A new screen joins the list.
+const open = ["/en", "/fr", "/en?signin=listed", "/en/privacy", "/fr/privacy"];
+const closed = ["/en/items", "/fr/items", "/en/settings", "/fr/settings"];
+
+async function visit(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (/^\/(en|fr)(\?|$)/.test(path)) await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
+}
+
+/** Automatic accessibility check in both themes, and no sideways scrolling. */
+async function check(page: Page, path: string) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await visit(page, path);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect
+      .soft(
+        violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target.join(" ")).join(", ")}`),
+        `${path} ${colorScheme}`,
+      )
+      .toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect.soft(overflow, `${path} ${colorScheme} overflow`).toBeLessThanOrEqual(0);
+  }
+}
+
+/** Tab reaches every control, and each one shows where the focus is. */
+async function checkKeyboard(page: Page, path: string) {
+  await visit(page, path);
+  const controls = page.locator("a[href]:visible, button:enabled:visible, select:visible, input:visible");
+  const count = await controls.count();
+  await controls.evaluateAll((all) => all.forEach((control, i) => control.setAttribute("data-control", String(i))));
+  const reached = new Set<string>();
+  for (let press = 0; press < count + 3; press++) {
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => {
+      const element = document.activeElement;
+      const id = element?.getAttribute("data-control");
+      return id == null ? null : { id, outline: getComputedStyle(element!).outlineStyle };
+    });
+    if (!focused) continue;
+    reached.add(focused.id);
+    expect.soft(focused.outline, `${path} control ${focused.id} focus outline`).not.toBe("none");
+  }
+  expect.soft(reached.size, `${path} controls reached by Tab`).toBe(count);
+}
+
+test("public screens: accessibility and width", async ({ page }) => {
+  for (const path of open) await check(page, path);
+});
+
+test("public screens: keyboard", async ({ page }) => {
+  for (const path of open) await checkKeyboard(page, path);
+});
+
+test("signed-in screens: accessibility, width and keyboard", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "screens"));
+  for (const path of closed) {
+    await check(page, path);
+    await checkKeyboard(page, path);
+  }
+});
+
+test("installs with its name and icons", async ({ page, request }) => {
+  await visit(page, "/en");
+  const href = await page.locator('link[rel="manifest"]').first().getAttribute("href");
+  const manifest = await (await request.get(href!)).json();
+  expect(manifest.name).toBe("Renewly");
+  expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
+    expect.arrayContaining(["192x192", "512x512"]),
+  );
+  const apple = await page.locator('link[rel="apple-touch-icon"]').first().getAttribute("href");
+  for (const src of [...manifest.icons.map((icon: { src: string }) => icon.src), apple!]) {
+    const icon = await request.get(src);
+    expect(icon.status(), src).toBe(200);
+    expect(icon.headers()["content-type"], src).toContain("image/png");
+  }
+});
