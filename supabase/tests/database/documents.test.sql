@@ -13,7 +13,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(33);
+select plan(34);
 
 select results_eq(
   $$ select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'documents' $$,
@@ -123,6 +123,18 @@ select results_eq($$ select path from public.sweep_documents() $$,
 reset role;
 select is((select count(*) from public.documents where user_id = '00000000-0000-0000-0000-00000000000b'),
   8::bigint, 'only the old reservations are dropped');
+
+-- A still has one file without a row, and nine places beside it.
+insert into public.items (id, user_id, name, category, due_type, currency, anchor_day) values
+  ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-00000000000a', 'Car', 'other', 'expiration', 'CAD', 1);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select public.reserve_document('00000000-0000-0000-0000-0000000000a2', 'm' || n, 'image/png', 10)
+  from generate_series(1, 9) n;
+select throws_ok($$ select public.reserve_document('00000000-0000-0000-0000-0000000000a2',
+  'tenth', 'image/png', 10) $$, 'RN015', null, 'a file waiting for the sweep still takes a place');
+reset role;
+delete from public.documents where user_id = '00000000-0000-0000-0000-00000000000a';
 
 -- Storage as a whole.
 set local role anon;

@@ -12,7 +12,7 @@ Table `document_events`, read by its owner only, kept 12 months: `id`, `user_id`
 
 | Function | Who | What it does | Errors |
 |---|---|---|---|
-| `reserve_document(p_item_id uuid, p_name text, p_type text, p_size integer) returns uuid` | signed in | Reserves one of 10 places | `P0002` not your item, `22023` bad name, type or size, `RN015` already 10 files, `RN016` all storage in use (700 MB) |
+| `reserve_document(p_item_id uuid, p_name text, p_type text, p_size integer) returns uuid` | signed in | Reserves one of 10 places; a stored file waiting for the sweep still takes one | `P0002` not your item, `22023` bad name, type or size, `RN015` already 10 files, `RN016` all storage in use (700 MB) |
 | `document_stored(p_id uuid)` | signed in | Sets `stored_at` once the object exists; logs `added` | `P0002` |
 | `delete_document(p_id uuid)` | signed in | Removes the row; logs `deleted` if it was stored. The caller removes the object first | `P0002` |
 | `note_document_download(p_id uuid)` | signed in | Logs `downloaded` | `P0002` |

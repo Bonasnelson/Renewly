@@ -94,7 +94,13 @@ begin
     or p_size is null or p_size not between 1 and 4194304 then
     raise exception 'not a file that can be attached' using errcode = '22023';
   end if;
-  if (select count(*) from public.documents d where d.user_id = owner) >= 10 then
+  -- A file that lost its row takes a place until the sweep: deleting rows, or their item, would
+  -- otherwise let one account fill the storage.
+  if (select count(*) from public.documents d where d.user_id = owner)
+    + (select count(*) from storage.objects o
+      where o.bucket_id = 'documents' and o.name like owner::text || '/%'
+        and not exists (select 1 from public.documents d
+          where o.name = d.user_id::text || '/' || d.id::text)) >= 10 then
     raise exception 'already 10 files' using errcode = 'RN015';
   end if;
   -- Places reserved and not yet filled count too.
