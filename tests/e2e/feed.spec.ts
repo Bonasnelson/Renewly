@@ -17,7 +17,7 @@ test("the calendar link is shown once, replaced, removed, and one item downloads
 
   await page.goto("/en/settings");
   await page.getByRole("button", { name: feed.make }).click();
-  await expect(address).toHaveValue(/\/feed\/[0-9a-f]{32}\.ics$/);
+  await expect(address).toHaveValue(/\/feed\/[0-9a-f]{64}\.ics$/);
   const first = await address.inputValue();
   await page.getByRole("button", { name: feed.copy, exact: true }).click();
   await expect(page.getByText(feed.copied)).toBeVisible();

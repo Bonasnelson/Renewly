@@ -18,7 +18,8 @@ export function answerFeed(user, method, path, body) {
   if (path === "/rest/v1/feed_links") return [200, user.feedMadeAt ? [{ created_at: user.feedMadeAt }] : []];
   if (path === "/rest/v1/rpc/create_feed_link") {
     revoke(user);
-    const secret = randomUUID().replaceAll("-", "");
+    // Two, like the database: 64 characters.
+    const secret = (randomUUID() + randomUUID()).replaceAll("-", "");
     secrets.set(secret, user);
     user.feedMadeAt = new Date().toISOString();
     return [200, secret];
