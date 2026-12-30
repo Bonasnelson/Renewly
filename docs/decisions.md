@@ -116,3 +116,12 @@
 - Alternatives: test first, which delays the start.
 - Consequences: problems with the add form show up later, when it is costlier to change.
 - Evidence: `docs/planning/implementation-roadmap.md`
+
+## 14. The calendar feed address may appear in the host's request logs
+
+- Date: 2026-12-30. Status: Accepted by the lead; the owner can overrule
+- Context: the phase 4 spec says the address is never written to our logs. A calendar app can only send the secret inside the address, and the host records request paths.
+- Decision: our code never logs it. The privacy page says that the host's request logs do, and Settings lets the user replace or remove the address.
+- Alternatives: no subscription feed, only single downloads, which drops the automatic updates.
+- Consequences: anyone who can read the host's logs could read a person's feed until it is replaced.
+- Evidence: `app/feed/[file]/route.ts`
