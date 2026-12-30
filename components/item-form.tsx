@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { saveItem, type FormState } from "@/app/[locale]/(app)/items/actions";
 import {
   categories,
@@ -52,6 +52,8 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
   const [unit, setUnit] = useState<Unit>(item?.recurrence_unit ?? "month");
   const [autoRenew, setAutoRenew] = useState(item?.auto_renew ?? false);
   const [anchor, setAnchor] = useState("");
+  // Before the page is interactive, Save would reload it and lose what was typed.
+  const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   const [result, save, saving] = useActionState(
     async (_: (FormState & { date: string }) | null, data: FormData) => {
@@ -233,7 +235,7 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
       </p>
       <div className="flex flex-wrap justify-end gap-2">
         <Link href={item ? `/${locale}/items/${item.id}` : `/${locale}/items`} className={button}>{t("cancel")}</Link>
-        <button type="submit" disabled={saving} className={primary}>{saving ? t("saving") : t("save")}</button>
+        <button type="submit" disabled={!ready || saving} className={primary}>{saving ? t("saving") : t("save")}</button>
       </div>
     </form>
   );
