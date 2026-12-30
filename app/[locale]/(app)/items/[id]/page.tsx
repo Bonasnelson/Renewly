@@ -6,12 +6,14 @@ import { ItemHistory } from "@/components/item-history";
 import { ItemOutcomes } from "@/components/item-outcomes";
 import { ItemReminders } from "@/components/item-reminders";
 import { ItemChecklist } from "@/components/item-checklist";
+import { ItemFiles } from "@/components/item-files";
 import { ItemList } from "@/components/item-list";
 import { ItemMoney } from "@/components/item-money";
 import { LoadFailed } from "@/components/item-load-failed";
 import { PushOffer } from "@/components/push-offer";
 import { button, tile } from "@/components/item-styles";
 import { CategoryMark } from "@/components/category-mark";
+import { readDocuments } from "@/lib/documents/store";
 import { riskLevel } from "@/lib/dashboard/priorities";
 import { readCustom, readValues } from "@/lib/items/custom";
 import { daysBetween, filterQuery, parseFilters, todayIn } from "@/lib/items/items";
@@ -97,6 +99,8 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
   // Apart from the rest: the item stays usable when these cannot be read.
   const money = await readMoney(client, id).catch(() => null);
   const checklist = await readChecklist(client, id).catch(() => null);
+  // Null also before the files have their tables: the section is then not there.
+  const documents = await readDocuments(client, id).catch(() => null);
   const custom = await Promise.all([readCustom(client), readValues(client, id)]).catch(() => null);
   const days = daysBetween(todayIn(profile.timezone), item.due_date);
   const date = (value: string, style: "long" | "medium") =>
@@ -195,6 +199,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
       )}
       {/* Nothing is offered when the steps cannot be read: an empty list would invite doubles. */}
       {checklist && <ItemChecklist key={`checklist-${item.id}`} itemId={item.id} list={checklist} />}
+      {documents && <ItemFiles key={`files-${item.id}`} locale={locale} itemId={item.id} {...documents} />}
       <ItemHistory locale={locale} item={item} events={events} timezone={profile.timezone} />
     </section>
   );

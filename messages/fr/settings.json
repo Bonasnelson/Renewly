@@ -121,7 +121,7 @@
     "intro": "Supprime votre compte et tout ce qu’il contient.",
     "open": "Supprimer le compte",
     "question": "Supprimer votre compte ?",
-    "text": "Vos éléments, dates, rappels, historique et appareils sont supprimés immédiatement. Cette action est irréversible. Les copies de sauvegarde expirent dans un délai de 30 jours.",
+    "text": "Vos éléments, fichiers joints, dates, rappels, historique et appareils sont supprimés immédiatement. Cette action est irréversible. Les copies de sauvegarde expirent dans un délai de 30 jours. Le téléchargement des données ne contient pas vos fichiers.",
     "export": "Télécharger d’abord vos données",
     "type": "Saisissez {word} pour confirmer",
     "word": "SUPPRIMER",

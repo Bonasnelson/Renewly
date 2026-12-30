@@ -38,5 +38,9 @@
   "google": {
     "title": "Your Google account",
     "body": "If you lose it, Renewly cannot give you access again, because we could not check who is asking. Download your data from time to time."
+  },
+  "files": {
+    "title": "Attached files",
+    "body": "Only if you attach one. We keep the file, its name, type and size, and when it was added, downloaded or deleted; that record is deleted after 12 months. Files are stored in Canada by Supabase. The owner of Renewly can technically open them. They are not scanned for viruses and are not backed up: keep your original. Do not add identity documents."
   }
 }

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PublicHeader } from "@/components/public-header";
 
-const sections = ["who", "what", "why", "where", "push", "calendar", "keep", "rights", "google"] as const;
+const sections = ["who", "what", "why", "where", "files", "push", "calendar", "keep", "rights", "google"] as const;
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

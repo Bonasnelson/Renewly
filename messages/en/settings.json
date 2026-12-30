@@ -121,7 +121,7 @@
     "intro": "Removes your account and everything in it.",
     "open": "Delete account",
     "question": "Delete your account?",
-    "text": "Your items, dates, reminders, history and devices are removed at once. This cannot be undone. Copies in backups expire within 30 days.",
+    "text": "Your items, attached files, dates, reminders, history and devices are removed at once. This cannot be undone. Copies in backups expire within 30 days. The data download does not contain your files.",
     "export": "Download your data first",
     "type": "Type {word} to confirm",
     "word": "DELETE",

@@ -19,7 +19,7 @@
   "reminderDaysHint": "Jusqu’à 10 nombres, par exemple 30, 7. Ils remplacent les rappels des éléments.",
   "apply": "Appliquer",
   "deleteTitle": "{count, plural, one {Supprimer # élément ?} other {Supprimer # éléments ?}}",
-  "deleteBody": "Leur historique et leurs rappels sont aussi supprimés. Cette action est irréversible.",
+  "deleteBody": "Leur historique et leurs rappels sont aussi supprimés. Cette action est irréversible. Les fichiers joints sont aussi supprimés.",
   "archiveTitle": "{count, plural, one {Archiver # élément ?} other {Archiver # éléments ?}}",
   "archiveBody": "Leurs rappels s’arrêtent. Vous pourrez restaurer un élément plus tard.",
   "keep": "Annuler",

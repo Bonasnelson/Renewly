@@ -59,7 +59,7 @@
   "restore": "Restaurer",
   "delete": "Supprimer",
   "deleteTitle": "Supprimer {name} ?",
-  "deleteBody": "Son historique et ses rappels seront aussi supprimés. C’est définitif. Pour garder l’historique, archivez-le plutôt.",
+  "deleteBody": "Son historique et ses rappels seront aussi supprimés. C’est définitif. Pour garder l’historique, archivez-le plutôt. Les fichiers joints sont aussi supprimés.",
   "keep": "Retour",
   "ended": "Terminé",
   "archived": "Archivé",
@@ -315,5 +315,32 @@
     "adding": "Ajout…",
     "none": "Cochez au moins un élément.",
     "wrongDate": "Choisissez une date à partir d’aujourd’hui."
+  },
+  "files": {
+    "title": "Fichiers",
+    "none": "Aucun fichier joint.",
+    "choose": "PDF, JPEG ou PNG, 4 Mo au maximum",
+    "attach": "Joindre le fichier",
+    "working": "En cours…",
+    "warnings": "N’ajoutez pas de passeport, de permis ni d’autre pièce d’identité. Les fichiers ne sont pas analysés contre les virus. Gardez votre original : un fichier perdu ne peut pas être récupéré.",
+    "used": "{used} fichiers sur {limit} utilisés dans votre compte.",
+    "download": "Télécharger",
+    "downloadName": "Télécharger {name}",
+    "delete": "Supprimer",
+    "deleteName": "Supprimer {name}",
+    "deleteTitle": "Supprimer {name} ?",
+    "deleteBody": "Le fichier ne pourra pas être récupéré.",
+    "keep": "Le garder",
+    "problems": {
+      "none": "Choisissez d’abord un fichier.",
+      "empty": "Ce fichier est vide.",
+      "too-large": "Ce fichier dépasse 4 Mo.",
+      "type": "Seuls les fichiers PDF, JPEG et PNG peuvent être joints.",
+      "full": "Votre compte contient déjà 10 fichiers. Supprimez-en un pour en joindre un autre.",
+      "storage": "Renewly n’a plus de place pour d’autres fichiers pour le moment.",
+      "gone": "Cet élément n’existe plus.",
+      "rate": "Trop de changements en peu de temps. Réessayez dans quelques minutes.",
+      "failed": "Cela n’a pas fonctionné. Réessayez."
+    }
   }
 }

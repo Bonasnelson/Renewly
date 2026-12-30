@@ -59,7 +59,7 @@
   "restore": "Restore",
   "delete": "Delete",
   "deleteTitle": "Delete {name}?",
-  "deleteBody": "Its history and reminders go too. This cannot be undone. To keep the history, archive it instead.",
+  "deleteBody": "Its history and reminders go too. This cannot be undone. To keep the history, archive it instead. Attached files are deleted too.",
   "keep": "Back",
   "ended": "Ended",
   "archived": "Archived",
@@ -315,5 +315,32 @@
     "adding": "Adding…",
     "none": "Tick at least one item.",
     "wrongDate": "Choose a date, today or later."
+  },
+  "files": {
+    "title": "Files",
+    "none": "No file is attached.",
+    "choose": "PDF, JPEG or PNG, up to 4 MB",
+    "attach": "Attach file",
+    "working": "Working…",
+    "warnings": "Do not add passports, licences or other identity documents. Files are not scanned for viruses. Keep your original: a lost file cannot be brought back.",
+    "used": "{used} of {limit} files used in your account.",
+    "download": "Download",
+    "downloadName": "Download {name}",
+    "delete": "Delete",
+    "deleteName": "Delete {name}",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "The file cannot be brought back.",
+    "keep": "Keep it",
+    "problems": {
+      "none": "Choose a file first.",
+      "empty": "That file is empty.",
+      "too-large": "That file is over 4 MB.",
+      "type": "Only PDF, JPEG and PNG files can be attached.",
+      "full": "Your account already holds 10 files. Delete one to attach another.",
+      "storage": "Renewly has no room for more files at the moment.",
+      "gone": "This item no longer exists.",
+      "rate": "Too many changes in a short time. Try again in a few minutes.",
+      "failed": "That did not work. Try again."
+    }
   }
 }

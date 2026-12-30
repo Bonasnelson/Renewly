@@ -19,7 +19,7 @@
   "reminderDaysHint": "Up to 10 numbers, for example 30, 7. They replace the reminders the items have.",
   "apply": "Apply",
   "deleteTitle": "{count, plural, one {Delete # item?} other {Delete # items?}}",
-  "deleteBody": "Their history and reminders are removed too. This cannot be undone.",
+  "deleteBody": "Their history and reminders are removed too. This cannot be undone. Attached files are deleted too.",
   "archiveTitle": "{count, plural, one {Archive # item?} other {Archive # items?}}",
   "archiveBody": "Their reminders stop. You can restore an item later.",
   "keep": "Cancel",

@@ -38,5 +38,9 @@
   "google": {
     "title": "Votre compte Google",
     "body": "Si vous le perdez, Renewly ne pourra pas vous redonner accès, faute de pouvoir vérifier qui le demande. Téléchargez vos données de temps à autre."
+  },
+  "files": {
+    "title": "Fichiers joints",
+    "body": "Seulement si vous en joignez un. Nous conservons le fichier, son nom, son type et sa taille, et le moment où il a été ajouté, téléchargé ou supprimé ; ce registre est effacé après 12 mois. Les fichiers sont stockés au Canada par Supabase. Le propriétaire de Renewly peut techniquement les ouvrir. Ils ne sont pas analysés contre les virus et ne sont pas sauvegardés : gardez votre original. N’ajoutez pas de pièces d’identité."
   }
 }

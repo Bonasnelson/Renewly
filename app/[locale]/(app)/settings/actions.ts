@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { removeFiles } from "@/lib/documents/store";
 import { parseNamedSet } from "@/lib/items/items";
 import { deleteNamedSet, isId, saveNamedSet, type SetProblem } from "@/lib/items/store";
 import { confirms, deleteEverything, saveProfile, signOutAll, signOutHere, type SaveResult } from "@/lib/settings/settings";
@@ -52,7 +53,8 @@ export async function deleteAccount(locale: string, typed: string): Promise<"fai
   // Checked here too, so no stray call deletes an account.
   if (!confirms(typed, t("word"))) return "failed";
   const client = await createClient();
-  if (!client || !(await deleteEverything(client))) return "failed";
+  // The files first: once the account is gone, nobody could remove them.
+  if (!client || !(await removeFiles(client).catch(() => false)) || !(await deleteEverything(client))) return "failed";
   redirect(`/${known(locale)}?account=deleted`);
 }
 
