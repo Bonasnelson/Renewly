@@ -15,24 +15,40 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
   ('00000000-0000-0000-0000-00000000000b', 'b@example.com', '{"timezone":"America/Toronto"}');
 insert into public.allowed_emails (address) values ('A@example.com'), ('b@example.com');
 
--- One item, device and calendar link each.
+-- One item, device and calendar link each, and for A a row in every table of release 2.0.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated","email":"a@example.com"}';
+select public.save_category('00000000-0000-0000-0000-000000000301', 'Home of A', 'teal', 'home');
+select public.save_field('00000000-0000-0000-0000-000000000401', 'Floor of A', 'text');
 select public.add_item(
   p_id => '00000000-0000-0000-0000-000000000101', p_name => 'Lease of A',
   p_category => 'other', p_due_type => 'renewal', p_due_date => '2091-01-31',
-  p_reminders => '[{"days_before":30}]'
+  p_cost => 10, p_reminders => '[{"days_before":30}]',
+  p_terms => '{"custom_category_id":"00000000-0000-0000-0000-000000000301","fields":{"00000000-0000-0000-0000-000000000401":"second"}}'
 );
+select public.save_reminder_set('00000000-0000-0000-0000-000000000501', 'Set of A', '{30}');
+select public.save_rule('00000000-0000-0000-0000-000000000601', 30, false);
+select public.save_step('00000000-0000-0000-0000-000000000701', '00000000-0000-0000-0000-000000000101', 'Step of A');
+select public.tick_step('00000000-0000-0000-0000-000000000701', o.id, true),
+  public.record_payment(o.id, 10, '2026-01-01')
+  from public.occurrences o where o.item_id = '00000000-0000-0000-0000-000000000101';
 select public.add_push_device('https://fcm.googleapis.com/fcm/send/device-a', repeat('a', 87),
   repeat('b', 22), 'Phone of A');
 select public.create_feed_link();
+select public.note_export();
+-- Only the job writes what a rule did.
+reset role;
+insert into public.rule_runs (rule_id, user_id, item_id, occurrence_id, due_date, run_on)
+  select '00000000-0000-0000-0000-000000000601', o.user_id, o.item_id, o.id, o.due_date, '2091-01-01'
+  from public.occurrences o where o.item_id = '00000000-0000-0000-0000-000000000101';
+set local role authenticated;
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated","email":"b@example.com"}';
 select public.add_item(
@@ -42,6 +58,8 @@ select public.add_item(
 );
 select public.add_push_device('https://fcm.googleapis.com/fcm/send/device-b', repeat('a', 87),
   repeat('b', 22), 'Phone of B');
+select public.save_category('00000000-0000-0000-0000-000000000302', 'Home of B', 'teal', 'home');
+select public.save_step('00000000-0000-0000-0000-000000000702', '00000000-0000-0000-0000-000000000201', 'Step of B');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated","email":"a@example.com"}';
 
@@ -64,8 +82,15 @@ select is(
   'and their devices'
 );
 select ok(
-  public.export_data()::text !~ '(fcm\.googleapis|aaaaaaaa|secret|state_before|Lease of B|user_id)',
+  public.export_data()::text !~ '(fcm\.googleapis|aaaaaaaa|secret|state_before|of B|user_id)',
   'no push address, key, secret or other user is in it'
+);
+select is_empty(
+  $$ select k from unnest(array['reminder_sets', 'price_changes', 'payments', 'categories',
+      'extra_fields', 'extra_values', 'rules', 'rule_history', 'checklist_steps', 'checklist_ticks',
+      'account_events']) k
+    where coalesce(jsonb_array_length(public.export_data() -> k), 0) = 0 $$,
+  'every list of release 2.0 is in it'
 );
 select throws_ok('select * from public.deletions', '42501', null, 'deletions are closed to users');
 
