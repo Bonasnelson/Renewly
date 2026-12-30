@@ -132,10 +132,10 @@ export default async function SignInPage({ params, searchParams }: Props) {
           ))}
         </nav>
         <div className="flex items-center gap-1.5">
-          <a href={`/${other}`} lang={other} hrefLang={other} className={`${pill} border-[1.5px] border-control max-[420px]:px-3`}>
+          <a href={`/${other}`} lang={other} hrefLang={other} className={`${pill} border-[1.5px] border-control whitespace-nowrap max-[420px]:px-3 max-[360px]:text-small`}>
             {common("switchLanguage")}
           </a>
-          <a href="#sign-in" className={`${pill} bg-text text-background max-[420px]:px-3`}>
+          <a href="#sign-in" className={`${pill} bg-text text-background whitespace-nowrap max-[420px]:px-3 max-[360px]:text-small`}>
             {t("nav.signIn")}
           </a>
         </div>
@@ -310,7 +310,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
         </section>
       </main>
 
-      <footer className="mt-12 overflow-clip">
+      <footer className="mt-12 overflow-x-clip">
         <nav aria-label={t("footer.label")} className="flex flex-wrap gap-2 border-t border-border pt-4">
           <a href={`/${locale}/privacy`} className={`${pill} border-[1.5px] border-control`}>
             {t("footer.privacy")}
