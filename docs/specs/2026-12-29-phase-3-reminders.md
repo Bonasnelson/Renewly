@@ -10,7 +10,9 @@ Three steps, each tested before the next. **A**, the database: tables, functions
 
 The job lives in a private schema and runs every 5 minutes, in the order given in "Reminder delivery". It does its database work in one transaction, so a run that fails leaves nothing half sent.
 
-Before step A: confirm in the current Supabase documentation that scheduled jobs and calls from the database to a function are available on the free plan. Before step B: choose the push library from current documentation.
+Checked on 2026-12-29, nothing run yet:
+- **Schedule:** Supabase documents calling a function on a schedule with `pg_cron` and `pg_net` ([guide](https://supabase.com/docs/guides/functions/schedule-functions)). No official page found that states which plans allow it: confirm in the test project before step A. `pg_net` does not return the response to the job, so `send-push` records each result itself.
+- **Push library:** `web-push` 4.0.0 (MPL-2.0, released 2026-11-06), used only to build the request (`generateRequestDetails`); our own `fetch` sends it, with no redirects and a time limit. It relies on Node cryptography, so step B starts by sending one message from the function. If that fails, use `@negrel/webpush` 0.5.0.
 
 ## Files and interfaces
 - Tables: `notifications`, `push_devices`, `push_deliveries`, `job_runs`, `app_errors`; new column in `profiles` for "push offer declined at".
