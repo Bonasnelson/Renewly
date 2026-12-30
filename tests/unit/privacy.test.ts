@@ -31,3 +31,10 @@ test.each(routing.locales)("%s: without an address, no placeholder reaches visit
   expect(page).not.toMatch(/\[|\{contact\}/);
   expect(page).toContain((locale === "fr" ? fr : en).who.noContact.slice(-20));
 });
+
+test.each(routing.locales)("%s: every section of the policy is on the page", async (locale) => {
+  const page = await html(locale);
+  const messages: Record<string, unknown> = locale === "fr" ? fr : en;
+  const sections = Object.values(messages).filter((value) => typeof value === "object") as { title: string }[];
+  for (const { title } of sections) expect(page).toContain(`>${title}</h2>`);
+});

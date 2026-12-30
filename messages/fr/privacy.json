@@ -1,6 +1,6 @@
 {
   "title": "Politique de confidentialité",
-  "version": "Première version. Renewly s’adresse aux personnes de 14 ans et plus.",
+  "version": "Mise à jour le 30 décembre 2026. Renewly s’adresse aux personnes de 14 ans et plus.",
   "back": "Retour à la connexion",
   "who": {
     "title": "Responsable",
@@ -9,22 +9,34 @@
   },
   "what": {
     "title": "Ce que nous recueillons",
-    "body": "Votre nom, votre courriel et votre numéro de compte Google, ainsi que votre langue, votre fuseau horaire et votre thème. Google transmet aussi l’adresse d’une image, que nous n’utilisons pas. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité."
+    "body": "De Google : votre nom, votre courriel, votre numéro de compte et l’adresse d’une image que nous n’utilisons pas. De vous : vos réglages, vos éléments et leurs dates et, si vous les saisissez, le coût, la description et les notes. De votre utilisation : vos rappels, vos notifications et ce que vous avez fait à chaque date. Les éléments peuvent révéler des renseignements privés : n’y inscrivez pas de numéros d’identité. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité. Les témoins (cookies) servent uniquement à la connexion et à vos choix."
   },
   "why": {
     "title": "Pourquoi",
-    "body": "Pour reconnaître votre compte et afficher Renewly selon vos réglages. Aucune publicité, aucun suivi."
+    "body": "Pour reconnaître votre compte, conserver vos dates et vous les rappeler à temps. Aucune publicité, aucun suivi."
   },
   "where": {
     "title": "Où vont les données",
-    "body": "Conservées au Canada par Supabase. Pages servies de Montréal par Vercel. Ces deux entreprises sont américaines. Google gère la connexion hors Québec."
+    "body": "Conservées au Canada par Supabase. Pages servies de Montréal par Vercel. Ces deux entreprises sont américaines. Google gère la connexion hors Québec et ne reçoit jamais vos éléments. Des sauvegardes chiffrées sont conservées par GitHub hors Québec, sans la clé qui les ouvre."
+  },
+  "push": {
+    "title": "Messages sur vos appareils",
+    "body": "Désactivés tant que vous ne les activez pas. Nous conservons alors l’adresse d’envoi et le nom de l’appareil. Les messages passent, chiffrés, par le service du fabricant de votre navigateur (Google, Apple, Mozilla ou Microsoft), hors Québec. Ils ne nomment l’élément que si vous le choisissez sur l’appareil, et n’affichent jamais le coût ni les notes."
+  },
+  "calendar": {
+    "title": "Lien de calendrier",
+    "body": "Seulement si vous en créez un. Toute personne qui possède le lien voit les noms et les dates des éléments, et l’application de calendrier à laquelle vous le donnez les reçoit. Quand une application lit le lien, les journaux de requêtes de notre hébergeur en consignent l’adresse. Vous pouvez remplacer ou retirer le lien dans les paramètres."
+  },
+  "keep": {
+    "title": "Durée de conservation",
+    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Les notifications sont supprimées après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau."
   },
   "rights": {
-    "title": "Durée et vos droits",
-    "body": "Conservées jusqu’à votre demande de suppression. Pour consulter, corriger ou supprimer vos données, écrivez à l’adresse ci-dessus. Le propriétaire de Renewly peut techniquement lire les données."
+    "title": "Vos droits",
+    "body": "Dans les paramètres, vous pouvez télécharger vos données et supprimer votre compte. Modifiez un élément pour le corriger. Pour toute autre demande, écrivez à l’adresse ci-dessus. Le propriétaire de Renewly peut techniquement lire les données."
   },
   "google": {
     "title": "Votre compte Google",
-    "body": "Si vous le perdez, Renewly ne pourra pas vous redonner accès."
+    "body": "Si vous le perdez, Renewly ne pourra pas vous redonner accès, faute de pouvoir vérifier qui le demande. Téléchargez vos données de temps à autre."
   }
 }

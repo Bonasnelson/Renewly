@@ -1,6 +1,6 @@
 {
   "title": "Privacy policy",
-  "version": "First version. Renewly is for people aged 14 and over.",
+  "version": "Updated 30 December 2026. Renewly is for people aged 14 and over.",
   "back": "Back to sign-in",
   "who": {
     "title": "Who is responsible",
@@ -9,22 +9,34 @@
   },
   "what": {
     "title": "What we collect",
-    "body": "Your name, email and account number from Google, and your language, time zone and theme. Google also sends a picture address, which we do not use. The services that host Renewly record your internet address and browser for security, for a short time."
+    "body": "From Google: your name, email and account number, and a picture address that we do not use. From you: your settings, your items with their dates, and, if you type them, cost, description and notes. From using Renewly: your reminders, notifications and what you did with each date. Items can reveal private matters, so do not type identity numbers in them. The services that host Renewly record your internet address and browser for security, for a short time. Cookies are used only to sign you in and keep your choices."
   },
   "why": {
     "title": "Why",
-    "body": "To recognize your account and show Renewly the way you set it. No advertising and no tracking."
+    "body": "To recognize your account, keep your dates and remind you in time. No advertising and no tracking."
   },
   "where": {
     "title": "Where it goes",
-    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. Google handles sign-in outside Quebec."
+    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. Google handles sign-in outside Quebec and never receives your items. Encrypted backups are stored by GitHub outside Quebec, without the key that opens them."
+  },
+  "push": {
+    "title": "Messages on your devices",
+    "body": "Off until you turn them on. We then keep the device’s push address and name. Messages travel encrypted through the service of your browser’s maker (Google, Apple, Mozilla or Microsoft), outside Quebec. They do not name the item unless you choose that on the device, and never show cost or notes."
+  },
+  "calendar": {
+    "title": "Calendar link",
+    "body": "Only if you make one. Anyone who has the link can see item names and dates, and the calendar app you give it to receives them. When an app reads the link, our host’s request logs record its address. You can replace or remove the link in Settings."
+  },
+  "keep": {
+    "title": "How long",
+    "body": "Your data is kept until you delete your account. Notifications are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again."
   },
   "rights": {
-    "title": "How long, and your rights",
-    "body": "Kept until you ask for deletion. To see, correct or delete your data, write to the address above. The owner of Renewly can technically read what is stored."
+    "title": "Your rights",
+    "body": "In Settings you can download your data and delete your account. Edit an item to correct it. For any other request, write to the address above. The owner of Renewly can technically read what is stored."
   },
   "google": {
     "title": "Your Google account",
-    "body": "If you lose it, Renewly cannot give you access again."
+    "body": "If you lose it, Renewly cannot give you access again, because we could not check who is asking. Download your data from time to time."
   }
 }
