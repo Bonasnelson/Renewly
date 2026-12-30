@@ -1,5 +1,6 @@
 // Sends the queued push messages. The database job calls it; nothing else may.
-import webpush from "npm:web-push@4.0.0";
+// 4.0.0 has no default export: a default import stops the function from starting.
+import { generateRequestDetails } from "npm:web-push@4.0.0";
 import { sameSecret, sendAll, type Delivery } from "./send.ts";
 
 Deno.serve(async (request) => {
@@ -30,7 +31,7 @@ Deno.serve(async (request) => {
     privateKey: Deno.env.get("VAPID_PRIVATE_KEY")!,
   };
   const build = (delivery: Delivery, payload: string) =>
-    webpush.generateRequestDetails(
+    generateRequestDetails(
       { endpoint: delivery.endpoint, keys: { p256dh: delivery.p256dh, auth: delivery.auth_secret } },
       payload,
       { vapidDetails, TTL: 86_400 },
