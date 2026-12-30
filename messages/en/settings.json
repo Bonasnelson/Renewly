@@ -1,1 +1,22 @@
-{}
+{
+  "title": "Settings",
+  "language": "Language",
+  "timezone": "Time zone",
+  "theme": "Theme",
+  "themeSystem": "Same as device",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "save": "Save",
+  "saving": "Saving",
+  "saved": "Settings saved.",
+  "failed": "Nothing was saved. Try again.",
+  "failedZone": "Nothing was saved. Choose another time zone.",
+  "loadFailed": "Your settings could not be loaded.",
+  "retry": "Try again",
+  "loading": "Loading settings",
+  "account": "Account",
+  "signedInAs": "Signed in as {email} with Google",
+  "signOut": "Sign out",
+  "signingOut": "Signing out",
+  "signOutFailed": "You are still signed in. Try again."
+}

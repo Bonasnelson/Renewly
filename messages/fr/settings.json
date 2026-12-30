@@ -1,1 +1,22 @@
-{}
+{
+  "title": "Paramètres",
+  "language": "Langue",
+  "timezone": "Fuseau horaire",
+  "theme": "Thème",
+  "themeSystem": "Comme l’appareil",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "save": "Enregistrer",
+  "saving": "Enregistrement",
+  "saved": "Paramètres enregistrés.",
+  "failed": "Rien n’a été enregistré. Réessayez.",
+  "failedZone": "Rien n’a été enregistré. Choisissez un autre fuseau horaire.",
+  "loadFailed": "Impossible de charger vos paramètres.",
+  "retry": "Réessayer",
+  "loading": "Chargement des paramètres",
+  "account": "Compte",
+  "signedInAs": "Connecté avec Google : {email}",
+  "signOut": "Se déconnecter",
+  "signingOut": "Déconnexion",
+  "signOutFailed": "Vous êtes toujours connecté. Réessayez."
+}

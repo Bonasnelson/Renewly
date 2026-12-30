@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { SettingsForm } from "@/components/settings-form";
+import { createClient } from "@/lib/supabase/server";
+
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ saved?: string }>;
+};
+
+// The page shows one person's data: never built ahead or shared.
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+  return { title: `${t("settings.title")} - ${t("common.appName")}` };
+}
+
+export default async function SettingsPage({ params, searchParams }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("settings");
+
+  const client = await createClient();
+  const user = client && (await client.auth.getUser()).data.user;
+  if (!client || !user) redirect(`/${locale}`);
+  // Row rules give each user their own row only.
+  const { data: profile } = await client.from("profiles").select("language, timezone, theme").maybeSingle();
+
+  return (
+    <>
+      <h1 className="mb-5 text-lead min-[701px]:text-h1">{t("title")}</h1>
+      {profile ? (
+        <SettingsForm
+          // A new language is a new page: the fields start from what was saved.
+          key={locale}
+          locale={locale}
+          email={user.email ?? ""}
+          profile={profile}
+          justSaved={(await searchParams).saved !== undefined}
+        />
+      ) : (
+        // No form with made-up values: Save would write them over the real ones.
+        <section className="max-w-160 rounded-lg bg-surface p-4 min-[701px]:p-5">
+          <p role="alert">{t("loadFailed")}</p>
+          <a
+            href={`/${locale}/settings`}
+            className="mt-3 inline-flex min-h-11 items-center rounded-full border-[1.5px] border-control px-5 font-semibold"
+          >
+            {t("retry")}
+          </a>
+        </section>
+      )}
+    </>
+  );
+}
