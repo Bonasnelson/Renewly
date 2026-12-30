@@ -23,7 +23,7 @@
     "state": "Ce rappel ne peut plus être déplacé.",
     "reminderPast": "Non déplacé. Choisissez un moment à venir.",
     "reminderLate": "Non déplacé. Un élément qui se renouvelle seul ne peut pas avoir de rappel après son échéance.",
-    "rate": "Non déplacé. Trop de changements en une heure; réessayez plus tard.",
+    "rate": "Non déplacé. Trop de changements en une heure ; réessayez plus tard.",
     "failed": "Non déplacé. Réessayez."
   },
   "timeline": {

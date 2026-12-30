@@ -105,7 +105,7 @@
   },
   "readiness": {
     "title": "Niveau de préparation",
-    "score": "{ready} éléments actifs sur {total} sont prêts : un rappel à venir, pas en retard et un coût connu.",
+    "score": "Éléments actifs prêts : {ready} sur {total} (un rappel à venir, pas en retard et un coût connu).",
     "none": "Aucun élément actif.",
     "lowers": "Ce qui fait baisser le score",
     "more": "{count, plural, one {Et # autre élément.} other {Et # autres éléments.}}",

@@ -61,7 +61,7 @@
     "ios4": "Activez-y les rappels",
     "blockedTitle": "Les messages sont bloqués dans ce navigateur",
     "blockedText": "Renewly ne peut pas redemander de lui-même. Pour les autoriser :",
-    "blocked1": "Ouvrez les réglages du site, à côté de l’adresse",
+    "blocked1": "Ouvrez les paramètres du site, à côté de l’adresse",
     "blocked2": "Trouvez Notifications et choisissez Autoriser",
     "blocked3": "Revenez et activez les rappels",
     "unsupportedTitle": "Ce navigateur ne peut pas recevoir de messages",

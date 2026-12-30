@@ -23,7 +23,7 @@
   },
   "about": {
     "annual": "Toutes les échéances de l’année et ce qu’elles sont devenues.",
-    "spending": "Les paiements inscrits, à la date du paiement. Une échéance renouvelée sans paiement compte son montant prévu.",
+    "spending": "Les paiements notés, à la date du paiement. Une échéance renouvelée sans paiement compte son montant prévu.",
     "obligations": "Les échéances de l’année encore ouvertes. Les éléments en pause ou terminés sont exclus.",
     "expired": "Les dates passées sans renouvellement ni annulation.",
     "price_change": "Chaque changement de prix, avec le prix précédent.",
@@ -37,7 +37,7 @@
     "no_action": "Aucune action",
     "open": "Ouvert",
     "overdue": "En retard",
-    "recorded": "Paiement inscrit",
+    "recorded": "Paiement noté",
     "expected": "Montant prévu"
   },
   "activity": {

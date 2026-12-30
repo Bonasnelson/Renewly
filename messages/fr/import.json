@@ -51,7 +51,7 @@
     "contract_end": "contract_end n’est pas une date écrite AAAA-MM-JJ",
     "free_trial": "free_trial accepte oui ou non"
   },
-  "calendarHint": "D’un fichier de calendrier, les dates à venir sont ajoutées dans la catégorie Autre ; celles qui se répètent gardent leur rythme.",
+  "calendarHint": "Avec un fichier de calendrier, les dates à venir sont ajoutées dans la catégorie Autre ; celles qui se répètent gardent leur rythme.",
   "past": "{count, plural, one {# entrée dont la date est passée est laissée de côté.} other {# entrées dont la date est passée sont laissées de côté.}}",
   "entry": "{name} : {reasons}",
   "duplicateEntry": "{name}, {date}"
