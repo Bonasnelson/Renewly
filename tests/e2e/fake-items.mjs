@@ -1,4 +1,6 @@
 // The item calls of the stand-in: enough for the screens. Limits, history and dates are the database's own tests.
+import { randomUUID } from "node:crypto";
+
 const day = 86_400_000;
 
 function row(item) {
@@ -18,6 +20,7 @@ const fields = (body) =>
 
 const reminders = (body) =>
   body.p_reminders.map((reminder) => ({
+    id: randomUUID(),
     source: reminder.date ? "chosen" : "rule",
     days_before: reminder.days_before,
     remind_on: reminder.date ?? new Date(Date.parse(body.p_due_date) - reminder.days_before * day).toISOString().slice(0, 10),
@@ -44,6 +47,26 @@ export function answerItems(user, method, path, body, query) {
     const page = found.slice(from, from + Number(query.get("limit") ?? found.length));
     const range = page.length ? `${from}-${from + page.length - 1}` : "*";
     return [200, page, { "content-range": `${range}/${found.length}` }];
+  }
+
+  if (name === "rpc/calendar_entries") {
+    const entries = items
+      .filter((item) => !item.archived)
+      .flatMap((item) => {
+        const common = { item_id: item.id, name: item.name, category: item.category };
+        return [
+          { ...common, kind: "due", on_date: item.due_date, reminder_id: null },
+          ...item.reminders.map((reminder) => ({ ...common, kind: "reminder", on_date: reminder.remind_on, reminder_id: reminder.id })),
+        ];
+      })
+      .filter((entry) => entry.on_date >= body.p_from && entry.on_date <= body.p_to);
+    return [200, entries.sort((a, b) => a.on_date.localeCompare(b.on_date))];
+  }
+  if (name === "rpc/move_reminder") {
+    const reminder = items.flatMap((item) => item.reminders).find((one) => one.id === body.p_reminder_id);
+    if (!reminder) return [400, { code: "P0002", message: "gone" }];
+    Object.assign(reminder, { remind_on: body.p_date, source: "chosen" });
+    return [204];
   }
 
   const mine = items.find((item) => item.id === (body.p_id ?? equals("item_id") ?? equals("occurrence_id")));

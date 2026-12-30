@@ -1,0 +1,27 @@
+{
+  "title": "Calendrier",
+  "today": "Aujourd'hui",
+  "previous": "Précédent",
+  "next": "Suivant",
+  "view": "Affichage",
+  "views": { "dayGridMonth": "Mois", "dayGridWeek": "Semaine", "listMonth": "Liste" },
+  "category": "Catégorie",
+  "kinds": { "due": "Échéance", "reminder": "Rappel", "expected": "Date prévue" },
+  "expectedWord": "prévu",
+  "empty": "Rien pour cette période.",
+  "nothing": "Rien ce jour-là.",
+  "newDate": "Déplacer ce rappel au",
+  "move": "Déplacer",
+  "back": "Retour",
+  "openItem": "Ouvrir l'élément",
+  "moved": "Rappel déplacé au {date}.",
+  "undo": "Annuler",
+  "problems": {
+    "gone": "Ce rappel n'existe plus. Rechargez la page.",
+    "state": "Ce rappel ne peut plus être déplacé.",
+    "reminderPast": "Non déplacé. Choisissez un moment à venir.",
+    "reminderLate": "Non déplacé. Un élément qui se renouvelle seul ne peut pas avoir de rappel après son échéance.",
+    "rate": "Non déplacé. Trop de changements en une heure; réessayez plus tard.",
+    "failed": "Non déplacé. Réessayez."
+  }
+}

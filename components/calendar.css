@@ -1,0 +1,20 @@
+/* FullCalendar's Monarch theme on the tokens of DESIGN.md, which already follow light and dark. */
+:root {
+  --fc-monarch-background: var(--color-surface);
+  --fc-monarch-foreground: var(--color-text);
+  --fc-monarch-muted-foreground: var(--color-muted);
+  --fc-monarch-faint-foreground: var(--color-muted);
+  --fc-monarch-border: var(--color-border);
+  --fc-monarch-strong-border: var(--color-control);
+  --fc-monarch-primary: var(--color-accent);
+  --fc-monarch-primary-foreground: var(--color-surface);
+  /* Today's filled number. */
+  --fc-monarch-tertiary: var(--color-text);
+  --fc-monarch-tertiary-foreground: var(--color-background);
+  --fc-monarch-popover: var(--color-surface);
+  --fc-monarch-popover-foreground: var(--color-text);
+  --fc-monarch-outline: var(--color-accent);
+  /* The mark tells what an entry is, so it has no filled block behind it. */
+  --fc-monarch-event: transparent;
+  --fc-monarch-event-contrast: var(--color-text);
+}

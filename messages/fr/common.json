@@ -5,6 +5,7 @@
   "menu": {
     "label": "Principal",
     "items": "Éléments",
+    "calendar": "Calendrier",
     "settings": "Paramètres"
   }
 }

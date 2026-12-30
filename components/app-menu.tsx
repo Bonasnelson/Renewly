@@ -13,10 +13,10 @@ export function AppMenu({ locale }: { locale: string }) {
   return (
     <nav
       aria-label={t("menu.label")}
-      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-border bg-surface min-[701px]:sticky min-[701px]:top-0 min-[701px]:flex min-[701px]:h-dvh min-[701px]:flex-col min-[701px]:gap-1 min-[701px]:border-t-0 min-[701px]:bg-transparent min-[701px]:px-3.5 min-[701px]:py-6"
+      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-border bg-surface min-[701px]:sticky min-[701px]:top-0 min-[701px]:flex min-[701px]:h-dvh min-[701px]:flex-col min-[701px]:gap-1 min-[701px]:border-t-0 min-[701px]:bg-transparent min-[701px]:px-3.5 min-[701px]:py-6"
     >
       <p className="hidden px-3 pb-5 text-lead min-[701px]:block">{t("appName")}</p>
-      {(["items", "new", "settings"] as const).map((page) => (
+      {(["items", "calendar", "new", "settings"] as const).map((page) => (
         <Link
           key={page}
           href={`/${locale}/${page === "new" ? "items/new" : page}`}

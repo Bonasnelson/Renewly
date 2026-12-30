@@ -5,6 +5,7 @@
   "menu": {
     "label": "Main",
     "items": "Items",
+    "calendar": "Calendar",
     "settings": "Settings"
   }
 }

@@ -28,7 +28,7 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 21 | Phase 6 landing page for signed-out visitors (moved early while 11 waits for 10) | coder-1 | `app/[locale]/page.tsx`, `components/` (new files), `sign-in.json`, `tests/unit/` | Says what Renewly does, keeps the Google sign-in; both languages, themes, widths | assigned |
 | 22 | Phase 4 database: feed link, feed read, calendar read with expected dates | lead | `supabase/`, `scripts/`, `docs/setup.md` | Secret replaced and removed, two users separated; spec phase 4 | done: written with 13 database tests; **the SQL and its tests have never run** |
 | 23 | Phase 4 feed address and single-item calendar file | coder-2 | `app/feed/`, `app/[locale]/(app)/items/[id]/calendar.ics/`, `lib/calendar/`, `tests/unit/` | Wrong or old secret gives 404; entries built from `read_feed`; titles in the owner's language | queued |
-| 24 | Phase 4 calendar page: month, week, agenda, drag and date picker | lead | `app/[locale]/(app)/calendar/`, `lib/calendar/`, `calendar.json` | Spec phase 4 criteria | queued |
+| 24 | Phase 4 calendar page: month, week, agenda, drag and date picker | lead | `app/[locale]/(app)/calendar/`, `lib/calendar/`, `calendar.json` | Spec phase 4 criteria | done; a moved reminder does not slide (no animation) |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
