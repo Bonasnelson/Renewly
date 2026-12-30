@@ -5,13 +5,20 @@ import { signIn, test, testUser } from "./helpers";
 
 test("a notification opens its item and is read, and a snooze adds one reminder", async ({ page, context }, info) => {
   test.slow();
-  await signIn(context, await testUser(info, "items"));
+  await signIn(context, await testUser(info, "notices"));
   const name = `Permit ${Date.now()} (notice)`;
   const next = new Date().getFullYear() + 1;
 
   await page.goto("/en/items/new");
   await page.getByLabel(items.name, { exact: true }).fill(name);
   await page.getByLabel(items.dueDate, { exact: true }).fill(`${next}-03-15`);
+  await page.getByLabel(items.cost, { exact: true }).fill("10");
+  await page.getByRole("button", { name: items.save }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+
+  // A raised price is the one entry a database writes at once; the stand-in has its own for "(notice)".
+  await page.getByRole("link", { name: items.edit, exact: true }).click();
+  await page.getByLabel(items.cost, { exact: true }).fill("20");
   await page.getByRole("button", { name: items.save }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 
