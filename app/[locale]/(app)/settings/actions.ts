@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { parseNamedSet } from "@/lib/items/items";
+import { deleteNamedSet, isId, saveNamedSet, type SetProblem } from "@/lib/items/store";
 import { confirms, deleteEverything, saveProfile, signOutAll, signOutHere, type SaveResult } from "@/lib/settings/settings";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,4 +54,23 @@ export async function deleteAccount(locale: string, typed: string): Promise<"fai
   const client = await createClient();
   if (!client || !(await deleteEverything(client))) return "failed";
   redirect(`/${known(locale)}?account=deleted`);
+}
+
+/** Null when saved. The database checks whose set the id is. */
+export async function saveReminderSet(id: string, data: FormData): Promise<SetProblem | null> {
+  const set = parseNamedSet(data);
+  if (typeof set === "string") return set;
+  const client = await createClient();
+  if (!client || !isId(id)) return "failed";
+  const problem = await saveNamedSet(client, { id, ...set });
+  if (!problem) revalidatePath("/[locale]/(app)/settings", "page");
+  return problem;
+}
+
+export async function deleteReminderSet(id: string): Promise<SetProblem | null> {
+  const client = await createClient();
+  if (!client || !isId(id)) return "failed";
+  const problem = await deleteNamedSet(client, id);
+  if (!problem || problem === "gone") revalidatePath("/[locale]/(app)/settings", "page");
+  return problem;
 }

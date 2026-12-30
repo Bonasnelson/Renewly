@@ -135,5 +135,28 @@
     "intro": "Vérifiez ces choix. Vous pouvez les modifier à tout moment dans les paramètres.",
     "next": "Ajouter mon premier élément",
     "skip": "Passer pour l’instant"
+  },
+  "sets": {
+    "title": "Séries de rappels",
+    "intro": "10 au maximum. Choisissez-en une quand vous ajoutez un élément. Modifier une série ne change pas les éléments déjà enregistrés.",
+    "days": "Jours avant : {days}",
+    "add": "Ajouter une série",
+    "full": "Vous avez 10 séries, le maximum possible.",
+    "name": "Nom de la série",
+    "daysBefore": "Jours avant l’échéance, séparés par des virgules",
+    "time": "Heure (vide pour votre heure habituelle)",
+    "save": "Enregistrer la série",
+    "delete": "Supprimer la série",
+    "saved": "Série enregistrée.",
+    "loadFailed": "Vos séries de rappels n’ont pas pu être chargées.",
+    "errors": {
+      "name": "Donnez à la série un nom de 1 à 40 caractères.",
+      "days": "Utilisez des nombres entiers différents de 1 à 3650, au plus 10.",
+      "taken": "Une autre série porte ce nom.",
+      "limit": "Vous avez déjà 10 séries.",
+      "gone": "Cette série n’existe plus.",
+      "rate": "Trop de modifications à la fois. Réessayez plus tard.",
+      "failed": "Rien n’a été enregistré. Réessayez."
+    }
   }
 }

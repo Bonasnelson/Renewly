@@ -1,5 +1,5 @@
 // Rules of the item screens that need no database. The browser uses them too.
-import { currencies, type ReminderSet } from "@/lib/settings/settings";
+import { currencies, reminderDays, type ReminderSet } from "@/lib/settings/settings";
 
 export const categories = [
   "subscriptions",
@@ -160,6 +160,20 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
       p_terms: { notice_days: notice ? Number(notice) : null, contract_end: contractEnd || null, free_trial: data.has("free_trial") },
     },
   };
+}
+
+/** A named set of reminders, copied onto an item when chosen. An empty time is the user's usual one. */
+export type NamedSet = { id: string; name: string; days: number[]; time: string | null };
+
+/** The reminder set form in Settings, or what is wrong with it. */
+export function parseNamedSet(data: FormData): Omit<NamedSet, "id"> | "name" | "days" | "failed" {
+  const name = String(data.get("name") ?? "").trim();
+  if (!name || [...name].length > 40) return "name";
+  const days = reminderDays(String(data.get("days") ?? ""));
+  if (!days?.length) return "days";
+  const time = String(data.get("time") ?? "");
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return "failed";
+  return { name, days, time: time || null };
 }
 
 export const statuses = ["overdue", "due_soon", "upcoming", "paused", "ended", "archived"] as const;

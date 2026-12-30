@@ -1,6 +1,6 @@
 // Every database call of the item screens. Row rules limit each read to the signed-in user.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { pageSize, type Category, type DueType, type Filters, type ItemInput, type ReminderSets, type Unit } from "./items";
+import { pageSize, type Category, type DueType, type Filters, type ItemInput, type NamedSet, type ReminderSets, type Unit } from "./items";
 
 export type Item = {
   id: string;
@@ -224,4 +224,26 @@ export async function changeReminder(
     ? await client.rpc("move_reminder", { p_reminder_id: reminderId, p_date: date, p_time: time, p_all_future: allFuture })
     : await client.rpc("snooze_reminder", { p_item_id: itemId, p_date: date, p_time: time });
   return error ? problemOf(error) : null;
+}
+
+export async function readNamedSets(client: SupabaseClient): Promise<NamedSet[]> {
+  const { data, error } = await client.from("reminder_sets").select("id, name, days, remind_at").order("name");
+  if (error) throw error;
+  return data.map(({ id, name, days, remind_at }) => ({ id, name, days, time: remind_at?.slice(0, 5) ?? null }));
+}
+
+export type SetProblem = "name" | "days" | "taken" | "limit" | "gone" | "rate" | "failed";
+
+const setProblems: Record<string, SetProblem> = { RN010: "limit", "23505": "taken", P0002: "gone", RN004: "rate" };
+const setProblem = (error: { code?: string } | null) => (error ? (setProblems[error.code ?? ""] ?? "failed") : null);
+
+/** Adds the set, or changes the one with this id. */
+export async function saveNamedSet(client: SupabaseClient, set: NamedSet): Promise<SetProblem | null> {
+  const { error } = await client.rpc("save_reminder_set", { p_id: set.id, p_name: set.name, p_days: set.days, p_time: set.time });
+  return setProblem(error);
+}
+
+export async function deleteNamedSet(client: SupabaseClient, id: string): Promise<SetProblem | null> {
+  const { error } = await client.rpc("delete_reminder_set", { p_id: id });
+  return setProblem(error);
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { todayIn } from "@/lib/items/items";
-import { readItem, readProfile } from "@/lib/items/store";
+import { readItem, readNamedSets, readProfile } from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
 import { ItemForm } from "./item-form";
 import { LoadFailed } from "./item-load-failed";
@@ -13,6 +13,8 @@ export async function ItemFormPage({ locale, id }: { locale: string; id?: string
   const t = await getTranslations("items");
   const client = await createClient();
   if (!client) redirect(`/${locale}`);
+  // Without the named sets the form still works.
+  const sets = readNamedSets(client).catch(() => []);
   const read = await Promise.all([readProfile(client), id ? readItem(client, id) : undefined]).catch(() => null);
   const href = id ? `/${locale}/items/${id}/edit` : `/${locale}/items/new`;
   if (!read) return <LoadFailed href={href} />;
@@ -33,7 +35,7 @@ export async function ItemFormPage({ locale, id }: { locale: string; id?: string
         {saved ? t("editTitle", { name: saved.item.name }) : t("add")}
       </h1>
       {/* A new version is a new form: the fields start from what was saved. */}
-      <ItemForm key={saved?.item.version ?? locale} locale={locale} profile={profile} now={`${todayIn(profile.timezone)} ${clock}`} saved={saved} />
+      <ItemForm key={saved?.item.version ?? locale} locale={locale} profile={profile} now={`${todayIn(profile.timezone)} ${clock}`} saved={saved} sets={await sets} />
     </>
   );
 }

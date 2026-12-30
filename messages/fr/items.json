@@ -211,5 +211,7 @@
     "reactivate": "Réactiver",
     "resumeBody": "Les rappels reprennent à partir de la date choisie.",
     "reactivateBody": "L’élément rouvre avec cette date et ses rappels reprennent."
-  }
+  },
+  "useSet": "Série de rappels",
+  "noSet": "Proposés"
 }

@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import settings from "../../messages/en/settings.json" with { type: "json" };
 import en from "../../messages/en/items.json" with { type: "json" };
 import { signIn, test, testUser } from "./helpers";
 
@@ -135,4 +136,38 @@ test("an item is paused and resumed, marked for cancellation, cancelled and reop
   await button(en.outcomes.confirm).click();
   await expect(page.getByText(`June 1, ${next}`).first()).toBeVisible();
   await expect(button(en.states.pause)).toBeVisible();
+});
+
+test("a reminder set is made in Settings, chosen for a new item and deleted", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "items"));
+  const next = new Date().getFullYear() + 1;
+  const field = (label: string) => page.getByLabel(label, { exact: true });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const sets = settings.sets;
+  const name = `Far ahead ${Date.now()}`;
+
+  await page.goto("/en/settings");
+  const add = page.locator("details", { hasText: sets.add });
+  await add.locator("summary").click();
+  await add.getByLabel(sets.name, { exact: true }).fill(name);
+  await add.getByRole("button", { name: sets.save, exact: true }).click();
+  await expect(page.getByText(sets.errors.days)).toBeVisible();
+  await add.getByLabel(sets.daysBefore, { exact: true }).fill("45, 2");
+  await add.getByRole("button", { name: sets.save, exact: true }).click();
+  await expect(page.locator("summary", { hasText: name })).toBeVisible();
+
+  await page.goto("/en/items/new");
+  await field(en.name).fill("Licence");
+  await field(en.dueDate).fill(`${next}-09-10`);
+  await page.getByRole("combobox", { name: en.useSet, exact: true }).selectOption({ label: name });
+  await expect(page.getByRole("checkbox", { name: /^45 days/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /^2 days/ })).toBeChecked();
+  await button(en.save).click();
+  await expect(page.getByText(`Jul 27, ${next}, 09:00`)).toBeVisible();
+
+  await page.goto("/en/settings");
+  const saved = page.locator("details", { hasText: name }).first();
+  await saved.locator("summary").click();
+  await saved.getByRole("button", { name: sets.delete, exact: true }).click();
+  await expect(page.locator("summary", { hasText: name })).toHaveCount(0);
 });

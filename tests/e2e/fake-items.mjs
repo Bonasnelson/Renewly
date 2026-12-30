@@ -42,6 +42,21 @@ export function answerItems(user, method, path, body, query) {
   const name = path.slice("/rest/v1/".length);
 
   if (name === "rpc/renew_due_items") return [200, 0];
+  const sets = (user.sets ??= []);
+  if (name === "reminder_sets") return [200, [...sets].sort((a, b) => a.name.localeCompare(b.name))];
+  if (name === "rpc/save_reminder_set") {
+    if (sets.some((set) => set.id !== body.p_id && set.name.toLowerCase() === body.p_name.toLowerCase())) return [409, { code: "23505", message: "taken" }];
+    const saved = { id: body.p_id, name: body.p_name, days: body.p_days, remind_at: body.p_time && `${body.p_time}:00` };
+    const at = sets.findIndex((set) => set.id === body.p_id);
+    sets.splice(at < 0 ? sets.length : at, at < 0 ? 0 : 1, saved);
+    return [204];
+  }
+  if (name === "rpc/delete_reminder_set") {
+    const at = sets.findIndex((set) => set.id === body.p_id);
+    if (at < 0) return [400, { code: "P0002", message: "gone" }];
+    sets.splice(at, 1);
+    return [204];
+  }
   // A fixed rule of the stand-in, one year on. The real dates are the database's own tests.
   if (name === "rpc/suggest_next_date") return [200, `${Number(body.p_due_date.slice(0, 4)) + 1}${body.p_due_date.slice(4)}`];
   if (name === "item_list") {

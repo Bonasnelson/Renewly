@@ -5,7 +5,9 @@ import { CalendarLink } from "@/components/calendar-link";
 import { DeleteAccount } from "@/components/delete-account";
 import { button, tile } from "@/components/item-styles";
 import { PushDevices } from "@/components/push-devices";
+import { ReminderSets } from "@/components/reminder-sets";
 import { SettingsForm } from "@/components/settings-form";
+import { readNamedSets } from "@/lib/items/store";
 import { readDevices } from "@/lib/push/devices";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,6 +41,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const devices = publicKey ? await readDevices(client).catch(() => null) : null;
   const feed = await client.from("feed_links").select("created_at").maybeSingle();
+  const sets = await readNamedSets(client).catch(() => null);
 
   return (
     <>
@@ -68,6 +71,11 @@ export default async function SettingsPage({ params, searchParams }: Props) {
             {t("retry")}
           </a>
         </section>
+      )}
+      {profile && (
+        <div className="mt-4">
+          <ReminderSets sets={sets} />
+        </div>
       )}
       {profile && (
         <div className="mt-4">

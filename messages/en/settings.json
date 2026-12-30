@@ -135,5 +135,28 @@
     "intro": "Check these choices. You can change them in Settings at any time.",
     "next": "Add my first item",
     "skip": "Skip for now"
+  },
+  "sets": {
+    "title": "Reminder sets",
+    "intro": "Up to 10. Choose one when you add an item. Changing a set does not change items already saved.",
+    "days": "Days before: {days}",
+    "add": "Add a set",
+    "full": "You have 10 sets, the most there can be.",
+    "name": "Name of the set",
+    "daysBefore": "Days before the due date, separated by commas",
+    "time": "Time (empty for your usual time)",
+    "save": "Save set",
+    "delete": "Delete set",
+    "saved": "Set saved.",
+    "loadFailed": "Your reminder sets could not be loaded.",
+    "errors": {
+      "name": "Give the set a name of 1 to 40 characters.",
+      "days": "Use different whole numbers from 1 to 3650, at most 10.",
+      "taken": "Another set has this name.",
+      "limit": "You already have 10 sets.",
+      "gone": "This set no longer exists.",
+      "rate": "Too many changes at once. Try again later.",
+      "failed": "Nothing was saved. Try again."
+    }
   }
 }

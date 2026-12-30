@@ -211,5 +211,7 @@
     "reactivate": "Reactivate",
     "resumeBody": "Reminders start again from the date you choose.",
     "reactivateBody": "The item reopens with this date and its reminders start again."
-  }
+  },
+  "useSet": "Reminder set",
+  "noSet": "Suggested"
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { daysBetween, parseFilters, parseItem, suggestedDays, todayIn } from "@/lib/items/items";
+import { daysBetween, parseFilters, parseItem, parseNamedSet, suggestedDays, todayIn } from "@/lib/items/items";
 
 const sets = { documents: [180, 90, 30], long: [30, 14, 7, 1], short: [3, 1] };
 
@@ -103,4 +103,18 @@ test("only known filters reach the database", () => {
   expect(parseFilters({ category: "x", type: "y", status: "z", sort: "id", page: "-2", q: ["a", "b"] })).toEqual(
     { q: "", category: "", type: "", status: "", sort: "date", page: 1 },
   );
+});
+
+test.each([
+  [{ name: " Passport ", days: "30, 180 90", time: "" }, { name: "Passport", days: [180, 90, 30], time: null }],
+  [{ name: "é".repeat(40), days: "1", time: "07:30" }, { name: "é".repeat(40), days: [1], time: "07:30" }],
+  [{ name: "  ", days: "7", time: "" }, "name"],
+  [{ name: "é".repeat(41), days: "7", time: "" }, "name"],
+  [{ name: "A", days: " ", time: "" }, "days"],
+  [{ name: "A", days: "0, 7", time: "" }, "days"],
+  [{ name: "A", days: "7", time: "25:00" }, "failed"],
+])("the reminder set form %j gives %j", (values, expected) => {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(values)) data.set(key, value);
+  expect(parseNamedSet(data)).toEqual(expected);
 });

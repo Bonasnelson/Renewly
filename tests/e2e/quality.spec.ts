@@ -40,7 +40,9 @@ async function checkKeyboard(page: Page, path: string) {
   const count = await controls.count();
   await controls.evaluateAll((all) => all.forEach((control, i) => control.setAttribute("data-control", String(i))));
   const reached = new Set<string>();
-  for (let press = 0; press < count + 3; press++) {
+  // A date field takes a press for each of its parts and one for its calendar button.
+  const inside = 3 * (await page.locator("input[type=date]:visible").count());
+  for (let press = 0; press < count + inside + 3; press++) {
     await page.keyboard.press("Tab");
     const focused = await page.evaluate(() => {
       const element = document.activeElement;

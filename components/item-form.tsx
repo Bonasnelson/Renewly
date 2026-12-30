@@ -13,6 +13,7 @@ import {
   suggestedType,
   units,
   type Category,
+  type NamedSet,
   type Unit,
 } from "@/lib/items/items";
 import type { ItemDetails, Profile } from "@/lib/items/store";
@@ -27,11 +28,12 @@ type Props = {
   now: string;
   /** Absent when adding. */
   saved?: ItemDetails;
+  sets: NamedSet[];
 };
 
 const before = (date: string, days: number) => new Date(Date.parse(date) - days * 86_400_000).toISOString().slice(0, 10);
 
-export function ItemForm({ locale, profile, now, saved }: Props) {
+export function ItemForm({ locale, profile, now, saved, sets }: Props) {
   const t = useTranslations("items");
   const format = useFormatter();
   const item = saved?.item;
@@ -53,6 +55,7 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
   const [autoRenew, setAutoRenew] = useState(item?.auto_renew ?? false);
   const [anchor, setAnchor] = useState("");
   const [notice, setNotice] = useState(String(item?.notice_days ?? ""));
+  const [setId, setSetId] = useState("");
   // Before the page is interactive, Save would reload it and lose what was typed.
   const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
 
@@ -101,7 +104,11 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
   const suggestions = suggestedDays(category, repeatUnit, interval, auto, profile.sets)
     .filter((days) => !rules.some((rule) => rule.days === days))
     .map((days) => ({ days, time: "" }));
-  const offered = [...rules, ...suggestions].sort((a, b) => b.days - a.days);
+  const set = sets.find((one) => one.id === setId);
+  // A chosen set replaces what is offered; its days and time are copied, the set itself is not kept.
+  const offered = set
+    ? set.days.map((days) => ({ days, time: set.time ?? "" }))
+    : [...rules, ...suggestions].sort((a, b) => b.days - a.days);
   const chosen = (saved?.reminders ?? []).filter((reminder) => reminder.source === "chosen");
   // Days before count from here: the last day to cancel when there is a notice period.
   const noticeDays = /^\d{1,3}$/.test(notice.trim()) && Number(notice) <= 365 ? Number(notice) : 0;
@@ -220,11 +227,19 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
       <fieldset aria-describedby="reminders-error">
         <legend className="text-h2">{t("reminders")}</legend>
         {!dueDate && <p className="text-muted">{t("suggestPick")}</p>}
-        <div key={signature}>
+        {sets.length > 0 && (
+          <Select label={t("useSet")} name="set" value={setId} onChange={(event) => setSetId(event.target.value)}>
+            <option value="">{t("noSet")}</option>
+            {sets.map((one) => (
+              <option key={one.id} value={one.id}>{one.name}</option>
+            ))}
+          </Select>
+        )}
+        <div key={`${signature},${setId}`}>
           {dueDate &&
             offered.map(({ days, time }) => (
               <label key={`${days}@${time}`} className={check}>
-                <input type="checkbox" name="reminder" value={time ? `b:${days}@${time}` : `b:${days}`} defaultChecked={!unchanged || time !== ""} className="size-5 accent-accent" />
+                <input type="checkbox" name="reminder" value={time ? `b:${days}@${time}` : `b:${days}`} defaultChecked={Boolean(set) || !unchanged || time !== ""} className="size-5 accent-accent" />
                 <span>
                   {t("daysBefore", { days })}
                   {`${before(cancelBy, days)} ${time || profile.reminderTime}` <= now && <span className="text-muted">, {t("passed")}</span>}
