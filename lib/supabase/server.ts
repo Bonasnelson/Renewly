@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { ProfileStore } from "@/lib/auth/landing";
 
 // No browser client: the session stays out of reach of scripts.
 export const sessionCookieOptions = {
@@ -29,3 +30,10 @@ export async function createClient() {
     },
   });
 }
+
+/** What the first sign-in reads and saves, however the person signed in. */
+export const profileStore = (supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>): ProfileStore => ({
+  read: async () => (await supabase.from("profiles").select("language, saved_at").maybeSingle()).data,
+  save: async (language, timezone) =>
+    (await supabase.rpc("save_profile", { language, timezone, theme: "system" })).error,
+});

@@ -16,21 +16,22 @@ export const signInMessages = ["closed", "offline", "stale", "listed"] as const;
 export type SignInMessage = (typeof signInMessages)[number];
 export type SignInError = { message: string; code?: string };
 
-const language = (value: unknown) =>
+export const language = (value: unknown) =>
   typeof value === "string" && hasLocale(routing.locales, value) ? value : routing.defaultLocale;
+
+/** Only the shape is checked here; the database knows which timezone names exist. */
+export const timezoneShape = (value: string) => (/^[\w+\-/]{1,64}$/.test(value) ? value : "");
 
 export function signInValue(
   locale: string,
   nonce: string,
   browser: { browserLanguage: string; timezone: string; next?: string },
 ): string {
-  // Only the timezone's shape is checked here; the database knows which names exist.
-  const zone = /^[\w+\-/]{1,64}$/.test(browser.timezone) ? browser.timezone : "";
   return [
     language(locale),
     nonce,
     language(browser.browserLanguage.slice(0, 2).toLowerCase()),
-    zone,
+    timezoneShape(browser.timezone),
     returnPath(browser.next) ?? "",
   ].join(".");
 }

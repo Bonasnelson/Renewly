@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { landingPath } from "@/lib/auth/landing";
 import { handleSignIn, SIGN_IN_COOKIE, signInCookie } from "@/lib/supabase/sign-in";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, profileStore } from "@/lib/supabase/server";
 
 /** Receives Google's token: posted by our popup form, or by Google in full-page mode. */
 export async function POST(request: Request) {
@@ -27,16 +27,7 @@ export async function POST(request: Request) {
       const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token, nonce });
       return error;
     },
-    (visit) =>
-      landingPath(
-        {
-          read: async () =>
-            (await supabase!.from("profiles").select("language, saved_at").maybeSingle()).data,
-          save: async (language, timezone) =>
-            (await supabase!.rpc("save_profile", { language, timezone, theme: "system" })).error,
-        },
-        visit,
-      ),
+    (visit) => landingPath(profileStore(supabase!), visit),
   );
 
   return new Response(null, {
