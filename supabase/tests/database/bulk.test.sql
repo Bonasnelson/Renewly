@@ -15,7 +15,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
@@ -26,7 +26,8 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","r
 
 prepare import_two as select public.import_items('[
   {"p_id":"00000000-0000-0000-0000-000000000101","p_name":"=1+1","p_category":"other",
-   "p_due_type":"renewal","p_due_date":"2091-01-31","p_reminders":[{"days_before":7}]},
+   "p_due_type":"renewal","p_due_date":"2091-01-31","p_reminders":[{"days_before":7}],
+   "p_terms":{"notice_days":30,"contract_end":"2092-01-31"}},
   {"p_id":"00000000-0000-0000-0000-000000000102","p_name":"Passport","p_category":"other",
    "p_due_type":"renewal","p_due_date":"2091-03-31","p_reminders":null}]');
 
@@ -35,6 +36,8 @@ select results_eq('import_two', $$ values (2) $$, 'every row is saved');
 select results_eq('import_two', $$ values (0) $$, 'a second press saves nothing more');
 select results_eq($$ select name from public.items order by id $$,
   $$ values ('=1+1'), ('Passport') $$, 'a formula typed in a cell stays text');
+select results_eq($$ select notice_days, contract_end from public.items order by id $$,
+  $$ values (30, '2092-01-31'::date), (null::integer, null::date) $$, 'the terms in a row are saved');
 select throws_ok($$ select public.import_items('[
     {"p_id":"00000000-0000-0000-0000-000000000103","p_name":"Good","p_category":"other",
      "p_due_type":"renewal","p_due_date":"2091-01-31"},

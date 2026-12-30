@@ -30,7 +30,7 @@ begin
       entry ->> 'p_description', entry ->> 'p_notes', (entry ->> 'p_cost')::numeric,
       entry ->> 'p_currency', entry ->> 'p_recurrence_unit',
       (entry ->> 'p_recurrence_interval')::integer, (entry ->> 'p_auto_renew')::boolean,
-      nullif(entry -> 'p_reminders', 'null'::jsonb), null, null);
+      nullif(entry -> 'p_reminders', 'null'::jsonb), null, nullif(entry -> 'p_terms', 'null'::jsonb));
   end loop;
   return saved;
 end;
