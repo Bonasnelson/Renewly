@@ -1,6 +1,6 @@
 # Sign up and sign in with email and password
 
-Status: draft, waiting for the owner's approval. Changes decision 2 in `docs/decisions.md`.
+Status: approved by the owner on 2026-12-30, with Turnstile. Changes decision 2 in `docs/decisions.md`.
 
 ## Goal
 People without a Google account can use Renewly. Google sign-in stays. Cost stays $0, with no domain.

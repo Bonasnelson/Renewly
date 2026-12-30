@@ -15,7 +15,8 @@ Spec: `docs/specs/2026-12-30-email-password-sign-in.md` (approved 2026-12-30, wi
 - [x] C. Settings and owner guide (coder 2): `supabase/config.toml`, `.env.example`, `docs/setup.md`. Verify: database job in CI after a push.
       Done: read through and committed. The CI database job has not run it yet (needs a push).
 - [ ] D. Screens, texts, landing links, Turnstile widget and content security policy, EN and FR, with browser and accessibility tests. Waits for the owner's choice of look. Verify: `npm run test:e2e`.
-- [ ] E. Flows that assume Google, privacy page, decision record. Verify: `npm test`.
+- [x] E. Flows that assume Google, privacy page, decision record. Verify: `npm test`.
+  Done: npm test -> 427 passed; npm run test:scripts -> 18 passed.
 - [ ] F. Security review of the whole change, then full checks.
 
 ## Review focus
