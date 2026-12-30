@@ -119,6 +119,6 @@ In the roadmap's feature list but not built:
 | Items | 2.42 s | 2.46 s | 388 kB |
 | Calendar | 0.79 s | 0.80 s | 441 kB |
 
-Items passes with under 0.1 s to spare.
+Items passes with under 0.1 s to spare as measured, but these runs overstate it: antivirus software on the computer unpacked the compressed pages before they reached the browser. Fetched without it, the Items page sends 30 kB of HTML and not 158 kB (Dashboard 33 and not 199, Analytics 58 and not 439, Calendar 35 and not 147). At 1.6 Mbps that puts Items near 1.8 s. That figure is worked out, not measured.
 
 What this cannot show: real database query time, the network between Vercel and Supabase, a cold start, delivery from a CDN, and a real phone. Expect the live site to be slower, mostly on Items.
