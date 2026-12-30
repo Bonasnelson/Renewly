@@ -106,10 +106,13 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
         </p>
         <p className={item.status === "overdue" ? "text-warning" : "text-muted"}>{facts.join(", ")}</p>
       </div>
-      {(item.cancel_by && item.state === "active") || item.contract_end ? (
+      {(item.cancel_by && item.state === "active") || item.contract_end || item.intro_ends ? (
         <ul>
           {item.cancel_by && item.state === "active" && <li className="font-semibold">{t("cancelBy", { date: date(item.cancel_by, "long") })}</li>}
           {item.contract_end && <li>{t("contractEnds", { date: date(item.contract_end, "long") })}</li>}
+          {item.intro_ends && item.price_after !== null && (
+            <li>{t("thenPrice", { price: format.number(item.price_after, { style: "currency", currency: item.currency }), date: date(item.intro_ends, "long") })}</li>
+          )}
         </ul>
       ) : null}
       {item.description && <p>{item.description}</p>}

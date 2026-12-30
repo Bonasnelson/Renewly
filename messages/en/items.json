@@ -119,6 +119,8 @@
     "state": "This is not possible any more. Look at the item again.",
     "failed": "Nothing was saved. Try again.",
     "notice_days": "Enter a whole number of days from 0 to 365, or leave it empty.",
+    "intro_ends": "Enter the date the introductory price ends.",
+    "price_after": "Enter the price after it, such as 12.50.",
     "contract_end": "Enter a real date, or leave it empty."
   },
   "outcomes": {
@@ -212,6 +214,10 @@
     "resumeBody": "Reminders start again from the date you choose.",
     "reactivateBody": "The item reopens with this date and its reminders start again."
   },
+  "introEnds": "Introductory price ends",
+  "priceAfter": "Price after it",
+  "introHint": "For a price that changes on a known date: the amount above holds until then.",
+  "thenPrice": "{price} after {date}",
   "useSet": "Reminder set",
   "noSet": "Suggested"
 }

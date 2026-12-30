@@ -19,6 +19,8 @@ export type Item = {
   notice_days: number | null;
   contract_end: string | null;
   free_trial: boolean;
+  intro_ends: string | null;
+  price_after: number | null;
   /** The due date less the notice period; the database works it out. */
   cancel_by: string | null;
   paused_at: string | null;

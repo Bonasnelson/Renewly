@@ -66,8 +66,14 @@ function parseReminder(value: string): Reminder | null {
   return isDate(date) ? { date, ...time } : null;
 }
 
-/** Notice period, contract end and free trial, as add_item and edit_item take them. */
-export type Terms = { notice_days: number | null; contract_end: string | null; free_trial: boolean };
+/** Notice period, contract end, free trial and introductory price, as add_item and edit_item take them. */
+export type Terms = {
+  notice_days: number | null;
+  contract_end: string | null;
+  free_trial: boolean;
+  intro_ends: string | null;
+  price_after: number | null;
+};
 
 export type ItemInput = {
   p_name: string;
@@ -92,7 +98,7 @@ export function parseCost(value: string): number | null | undefined {
   return /^\d{1,10}(\.\d{1,2})?$/.test(amount) ? Number(amount) : undefined;
 }
 
-export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders" | "notice_days" | "contract_end";
+export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders" | "notice_days" | "contract_end" | "intro_ends" | "price_after";
 
 const oneOf = <T extends string>(list: readonly T[], value: string): value is T => (list as readonly string[]).includes(value);
 
@@ -137,6 +143,12 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
   const contractEnd = text("contract_end");
   if (contractEnd && !isDate(contractEnd)) errors.push("contract_end");
 
+  // The introductory price and its end date go together.
+  const introEnds = text("intro_ends");
+  const priceAfter = parseCost(text("price_after"));
+  if (introEnds ? !isDate(introEnds) : priceAfter !== null) errors.push("intro_ends");
+  if (priceAfter === undefined || (introEnds && priceAfter === null)) errors.push("price_after");
+
   const extra = text("extra_date");
   const reminders = [...data.getAll("reminder").map(String), ...(extra ? [`d:${extra}`] : [])].map(parseReminder);
   if (reminders.length > 10 || reminders.includes(null)) errors.push("reminders");
@@ -157,7 +169,12 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
       p_recurrence_interval: interval,
       p_auto_renew: unit !== null && data.get("auto_renew") !== null,
       p_reminders: reminders as Reminder[],
-      p_terms: { notice_days: notice ? Number(notice) : null, contract_end: contractEnd || null, free_trial: data.has("free_trial") },
+      p_terms: {
+        notice_days: notice ? Number(notice) : null, contract_end: contractEnd || null,
+        free_trial: data.has("free_trial"),
+        intro_ends: introEnds || null,
+        price_after: priceAfter ?? null,
+      },
     },
   };
 }

@@ -28,7 +28,7 @@ test("a full form becomes what the database takes", () => {
     p_recurrence_unit: "year",
     p_recurrence_interval: 2,
     p_auto_renew: true,
-    p_terms: { notice_days: null, contract_end: null, free_trial: false },
+    p_terms: { notice_days: null, contract_end: null, free_trial: false, intro_ends: null, price_after: null },
     p_reminders: [{ days_before: 30, time: "09:00" }, { date: "2027-01-05", time: "07:30" }, { days_before: 7 }, { date: "2027-02-10" }],
   });
 });
@@ -55,7 +55,12 @@ test.each([
 
 test("notice period, contract end and free trial are kept; 0 days of notice is not \"none\"", () => {
   const { item } = parseItem(form({ notice_days: "0", contract_end: "2028-02-29", free_trial: "on" }));
-  expect(item?.p_terms).toEqual({ notice_days: 0, contract_end: "2028-02-29", free_trial: true });
+  expect(item?.p_terms).toEqual({ notice_days: 0, contract_end: "2028-02-29", free_trial: true, intro_ends: null, price_after: null });
+});
+
+test("an introductory price keeps its end date and the price after it, 0 included", () => {
+  const { item } = parseItem(form({ intro_ends: "2027-03-31", price_after: "0" }));
+  expect(item?.p_terms).toMatchObject({ intro_ends: "2027-03-31", price_after: 0 });
 });
 
 test.each([
@@ -63,6 +68,10 @@ test.each([
   ["notice_days", { notice_days: "-1" }],
   ["notice_days", { notice_days: "1.5" }],
   ["contract_end", { contract_end: "2027-02-29" }],
+  ["intro_ends", { price_after: "12" }],
+  ["intro_ends", { intro_ends: "2027-02-29", price_after: "12" }],
+  ["price_after", { intro_ends: "2027-03-31" }],
+  ["price_after", { intro_ends: "2027-03-31", price_after: "-2" }],
 ])("a wrong %s is named: %o", (field, values) => {
   expect(parseItem(form(values as Record<string, string>)).errors).toEqual([field]);
 });

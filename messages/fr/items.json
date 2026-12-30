@@ -119,6 +119,8 @@
     "state": "Ce n’est plus possible. Vérifiez l’élément.",
     "failed": "Rien n’a été enregistré. Réessayez.",
     "notice_days": "Entrez un nombre entier de jours de 0 à 365, ou laissez vide.",
+    "intro_ends": "Entrez la date de fin du prix de lancement.",
+    "price_after": "Entrez le prix qui suit, par exemple 12,50.",
     "contract_end": "Entrez une date réelle, ou laissez vide."
   },
   "outcomes": {
@@ -212,6 +214,10 @@
     "resumeBody": "Les rappels reprennent à partir de la date choisie.",
     "reactivateBody": "L’élément rouvre avec cette date et ses rappels reprennent."
   },
+  "introEnds": "Fin du prix de lancement",
+  "priceAfter": "Prix ensuite",
+  "introHint": "Pour un prix qui change à une date connue : le montant ci-dessus vaut jusque-là.",
+  "thenPrice": "{price} après le {date}",
   "useSet": "Série de rappels",
   "noSet": "Proposés"
 }

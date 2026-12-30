@@ -58,6 +58,8 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
   const [anchor, setAnchor] = useState("");
   const [notice, setNotice] = useState(String(item?.notice_days ?? ""));
   const [setId, setSetId] = useState("");
+  const [cost, setCost] = useState(String(item?.cost ?? ""));
+  const [intro, setIntro] = useState<{ ends: string; after: string }>();
   // Before the page is interactive, Save would reload it and lose what was typed.
   const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
 
@@ -117,6 +119,9 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
   const cancelBy = dueDate && noticeDays ? before(dueDate, noticeDays) : dueDate;
 
   const check = "flex min-h-11 items-center gap-3";
+  // A cost typed after the introductory price ended replaces it: sending it back would apply it again.
+  const replaced = Boolean(item?.intro_ends && item.intro_ends < now.slice(0, 10)) && cost !== String(item?.cost ?? "");
+  const { ends, after } = intro ?? (replaced ? { ends: "", after: "" } : { ends: item?.intro_ends ?? "", after: String(item?.price_after ?? "") });
 
   return (
     <form
@@ -193,7 +198,7 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-end gap-4">
         <label className="flex flex-col gap-1">
           {t("cost")}
-          <input name="cost" inputMode="decimal" autoComplete="off" defaultValue={item?.cost ?? ""} aria-invalid={invalid("cost")} aria-describedby="cost-error" className={field} />
+          <input name="cost" inputMode="decimal" autoComplete="off" value={cost} onChange={(event) => setCost(event.target.value)} aria-invalid={invalid("cost")} aria-describedby="cost-error" className={field} />
         </label>
         <Select label={t("currency")} name="currency" defaultValue={item?.currency ?? profile.currency}>
           {currencies.map((value) => (
@@ -202,6 +207,20 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
         </Select>
       </div>
       {error("cost")}
+
+      <div className="grid gap-4 min-[500px]:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          {t("optional", { label: t("introEnds") })}
+          <input type="date" name="intro_ends" min="1900-01-01" max="2199-12-31" value={ends} onChange={(event) => setIntro({ ends: event.target.value, after })} aria-invalid={invalid("intro_ends")} aria-describedby="intro_ends-error intro-hint" className={dateField} />
+        </label>
+        <label className="flex flex-col gap-1">
+          {t("optional", { label: t("priceAfter") })}
+          <input name="price_after" inputMode="decimal" autoComplete="off" value={after} onChange={(event) => setIntro({ ends, after: event.target.value })} aria-invalid={invalid("price_after")} aria-describedby="price_after-error intro-hint" className={field} />
+        </label>
+      </div>
+      <p id="intro-hint" className="text-small text-muted">{t("introHint")}</p>
+      {error("intro_ends")}
+      {error("price_after")}
 
       <label className="flex flex-col gap-1">
         {t("optional", { label: t("noticeDays") })}
