@@ -33,7 +33,15 @@ jobs:
           version: 3.8.0
       - run: supabase start
       # Before the end-to-end tests, whose users would change what these tests count.
-      - run: supabase test db
+      - name: Run the database tests
+        run: |
+          set -o pipefail
+          # A full log needs a GitHub login to read; the failing lines go on the run's summary as well.
+          supabase test db 2>&1 | tee "$RUNNER_TEMP/db.log" || {
+            lines=$(grep -aE 'ERROR|DETAIL|not ok|^# |Failed|Looks like|Result:' "$RUNNER_TEMP/db.log" | head -n 60 | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')
+            echo "::error title=Database tests::$lines"
+            exit 1
+          }
 
       # These keys belong to the temporary database and vanish with it.
       - name: Point the tests at the temporary database
