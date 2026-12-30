@@ -4,16 +4,20 @@ import Script from "next/script";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { startSignIn } from "@/app/auth/actions";
+import { watchPopup } from "@/lib/auth/popup-watch";
 
-type Props = { clientId: string; locale: string; mode: "popup" | "redirect" };
+type Props = { clientId: string; locale: string; mode: "popup" | "redirect"; next?: string };
 
-export function GoogleSignIn({ clientId, locale, mode }: Props) {
+export function GoogleSignIn({ clientId, locale, mode, next }: Props) {
   const t = useTranslations("sign-in");
   const button = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const token = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [closed, setClosed] = useState(false);
+  const stopWatching = useRef<() => void>(undefined);
+  useEffect(() => () => stopWatching.current?.(), []);
 
   // A page restored by the Back button holds a used one-time value.
   useEffect(() => {
@@ -26,7 +30,11 @@ export function GoogleSignIn({ clientId, locale, mode }: Props) {
 
   async function start() {
     try {
-      const nonce = await startSignIn(locale);
+      const nonce = await startSignIn(locale, {
+        browserLanguage: navigator.language,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? "",
+        next,
+      });
       const google = window.google;
       if (!google || !button.current) return setOffline(true);
       google.accounts.id.initialize({
@@ -35,6 +43,8 @@ export function GoogleSignIn({ clientId, locale, mode }: Props) {
         ux_mode: mode,
         login_uri: `${location.origin}/auth/google`,
         callback: ({ credential }) => {
+          stopWatching.current?.();
+          setClosed(false);
           if (!navigator.onLine) return setOffline(true);
           setBusy(true);
           token.current!.value = credential;
@@ -50,6 +60,13 @@ export function GoogleSignIn({ clientId, locale, mode }: Props) {
         logo_alignment: "center",
         width: Math.min(button.current.clientWidth, 400),
         locale,
+        // Google says nothing when its window is closed, so watch for it.
+        click_listener: () => {
+          if (mode !== "popup") return;
+          setClosed(false);
+          stopWatching.current?.();
+          stopWatching.current = watchPopup(() => document.hasFocus(), () => setClosed(true));
+        },
       });
     } catch {
       setOffline(true);
@@ -76,6 +93,11 @@ export function GoogleSignIn({ clientId, locale, mode }: Props) {
             {t("retry")}
           </button>
         </>
+      )}
+      {closed && !offline && (
+        <p role="alert" className="mb-3 text-small font-semibold text-warning">
+          {t("errors.closed")}
+        </p>
       )}
       {busy && !offline && <p role="status">{t("busy")}</p>}
       <div ref={button} className="min-h-11 w-full" hidden={busy || offline} />

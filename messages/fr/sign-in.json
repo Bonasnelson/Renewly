@@ -5,7 +5,6 @@
   "busy": "Connexion en cours",
   "retry": "Réessayer",
   "notSetUp": "La connexion n’est pas encore configurée.",
-  "done": "Connexion réussie : {email}.",
   "errors": {
     "closed": "La connexion n’a pas abouti. Réessayez.",
     "offline": "Aucune connexion. Vérifiez-la, puis réessayez.",

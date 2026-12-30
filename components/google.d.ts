@@ -13,7 +13,7 @@ declare global {
             login_uri: string;
             callback: (response: { credential: string }) => void;
           }): void;
-          renderButton(parent: HTMLElement, options: Record<string, string | number>): void;
+          renderButton(parent: HTMLElement, options: Record<string, string | number | (() => void)>): void;
         };
       };
     };

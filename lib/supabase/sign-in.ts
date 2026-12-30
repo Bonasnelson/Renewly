@@ -1,7 +1,12 @@
 import { hasLocale } from "next-intl";
+import type { Visit } from "@/lib/auth/landing";
+import { returnPath } from "@/lib/auth/return-path";
 import { routing } from "@/i18n/routing";
 
-/** Holds "<language>.<raw one-time value>" between the sign-in page and /auth/google. */
+/**
+ * Holds "<language>.<raw one-time value>.<browser language>.<timezone>.<asked page>" between the
+ * sign-in page and /auth/google: Google's full-page post cannot carry them.
+ */
 export const SIGN_IN_COOKIE = "rn_signin";
 
 /** The sign-up hook (database) must refuse with a message containing this. */
@@ -10,6 +15,25 @@ const NOT_LISTED = "not_listed";
 export const signInMessages = ["closed", "offline", "stale", "listed"] as const;
 export type SignInMessage = (typeof signInMessages)[number];
 export type SignInError = { message: string; code?: string };
+
+const language = (value: unknown) =>
+  typeof value === "string" && hasLocale(routing.locales, value) ? value : routing.defaultLocale;
+
+export function signInValue(
+  locale: string,
+  nonce: string,
+  browser: { browserLanguage: string; timezone: string; next?: string },
+): string {
+  // Only the timezone's shape is checked here; the database knows which names exist.
+  const zone = /^[\w+\-/]{1,64}$/.test(browser.timezone) ? browser.timezone : "";
+  return [
+    language(locale),
+    nonce,
+    language(browser.browserLanguage.slice(0, 2).toLowerCase()),
+    zone,
+    returnPath(browser.next) ?? "",
+  ].join(".");
+}
 
 export type SignInRequest = {
   fields: { credential?: string; g_csrf_token?: string };
@@ -32,13 +56,15 @@ const hostOf = (origin: string | null) =>
 export async function handleSignIn(
   { fields, cookie, csrfCookie, origin, host }: SignInRequest,
   signIn: (token: string, nonce: string) => Promise<SignInError | null>,
+  land: (visit: Visit) => Promise<string>,
 ): Promise<string> {
-  const [language, nonce] = (cookie ?? "").split(".");
-  const locale = hasLocale(routing.locales, language) ? language : routing.defaultLocale;
+  const [page, nonce, browserLanguage, timezone = "", asked] = (cookie ?? "").split(".");
+  const locale = language(page);
+  const next = returnPath(asked);
   // Only Google's full-page mode posts g_csrf_token; our own popup form posts from our own site.
   const fullPage = fields.g_csrf_token !== undefined;
-  const back = (result: string) =>
-    `/${locale}?signin=${result}${fullPage && result !== "done" ? "&mode=redirect" : ""}`;
+  const back = (result: SignInMessage) =>
+    `/${locale}?signin=${result}${fullPage ? "&mode=redirect" : ""}${next ? `&next=${encodeURIComponent(next)}` : ""}`;
 
   const sameSite = fullPage
     ? fields.g_csrf_token !== "" && fields.g_csrf_token === csrfCookie
@@ -49,7 +75,8 @@ export async function handleSignIn(
   if (!nonce) return back("stale");
 
   const error = await signIn(fields.credential, nonce);
-  return back(error ? outcomeFor(error) : "done");
+  if (error) return back(outcomeFor(error));
+  return land({ locale, browserLanguage: language(browserLanguage), timezone, next });
 }
 
 /** SameSite=None: Google's full-page post comes from another site and must still carry it. */

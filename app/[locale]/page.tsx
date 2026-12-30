@@ -1,12 +1,15 @@
+import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { PublicHeader } from "@/components/public-header";
+import { homePath } from "@/lib/auth/landing";
+import { returnPath } from "@/lib/auth/return-path";
 import { createClient } from "@/lib/supabase/server";
 import { signInMessages } from "@/lib/supabase/sign-in";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ signin?: string | string[]; mode?: string | string[] }>;
+  searchParams: Promise<{ signin?: string | string[]; mode?: string | string[]; next?: string | string[] }>;
 };
 
 // Made-up examples: where the reminder and the due date sit, in percent.
@@ -22,17 +25,19 @@ const dueMark = "inline-block h-[18px] w-[7px] rounded-mark bg-accent";
 export default async function SignInPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { signin, mode } = await searchParams;
+  const { signin, mode, next: asked } = await searchParams;
   const t = await getTranslations("sign-in");
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const supabase = await createClient();
   const message = signInMessages.find((known) => known === signin);
-  // Proof that the session cookie arrived, until the items page takes over (guard task).
-  const email =
-    signin === "done" && supabase
-      ? (await supabase.auth.getClaims()).data?.claims.email
-      : undefined;
+  const next = returnPath(asked);
+
+  // Already signed in: there is nothing to do here.
+  if (supabase && (await supabase.auth.getClaims()).data) {
+    const { data } = await supabase.from("profiles").select("language, saved_at").maybeSingle();
+    redirect(next ?? homePath(data, locale));
+  }
 
   return (
     <div className="mx-auto grid max-w-[960px] gap-4 p-4 pb-12">
@@ -46,15 +51,12 @@ export default async function SignInPage({ params, searchParams }: Props) {
               {t(`errors.${message}`)}
             </p>
           )}
-          {email ? (
-            <p role="status" className="mt-4 font-semibold">
-              {t("done", { email })}
-            </p>
-          ) : clientId && supabase ? (
+          {clientId && supabase ? (
             <GoogleSignIn
               clientId={clientId}
               locale={locale}
               mode={mode === "redirect" ? "redirect" : "popup"}
+              next={next}
             />
           ) : (
             <p role="status" className="mt-4 text-muted">
