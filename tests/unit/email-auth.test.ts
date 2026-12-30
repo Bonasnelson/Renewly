@@ -1,13 +1,25 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   confirmEmail,
   confirmTarget,
   requestReset,
   setPassword,
+  signedUpTwice,
   signInWithEmail,
   signUpWithEmail,
+  usedEmailLink,
   type AuthError,
 } from "@/lib/auth/email";
+import { confirmAction, forgotPasswordAction, resetPasswordAction, signInAction, signUpAction } from "@/app/auth/email/actions";
+
+const jar = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+    get: (name: string) => (jar.has(name) ? { name, value: jar.get(name)! } : undefined),
+    set: (name: string, value: string) => void (value ? jar.set(name, value) : jar.delete(name)),
+  }),
+}));
 
 const good = { email: " sam@example.test ", password: "four plain words", captcha: "t" };
 const answer = (error: AuthError | null) => vi.fn(async () => error);
@@ -108,7 +120,6 @@ describe("new password", () => {
   const ports = (over: Partial<Parameters<typeof setPassword>[1]> = {}) => ({
     verify: answer(null),
     recovering: vi.fn(async () => false),
-    remember: vi.fn(async () => {}),
     update: answer(null),
     finish: vi.fn(async () => {}),
     ...over,
@@ -181,11 +192,139 @@ describe("the emailed link", () => {
     ["no token", "type=email&lang=en"],
     ["a token that is not one", "token_hash=%2F%2Fevil.example&type=email"],
     ["another type", `token_hash=${token}&type=invite`],
+    ["a type that is a built-in name", `token_hash=${token}&type=constructor`],
   ])("%s goes to sign-in", (_, query) => {
     expect(target(query)).toBe("/en/sign-in?link=expired");
   });
 
   test("an unknown language falls back to English and extra values are dropped", () => {
     expect(target(`token_hash=${token}&type=email&lang=de&next=//evil.example`)).toBe(`/en/confirm?token_hash=${token}`);
+  });
+});
+
+describe("proof that the mailbox was used just now", () => {
+  const now = 1_000_000;
+  test.each([
+    ["an emailed link a minute ago", [{ method: "otp", timestamp: now - 60 }], true],
+    ["an emailed link eleven minutes ago", [{ method: "otp", timestamp: now - 660 }], false],
+    ["a password", [{ method: "password", timestamp: now }], false],
+    ["Google", [{ method: "oauth", timestamp: now }], false],
+    ["nothing", undefined, false],
+  ])("%s", (_, amr, fresh) => {
+    expect(usedEmailLink(amr, now)).toBe(fresh);
+  });
+});
+
+describe("a second sign-up for the same address", () => {
+  const created_at = "2026-12-30T12:00:00Z";
+  test.each([
+    [undefined, false],
+    ["2026-12-30T12:00:02Z", false],
+    ["2026-12-30T12:05:00Z", true],
+  ])("confirmation sent %s", (confirmation_sent_at, twice) => {
+    expect(signedUpTwice({ created_at, confirmation_sent_at })).toBe(twice);
+  });
+});
+
+/** The real actions and Supabase client, with Supabase's HTTP answers made here. */
+describe("actions", () => {
+  const calls: { method: string; path: string; body: Record<string, unknown> }[] = [];
+  const now = () => Math.floor(Date.now() / 1000);
+  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const user = (sent = "2026-12-30T12:00:00Z") => ({
+    id: "00000000-0000-4000-8000-000000000000",
+    aud: "authenticated",
+    email: "sam@example.test",
+    created_at: "2026-12-30T12:00:00Z",
+    confirmation_sent_at: sent,
+  });
+  const session = (method: string, sent?: string) => ({
+    access_token: [{ alg: "HS256", typ: "JWT" }, { sub: user().id, exp: now() + 3600, amr: [{ method, timestamp: now() }] }]
+      .map(part)
+      .concat("c2ln")
+      .join("."),
+    refresh_token: "r",
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: now() + 3600,
+    user: user(sent),
+  });
+  const form = (fields: Record<string, string>) => {
+    const data = new FormData();
+    for (const [name, value] of Object.entries({ locale: "en", ...fields })) data.set(name, value);
+    return data;
+  };
+  const changed = () => calls.filter((c) => c.method === "PUT").map((c) => c.body.password);
+
+  function supabaseAnswers(verified: object) {
+    vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
+      const { pathname } = new URL(url);
+      const method = init?.method ?? "GET";
+      calls.push({ method, path: pathname, body: init?.body ? JSON.parse(String(init.body)) : {} });
+      if (pathname.endsWith("/verify")) return Response.json(verified);
+      if (pathname.endsWith("/user")) return Response.json(user());
+      if (pathname.endsWith("/logout")) return new Response(null, { status: 204 });
+      if (pathname.endsWith("/profiles")) return Response.json([{ language: "en", saved_at: "2026-12-30T12:00:00Z" }]);
+      if (pathname.endsWith("/token"))
+        return Response.json({ code: 400, error_code: "invalid_credentials", msg: "no" }, { status: 400 });
+      return Response.json({});
+    });
+  }
+
+  beforeEach(() => {
+    jar.clear();
+    calls.length = 0;
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://localhost:1");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  const redirectTo = (path: string) => expect.objectContaining({ digest: expect.stringContaining(`;${path};`) });
+
+  test("confirming a first sign-up keeps the password", async () => {
+    supabaseAnswers(session("otp"));
+    await expect(confirmAction(null, form({ token_hash: "t" }))).rejects.toEqual(redirectTo("/en/dashboard"));
+    expect(changed()).toEqual([]);
+  });
+
+  test("confirming after a second sign-up drops the password and asks for a new one", async () => {
+    supabaseAnswers(session("otp", "2026-12-30T12:05:00Z"));
+    await expect(confirmAction(null, form({ token_hash: "t" }))).rejects.toEqual(redirectTo("/en/reset-password"));
+    expect(changed()).toEqual([expect.stringMatching(/^[\w-]{36}$/)]);
+  });
+
+  test("a password session cannot set a new password, whatever cookie it carries", async () => {
+    supabaseAnswers({});
+    jar.set("sb-localhost-auth-token", JSON.stringify(session("password")));
+    jar.set("rn_recovery", user().id);
+    expect(await resetPasswordAction(null, form({ password: "four plain words" }))).toEqual({ state: "expired" });
+    expect(changed()).toEqual([]);
+  });
+
+  test("a session from an emailed link can, without the token", async () => {
+    supabaseAnswers({});
+    jar.set("sb-localhost-auth-token", JSON.stringify(session("otp")));
+    await expect(resetPasswordAction(null, form({ password: "four plain words" }))).rejects.toEqual(
+      redirectTo("/en/dashboard"),
+    );
+    expect(changed()).toEqual(["four plain words"]);
+  });
+
+  // Real time, a lower bound only: how long it takes must not say whether the address has an account.
+  test("no answer about an address comes at once", async () => {
+    supabaseAnswers({});
+    const started = Date.now();
+    const timed = async (action: typeof signInAction) => {
+      const state = await action(null, form({ email: "sam@example.test", password: "four plain words" }));
+      return { ...state, after: Date.now() - started };
+    };
+    const [signUp, forgot, signIn] = await Promise.all([timed(signUpAction), timed(forgotPasswordAction), timed(signInAction)]);
+    expect([signUp.state, forgot.state, signIn.state]).toEqual(["sent", "sent", "wrong"]);
+    expect(signUp.after).toBeGreaterThanOrEqual(2900);
+    expect(forgot.after).toBeGreaterThanOrEqual(2900);
+    expect(signIn.after).toBeGreaterThanOrEqual(900);
   });
 });

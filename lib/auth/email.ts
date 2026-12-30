@@ -21,6 +21,26 @@ function shared(error: AuthError): EmailState | null {
   return null;
 }
 
+/**
+ * Answers no sooner than `ms`. An address with an account is hashed for or written to, and one without is
+ * answered at once, so the time taken would say which it is.
+ * shortcut: a send slower than this still shows; raise it if the test project's mail takes longer.
+ */
+export const steady = async <T>(ms: number, work: Promise<T>): Promise<T> =>
+  (await Promise.all([work, new Promise((done) => setTimeout(done, ms))]))[0];
+
+/**
+ * True when the confirmation was sent again: someone signed up a second time, and Supabase kept the first
+ * password. Confirming proves who owns the address, not who chose that password.
+ */
+export const signedUpTwice = (user: { created_at: string; confirmation_sent_at?: string }) =>
+  Date.parse(user.confirmation_sent_at ?? user.created_at) - Date.parse(user.created_at) > 30_000;
+
+/** True when this session began with an emailed link in the last ten minutes. Supabase signs the claim. */
+export function usedEmailLink(amr: unknown, now = Date.now() / 1000): boolean {
+  return Array.isArray(amr) && amr.some((entry) => entry?.method === "otp" && now - entry.timestamp < 600);
+}
+
 type Input = { email: string; password: string; captcha?: string };
 type Ask = (email: string, password: string, captcha?: string) => Promise<AuthError | null>;
 
@@ -73,9 +93,8 @@ export async function setPassword(
   { token, password }: { token?: string; password: string },
   ports: {
     verify(token: string): Promise<AuthError | null>;
-    /** True when this browser used a reset link for the signed-in account a short while ago. */
+    /** True when this browser used an emailed link a short while ago. */
     recovering(): Promise<boolean>;
-    remember(): Promise<void>;
     update(password: string): Promise<AuthError | null>;
     finish(): Promise<void>;
   },
@@ -84,9 +103,8 @@ export async function setPassword(
   if (!isNewPassword(password)) return invalid("password");
 
   const error = token ? await ports.verify(token) : null;
-  if (token && !error) await ports.remember();
-  else if (error?.status === 0) return { state: "offline" };
-  else if (!(await ports.recovering())) return { state: "expired" };
+  if (error?.status === 0) return { state: "offline" };
+  if ((!token || error) && !(await ports.recovering())) return { state: "expired" };
 
   const refused = await ports.update(password);
   if (refused) {
@@ -105,7 +123,8 @@ export async function setPassword(
 export function confirmTarget(query: URLSearchParams): string {
   const locale = language(query.get("lang"));
   const token = query.get("token_hash") ?? "";
-  const page = { email: "confirm", recovery: "reset-password" }[query.get("type") ?? ""];
+  const type = query.get("type");
+  const page = type === "email" ? "confirm" : type === "recovery" ? "reset-password" : null;
   return page && /^[\w-]{16,128}$/.test(token)
     ? `/${locale}/${page}?token_hash=${token}`
     : `/${locale}/sign-in?link=expired`;

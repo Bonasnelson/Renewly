@@ -24,6 +24,9 @@ Design and prototype: `docs/design/sign-in-up.md`, `docs/design/sign-in-up.html`
 - No screen reveals whether an address has an account. The server gives the same answer when the email limit is reached, so the limit cannot reveal it either.
 - The emailed link works on another device (token checked on the server, at `/auth/confirm`).
 - After a password reset, other sessions are signed out.
+- A second sign-up for an unconfirmed address keeps the first password in Supabase, so confirming after one drops the password and asks for a new one.
+- Setting a password needs an emailed link used in the last 10 minutes (the signed `amr` claim of the session).
+- Answers about an address take a minimum time (3 s where mail is sent, 1 s at sign-in), so the delay does not reveal whether it has an account.
 - The `next` address is checked with the existing `returnPath`.
 - Same address with Google and a password is one account. Supabase drops an unconfirmed password identity when Google links, which stops someone claiming an address in advance.
 - The sign-up list (`refuse_unlisted_email`) applies to both ways of signing up while the hook is on.
