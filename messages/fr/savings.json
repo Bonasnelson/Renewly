@@ -1,0 +1,51 @@
+{
+  "title": "Économies et comparaison",
+  "back": "Retour aux analyses",
+  "simulator": {
+    "title": "Et si",
+    "about": "Choisissez ce que vous arrêteriez ou paieriez autrement. Rien n’est modifié.",
+    "empty": "Aucun élément actif n’a à la fois un coût et un cycle de facturation.",
+    "row": "{name}, {amount} par an",
+    "keep": "Garder tel quel",
+    "stop": "Arrêter",
+    "change": "Payer autrement",
+    "price": "Nouveau prix",
+    "billed": "Facturation",
+    "month": "Chaque mois",
+    "year": "Chaque année",
+    "badPrice": "Entrez un montant comme 12,99.",
+    "totals": "Coût annuel en {currency}",
+    "now": "Maintenant",
+    "after": "Avec ces choix",
+    "saved": "{amount} de moins par an",
+    "extra": "{amount} de plus par an",
+    "same": "Aucune différence",
+    "unknown": "{count, plural, one {# élément actif sans coût ou cycle de facturation est laissé de côté.} other {# éléments actifs sans coût ou cycle de facturation sont laissés de côté.}}"
+  },
+  "compare": {
+    "title": "Comparer deux forfaits",
+    "about": "Entrez les deux prix, par exemple la facturation mensuelle et la facturation annuelle.",
+    "planA": "Forfait A",
+    "planB": "Forfait B",
+    "price": "Prix",
+    "result": "{plan} : {amount} par an",
+    "cheaper": "{plan} coûte {amount} de moins par an.",
+    "same": "Les deux coûtent le même montant sur un an."
+  },
+  "overlap": {
+    "title": "Doublons possibles",
+    "about": "Des éléments actifs qui paient peut-être la même chose. Vérifiez avant d’agir.",
+    "empty": "Rien ne se ressemble.",
+    "provider": "Même fournisseur et même catégorie",
+    "name": "Noms semblables"
+  },
+  "planner": {
+    "title": "Calendrier des résiliations",
+    "about": "Les éléments actifs avec un préavis, la date limite la plus proche en premier.",
+    "empty": "Aucun élément actif n’a de préavis.",
+    "cancelBy": "Résilier avant le {date}",
+    "passed": "La date limite de résiliation, le {date}, est passée",
+    "notice": "{days, plural, one {# jour de préavis} other {# jours de préavis}}",
+    "link": "Page de résiliation"
+  }
+}

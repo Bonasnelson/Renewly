@@ -78,7 +78,7 @@ test("signed-in screens: accessibility, width and keyboard", async ({ page, cont
   await page.getByRole("button", { name: "Save item" }).click();
   await expect(page).toHaveURL(/\/en\/items\/[0-9a-f-]{36}$/);
   const item = new URL(page.url()).pathname;
-  for (const path of ["/en/items", item, `${item}/edit`, item.replace("/en/", "/fr/"), "/en/dashboard", "/fr/dashboard?list=active", "/en/analytics", "/fr/analytics", "/en/analytics/reports", "/fr/analytics/reports?report=spending", "/en/settings/activity"]) {
+  for (const path of ["/en/items", item, `${item}/edit`, item.replace("/en/", "/fr/"), "/en/dashboard", "/fr/dashboard?list=active", "/en/analytics", "/fr/analytics", "/en/analytics/reports", "/fr/analytics/reports?report=spending", "/en/settings/activity", "/en/analytics/savings", "/fr/analytics/savings"]) {
     await check(page, path);
     await checkKeyboard(page, path);
   }

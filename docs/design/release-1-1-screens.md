@@ -32,3 +32,8 @@ Spec: `docs/specs/2026-12-30-release-1.1.md`, packages B to E. Look and tokens: 
 
 - Reports at /analytics/reports, reached from Analytics: report, year and a second year to compare; totals per currency, then the rows behind them, each a link to its item. Printing is the page without the menu and the form, so "save as PDF" needs no other code.
 - Account activity at /settings/activity, reached from Settings: action, device name, time in the profile's time zone; the last 200.
+
+## Savings and comparison (release 2.0, package B)
+
+- At /analytics/savings, reached from Analytics. Four parts: what if (keep, stop or pay differently per item; yearly total per currency before and after), two plans side by side, possible overlap, and the cancel-by planner.
+- Nothing is saved: a reload puts every choice back. Items without a cost or billing cycle are counted as left out, never as zero.

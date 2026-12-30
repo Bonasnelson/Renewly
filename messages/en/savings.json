@@ -1,0 +1,51 @@
+{
+  "title": "Savings and comparison",
+  "back": "Back to analytics",
+  "simulator": {
+    "title": "What if",
+    "about": "Choose what you would stop or pay differently. Nothing is changed.",
+    "empty": "No active item has both a cost and a billing cycle.",
+    "row": "{name}, {amount} a year",
+    "keep": "Keep as it is",
+    "stop": "Stop it",
+    "change": "Pay differently",
+    "price": "New price",
+    "billed": "Billed",
+    "month": "Every month",
+    "year": "Every year",
+    "badPrice": "Enter an amount such as 12.99.",
+    "totals": "Yearly cost in {currency}",
+    "now": "Now",
+    "after": "With these choices",
+    "saved": "{amount} less a year",
+    "extra": "{amount} more a year",
+    "same": "No difference",
+    "unknown": "{count, plural, one {# active item has no cost or billing cycle and is left out.} other {# active items have no cost or billing cycle and are left out.}}"
+  },
+  "compare": {
+    "title": "Compare two plans",
+    "about": "Type both prices, for example monthly billing against annual billing.",
+    "planA": "Plan A",
+    "planB": "Plan B",
+    "price": "Price",
+    "result": "{plan}: {amount} a year",
+    "cheaper": "{plan} costs {amount} less a year.",
+    "same": "Both cost the same over a year."
+  },
+  "overlap": {
+    "title": "Possible overlap",
+    "about": "Active items that may pay for the same thing. Check before you act.",
+    "empty": "Nothing looks alike.",
+    "provider": "Same provider and category",
+    "name": "Similar names"
+  },
+  "planner": {
+    "title": "Cancel-by planner",
+    "about": "Active items with a notice period, the soonest last day to cancel first.",
+    "empty": "No active item has a notice period.",
+    "cancelBy": "Cancel by {date}",
+    "passed": "The last day to cancel, {date}, has passed",
+    "notice": "{days, plural, one {# day of notice} other {# days of notice}}",
+    "link": "Cancellation page"
+  }
+}
