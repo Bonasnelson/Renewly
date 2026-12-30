@@ -6,12 +6,14 @@ import { answerAccount } from "./fake-account.mjs";
 import { answerFeed } from "./fake-feed.mjs";
 import { answerItems } from "./fake-items.mjs";
 import { answerCustom } from "./fake-custom.mjs";
+import { answerDocuments } from "./fake-documents.mjs";
 import { answerMoney } from "./fake-money.mjs";
 import { answerPush } from "./fake-push.mjs";
 import { answerRules } from "./fake-rules.mjs";
 
 const users = new Map(); // by email
 const sessions = new Map(); // by access token
+const objects = new Map(); // attached files, by <user>/<document>
 
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
@@ -86,20 +88,23 @@ function answer(method, path, body, token, query) {
     Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
     return [204];
   }
-  return answerAccount(user, method, path, forget) ?? answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerMoney(user, path, body, query) ?? answerRules(user, path, body, query) ?? answerCustom(user, path, body, query) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
+  return answerDocuments(user, method, path, body, query, objects) ?? answerAccount(user, method, path, forget) ?? answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerMoney(user, path, body, query) ?? answerRules(user, path, body, query) ?? answerCustom(user, path, body, query) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
 }
 
 createServer((request, response) => {
-  let text = "";
-  request.on("data", (chunk) => (text += chunk));
+  const chunks = [];
+  request.on("data", (chunk) => chunks.push(chunk));
   request.on("end", () => {
     let status, value, headers;
     try {
       const url = new URL(request.url, "http://fake");
+      const sent = Buffer.concat(chunks);
+      // An upload is the file's own bytes; every other body is JSON.
+      const upload = request.method === "POST" && url.pathname.startsWith("/storage/v1/object/documents/");
       [status, value, headers] = answer(
         request.method,
         url.pathname,
-        text ? JSON.parse(text) : {},
+        upload ? sent : sent.length ? JSON.parse(sent.toString()) : {},
         request.headers.authorization?.replace("Bearer ", ""),
         url.searchParams,
       );
@@ -107,6 +112,6 @@ createServer((request, response) => {
       [status, value] = [500, { message: String(error) }];
     }
     response.writeHead(status, { "content-type": "application/json", ...headers });
-    response.end(value === undefined ? "" : JSON.stringify(value));
+    response.end(value === undefined ? "" : Buffer.isBuffer(value) ? value : JSON.stringify(value));
   });
 }).listen(54998, "127.0.0.1");
