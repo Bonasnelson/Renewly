@@ -10,7 +10,7 @@ const password = "made-up-test-password";
  * One user per purpose and width, so tests running together never share one. The addresses are
  * fixed because the sign-up list (supabase/seed.sql) must name them.
  */
-export async function testUser(info: TestInfo, purpose: "save" | "fail" | "signout" | "return" | "screens" | "items" | "calendar" | "push" | "dashboard" | "feed" | "account" | "everywhere" | "leave" | "import" | "onboarding" | "cards" | "notices" | "files") {
+export async function testUser(info: TestInfo, purpose: "save" | "fail" | "signout" | "return" | "screens" | "items" | "calendar" | "push" | "dashboard" | "feed" | "account" | "everywhere" | "leave" | "import" | "onboarding" | "cards" | "notices" | "files" | "wide") {
   const email = `e2e-${info.project.name}-${purpose}@example.com`;
   const admin = createClient(supabaseUrl, secretKey, { auth: { persistSession: false } });
   const { error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });

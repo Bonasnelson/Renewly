@@ -101,6 +101,33 @@ test("an unknown address says so, in the reader's language", async ({ page, cont
   await expect(page.getByRole("link", { name: common.missing.home })).toHaveAttribute("href", "/fr");
 });
 
+test("very large amounts and long names stay inside their boxes", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "wide"));
+  const name = "Home and liability insurance for the apartment on Sainte-Catherine Street West, number 1204";
+  await page.goto("/en/items/new");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Due date", { exact: true }).fill(new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10));
+  await page.locator('select[name="repeat"]').selectOption("year");
+  await page.locator('input[name="cost"]').fill("999999999.99");
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(page).toHaveURL(/\/en\/items\/[0-9a-f-]{36}$/);
+  for (const path of ["/en/dashboard", "/fr/dashboard", "/en/analytics", "/fr/analytics"]) {
+    await visit(page, path);
+    // Text wider than its box or its cell lands on the figure beside it (1 px: screen reader text).
+    const spilled = await page.locator("main li .tabular-nums").evaluateAll((all) =>
+      (all as HTMLElement[])
+        .filter((e) => (e.clientWidth > 1 && e.scrollWidth > e.clientWidth) || e.offsetWidth > e.closest("li")!.clientWidth)
+        .map((e) => e.textContent),
+    );
+    expect.soft(spilled, path).toEqual([]);
+  }
+  await page.goto("/en/items");
+  const shown = page.getByText(name).filter({ visible: true }).first();
+  await expect(shown).toBeVisible();
+  const box = await shown.boundingBox();
+  expect(box!.width, "room left for the name").toBeGreaterThanOrEqual(96);
+});
+
 test("installs with its name and icons", async ({ page, request }) => {
   await visit(page, "/en");
   const href = await page.locator('link[rel="manifest"]').first().getAttribute("href");

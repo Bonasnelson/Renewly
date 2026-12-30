@@ -7,7 +7,7 @@ import { DashboardCards } from "@/components/dashboard-cards";
 import { Bars } from "@/components/figure-bars";
 import { FigureList, FigureRows } from "@/components/figure-rows";
 import { LoadFailed } from "@/components/item-load-failed";
-import { button, primary, tile } from "@/components/item-styles";
+import { button, pairs, primary, tile } from "@/components/item-styles";
 import { addDays, readEntries } from "@/lib/calendar/entries";
 import { shownCards, type Card } from "@/lib/dashboard/cards";
 import { readiness, sameDay } from "@/lib/dashboard/priorities";
@@ -242,7 +242,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
     figures: (
       <section aria-labelledby="figures" className={`${tile} min-[1100px]:col-span-5`}>
         <h2 id="figures" className="text-h2">{t("figures")}</h2>
-        <ul className="mt-2 grid grid-cols-2 gap-3">
+        <ul className={`mt-2 ${pairs}`}>
           {figure(t("active"), format.number(found.active.length), here({ list: "active" }))}
           {figure(t("dueSoon"), format.number(found.due30.length), here({ list: "due30" }))}
           {figure(t("overdue"), format.number(found.overdue.length), here({ list: "overdue" }))}
@@ -331,7 +331,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
             </p>
           )}
         </div>
-        <ul className="mt-2 grid grid-cols-2 gap-3 min-[701px]:grid-cols-4">
+        <ul className={`mt-2 ${pairs} min-[701px]:*:basis-[calc(25%-0.5625rem)]`}>
           {(["amounts30", "amounts90", "amounts6", "amounts12"] as const).map((key, index) => (
             <Fragment key={key}>
               {figure(t(key), money([amounts.days30, amounts.days90, amounts.months6, amounts.months12][index]), here({ list: key }))}
@@ -346,6 +346,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
             label: monthName(month, "short"),
             value: total,
             text: money(total),
+            short: format.number(total, { style: "currency", currency, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }),
             href: here({ month }),
           }))}
         />

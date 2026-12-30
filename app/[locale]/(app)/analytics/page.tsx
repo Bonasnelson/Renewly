@@ -5,7 +5,7 @@ import { Bars } from "@/components/figure-bars";
 import { FigureList, FigureRows } from "@/components/figure-rows";
 import { LoadFailed } from "@/components/item-load-failed";
 import { Select } from "@/components/item-select";
-import { button, tile } from "@/components/item-styles";
+import { button, pairs, tile } from "@/components/item-styles";
 import {
   ahead, currenciesOf, decisions, dueBy, groups, handledRows, lastReminders, lookBack, lookBacks, narrow, pickCurrency,
   readFigures, readKeptUp, recurring, share, sharesBy, stopped, timing, type Group,
@@ -191,7 +191,7 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
 
         <section aria-labelledby="now" className={`${tile} ${fixes.length ? "min-[1100px]:col-span-5" : "min-[1100px]:col-span-12"}`}>
           <h2 id="now" className="text-h2">{t("now")}</h2>
-          <ul className="mt-2 grid grid-cols-2 gap-3">
+          <ul className={`mt-2 ${pairs}`}>
             {figure(dashboard("active"), format.number(found.active.length), "active")}
             {figure(t("decide"), format.number(found.decide.length), "decide")}
             {figure(dashboard("overdue"), format.number(found.overdue.length), "overdue")}
@@ -289,7 +289,7 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
 
         <section aria-labelledby="money" className={`${tile} min-[1100px]:col-span-12`}>
           <h2 id="money" className="text-h2">{t("money")}</h2>
-          <ul className="mt-2 grid grid-cols-2 gap-3 min-[1100px]:grid-cols-3">
+          <ul className={`mt-2 ${pairs} min-[1100px]:*:basis-[calc(33.333%-0.5rem)]`}>
             {figure(t("perYear"), money(costs.yearly), "recurring")}
             {figure(t("perMonth"), money(costs.monthly), "recurring")}
             {figure(t("amounts30"), money(amounts.days30), "amounts30")}

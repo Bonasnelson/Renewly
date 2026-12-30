@@ -28,9 +28,9 @@ export async function ItemList({ locale, filters, selected }: { locale: string; 
       <Link
         href={`/${locale}/items/${item.id}${filterQuery(filters)}`}
         aria-current={item.id === selected ? "true" : undefined}
-        className="grid min-h-13.5 min-w-0 grow grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-1 hover:bg-background aria-[current=true]:bg-background"
+        className="flex min-h-13.5 min-w-0 grow flex-wrap items-center gap-x-2 py-1 hover:bg-background aria-[current=true]:bg-background"
       >
-        <span className="wrap-anywhere">
+        <span className="min-w-0 grow basis-20 wrap-anywhere">
           {item.name}
           <span className="block text-small text-muted">
             {t(`categories.${item.category}`)}
@@ -39,7 +39,7 @@ export async function ItemList({ locale, filters, selected }: { locale: string; 
           </span>
         </span>
         <span>{item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency })}</span>
-        <span className="min-w-24 text-right font-semibold">
+        <span className="ml-auto min-w-24 text-right font-semibold">
           {format.dateTime(new Date(item.due_date), { dateStyle: "medium", timeZone: "UTC" })}
           {item.state === "active" && (
             <span className={`block text-small font-normal ${item.status === "overdue" ? "text-warning" : "text-muted"}`}>
