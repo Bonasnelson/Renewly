@@ -16,7 +16,7 @@ test("a notification opens its item and is read, and a snooze adds one reminder"
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 
   await page.goto("/en/notifications");
-  await expect(page.getByRole("link", { name: new RegExp(`${en.menu}.*${en.unread}`) })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`${en.title}.*${en.unread}`) })).toBeVisible();
   await page.getByRole("button", { name: new RegExp(`${next}|Permit`) }).first().click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 

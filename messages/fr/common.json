@@ -4,8 +4,10 @@
   "switchLanguage": "English",
   "menu": {
     "label": "Principal",
+    "dashboard": "Tableau de bord",
     "items": "Éléments",
     "calendar": "Calendrier",
+    "analytics": "Analyses",
     "settings": "Paramètres"
   }
 }

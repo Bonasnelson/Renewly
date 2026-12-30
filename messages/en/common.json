@@ -4,8 +4,10 @@
   "switchLanguage": "Français",
   "menu": {
     "label": "Main",
+    "dashboard": "Dashboard",
     "items": "Items",
     "calendar": "Calendar",
+    "analytics": "Analytics",
     "settings": "Settings"
   }
 }
