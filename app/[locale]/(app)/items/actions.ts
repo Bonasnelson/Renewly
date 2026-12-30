@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { isDate, parseCost, parseItem, todayIn, type Field } from "@/lib/items/items";
+import { parsePayment, recordPayment, removePayment } from "@/lib/items/money";
 import * as store from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
 
@@ -124,6 +125,30 @@ export async function changeReminder(locale: string, itemId: string, data: FormD
     .changeReminder(client, itemId, reminderId, text("date"), time, text("scope") === "all")
     .catch(() => "failed" as const);
   revalidatePath("/[locale]/items", "layout");
+  return problem ? { problem } : {};
+}
+
+export type PaymentState = { problem?: store.Problem | "amount" | "date" };
+
+/** What the user says was paid for a due date. It moves no date. */
+export async function savePayment(locale: string, itemId: string, data: FormData): Promise<PaymentState> {
+  if (!store.isId(itemId)) return { problem: "failed" };
+  const client = await signedIn(locale);
+  const { timezone } = await store.readProfile(client);
+  const payment = parsePayment(data, todayIn(timezone));
+  if (typeof payment === "string") return { problem: payment };
+  const problem = await recordPayment(client, payment.occurrence, payment.amount, payment.paidOn).catch(() => "failed" as const);
+  revalidatePath("/[locale]/items", "layout");
+  revalidatePath("/[locale]/analytics", "page");
+  return problem ? { problem } : {};
+}
+
+export async function deletePayment(locale: string, occurrence: string): Promise<PaymentState> {
+  if (!store.isId(occurrence)) return { problem: "failed" };
+  const client = await signedIn(locale);
+  const problem = await removePayment(client, occurrence).catch(() => "failed" as const);
+  revalidatePath("/[locale]/items", "layout");
+  revalidatePath("/[locale]/analytics", "page");
   return problem ? { problem } : {};
 }
 

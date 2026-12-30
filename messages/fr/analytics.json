@@ -51,5 +51,13 @@
   "moneyByCategory": "Coût annuel par catégorie",
   "largest": "Coûts annuels les plus élevés",
   "unknownDue": "{count, plural, one {# élément sans coût n’est pas compté dans les montants à payer.} other {# éléments sans coût ne sont pas comptés dans les montants à payer.}}",
-  "noMoney": "Aucun élément récurrent n’a de coût."
+  "noMoney": "Aucun élément récurrent n’a de coût.",
+  "spentTitle": "Dû et payé par mois",
+  "spentHint": "Dû : le prix des échéances du mois, sauf celles annulées ou sans action requise. Payé : les paiements que vous avez notés, selon le jour du paiement.",
+  "spentNone": "Aucun prix ni paiement au cours des 12 derniers mois.",
+  "spentFailed": "Ces montants n’ont pas pu être chargés.",
+  "month": "Mois",
+  "due": "Dû",
+  "paid": "Payé",
+  "spentUnknown": "{count, plural, one {# échéance sans prix n’est pas comptée.} other {# échéances sans prix ne sont pas comptées.}}"
 }

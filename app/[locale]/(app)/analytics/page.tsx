@@ -13,6 +13,7 @@ import {
 import { addDays } from "@/lib/calendar/entries";
 import { forecast } from "@/lib/forecast/forecast";
 import { categories, dueTypes } from "@/lib/items/items";
+import { monthlySpending, readSpending } from "@/lib/items/money";
 import { readProfile } from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,7 +38,11 @@ async function load(back: (typeof lookBacks)[number]) {
     const profile = await readProfile(client);
     const figures = await readFigures(client);
     const kept = await readKeptUp(client, lookBack(figures.today, back), figures.today);
-    return { figures, kept, own: profile.currency };
+    // The twelve months up to the end of this one. Apart from the rest: the page stands without them.
+    const [year, month] = figures.today.split("-").map(Number);
+    const day = (value: number) => new Date(value).toISOString().slice(0, 10);
+    const spending = await readSpending(client, day(Date.UTC(year, month - 12, 1)), day(Date.UTC(year, month, 0))).catch(() => null);
+    return { figures, kept, spending, own: profile.currency };
   } catch {
     return null;
   }
@@ -69,6 +74,7 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
   const costs = recurring(figures.items, currency);
   const amounts = forecast(figures, currency);
   const onTime = share(kept);
+  const spent = data.spending && monthlySpending(figures.items, data.spending.occurrences, data.spending.payments, currency);
   const money = (value: number) => format.number(value, { style: "currency", currency });
   const percent = (value: number | null) =>
     value === null ? dashboard("noHistory") : format.number(value / 100, { style: "percent" });
@@ -315,6 +321,34 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
               </div>
             </div>
           )}
+          <h3 id="spent" className="mt-4 font-semibold">{t("spentTitle")}</h3>
+          <p className="text-small text-muted">{t("spentHint")}</p>
+          {!spent ? (
+            <p className="mt-2 text-muted">{t("spentFailed")}</p>
+          ) : spent.months.length === 0 ? (
+            <p className="mt-2 text-muted">{t("spentNone")}</p>
+          ) : (
+            <table aria-labelledby="spent" className="mt-2 w-full max-w-115 text-left">
+              <thead>
+                <tr className="text-small text-muted">
+                  <th scope="col" className="py-2 font-normal">{t("month")}</th>
+                  <th scope="col" className="py-2 text-right font-normal">{t("due")}</th>
+                  <th scope="col" className="py-2 text-right font-normal">{t("paid")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {spent.months.map((each) => (
+                  <tr key={each.month} className="border-t border-border">
+                    <th scope="row" className="py-2 font-normal">{monthName(each.month)}</th>
+                    {[each.due, each.paid].map((value, at) => (
+                      <td key={at} className="py-2 text-right tabular-nums">{value === null ? "—" : money(value)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {spent && spent.unknown > 0 && <p className="text-small text-muted">{t("spentUnknown", { count: spent.unknown })}</p>}
         </section>
       </div>
     </>

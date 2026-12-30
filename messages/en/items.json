@@ -218,6 +218,21 @@
   "priceAfter": "Price after it",
   "introHint": "For a price that changes on a known date: the amount above holds until then.",
   "thenPrice": "{price} after {date}",
+  "money": {
+    "title": "Prices and payments",
+    "prices": "Price history",
+    "payments": "Payments",
+    "record": "Record a payment",
+    "for": "Due date paid for",
+    "amount": "Amount paid",
+    "paidOn": "Date paid",
+    "save": "Save payment",
+    "row": "{amount} paid {paid}, for {due}",
+    "remove": "Remove payment",
+    "wrongAmount": "Enter an amount such as 12.50.",
+    "wrongDate": "Enter the day you paid, today or earlier.",
+    "failed": "Prices and payments could not be loaded."
+  },
   "useSet": "Reminder set",
   "noSet": "Suggested"
 }

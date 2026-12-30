@@ -51,5 +51,13 @@
   "moneyByCategory": "Yearly cost by category",
   "largest": "Largest yearly costs",
   "unknownDue": "{count, plural, one {# item with no cost is left out of the amounts due.} other {# items with no cost are left out of the amounts due.}}",
-  "noMoney": "No repeating item has a cost."
+  "noMoney": "No repeating item has a cost.",
+  "spentTitle": "Due and paid by month",
+  "spentHint": "Due: the price of the dates in that month, except those cancelled or needing no action. Paid: the payments you recorded, by the day paid.",
+  "spentNone": "No price or payment in the past 12 months.",
+  "spentFailed": "These amounts could not be loaded.",
+  "month": "Month",
+  "due": "Due",
+  "paid": "Paid",
+  "spentUnknown": "{count, plural, one {# date with no price is left out.} other {# dates with no price are left out.}}"
 }

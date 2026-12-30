@@ -6,10 +6,12 @@ import { ItemHistory } from "@/components/item-history";
 import { ItemOutcomes } from "@/components/item-outcomes";
 import { ItemReminders } from "@/components/item-reminders";
 import { ItemList } from "@/components/item-list";
+import { ItemMoney } from "@/components/item-money";
 import { LoadFailed } from "@/components/item-load-failed";
 import { PushOffer } from "@/components/push-offer";
 import { button, tile } from "@/components/item-styles";
 import { daysBetween, filterQuery, parseFilters, todayIn } from "@/lib/items/items";
+import { readMoney } from "@/lib/items/money";
 import { readHistory, readItem, readProfile, suggestNextDate } from "@/lib/items/store";
 import type { Item } from "@/lib/items/store";
 import { offerPush } from "@/lib/push/devices";
@@ -78,6 +80,8 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
   ]).catch(() => null);
   if (!extra) return <LoadFailed href={`/${locale}/items/${id}`} />;
   const [events, suggested, offer] = extra;
+  // Apart from the rest: the item stays usable when these cannot be read.
+  const money = await readMoney(client, id).catch(() => null);
   const days = daysBetween(todayIn(profile.timezone), item.due_date);
   const date = (value: string, style: "long" | "medium") =>
     format.dateTime(new Date(value), { dateStyle: style, timeZone: "UTC" });
@@ -134,6 +138,11 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
         <a href={`/${locale}/items/${id}/calendar.ics`} download className={`${button} self-start`}>
           {t("downloadCalendar")}
         </a>
+      )}
+      {money ? (
+        <ItemMoney key={`money-${item.id}`} locale={locale} itemId={item.id} cost={item.cost} money={money} today={todayIn(profile.timezone)} />
+      ) : (
+        <p className="text-muted">{t("money.failed")}</p>
       )}
       <ItemHistory locale={locale} item={item} events={events} timezone={profile.timezone} />
     </section>

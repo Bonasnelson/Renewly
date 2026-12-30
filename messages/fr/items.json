@@ -218,6 +218,21 @@
   "priceAfter": "Prix ensuite",
   "introHint": "Pour un prix qui change à une date connue : le montant ci-dessus vaut jusque-là.",
   "thenPrice": "{price} après le {date}",
+  "money": {
+    "title": "Prix et paiements",
+    "prices": "Historique des prix",
+    "payments": "Paiements",
+    "record": "Noter un paiement",
+    "for": "Échéance payée",
+    "amount": "Montant payé",
+    "paidOn": "Date du paiement",
+    "save": "Enregistrer le paiement",
+    "row": "{amount} payé le {paid}, pour le {due}",
+    "remove": "Retirer le paiement",
+    "wrongAmount": "Entrez un montant, par exemple 12,50.",
+    "wrongDate": "Entrez le jour du paiement, aujourd’hui ou avant.",
+    "failed": "Les prix et paiements n’ont pas pu être chargés."
+  },
   "useSet": "Série de rappels",
   "noSet": "Proposés"
 }
