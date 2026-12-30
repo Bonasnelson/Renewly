@@ -9,7 +9,7 @@
   },
   "what": {
     "title": "Ce que nous recueillons",
-    "body": "De Google : votre nom, votre courriel, votre numéro de compte et l’adresse d’une image que nous n’utilisons pas. De vous : vos réglages, les séries de rappels que vous nommez, vos éléments et leurs dates et, si vous les saisissez, le coût, la description et les notes. De votre utilisation : vos rappels, vos notifications et ce que vous avez fait à chaque date. Les éléments peuvent révéler des renseignements privés : n’y inscrivez pas de numéros d’identité. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité. Les témoins (cookies) servent uniquement à la connexion et à vos choix."
+    "body": "De Google : votre nom, votre courriel, votre numéro de compte et l’adresse d’une image que nous n’utilisons pas. De vous : vos réglages, les séries de rappels que vous nommez, vos éléments et leurs dates et, si vous les saisissez, le coût, la description et les notes, le nom du fournisseur, comment et où résilier, ainsi que vos catégories, champs, règles de rappel et listes de tâches. Aussi les paiements que vous notez. De votre utilisation : vos rappels, vos notifications, ce que vous avez fait à chaque date, chaque changement de coût d’un élément, ce que vos règles ont fait et l’activité de votre compte (connexions, déconnexion de partout, liens de calendrier créés ou retirés, appareils ajoutés ou retirés avec leur nom, téléchargements de vos données). Les éléments peuvent révéler des renseignements privés : n’y inscrivez pas de numéros d’identité. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité. Les témoins (cookies) servent uniquement à la connexion et à vos choix."
   },
   "why": {
     "title": "Pourquoi",
@@ -29,7 +29,7 @@
   },
   "keep": {
     "title": "Durée de conservation",
-    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Une copie que vous choisissez de garder sur votre appareil reste dans ce navigateur jusqu’à ce que vous la désactiviez ou vous déconnectiez. Les notifications sont supprimées après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau."
+    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Une copie que vous choisissez de garder sur votre appareil reste dans ce navigateur jusqu’à ce que vous la désactiviez ou vous déconnectiez. Les notifications, l’activité du compte et le relevé de ce que vos règles ont fait sont supprimés après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau."
   },
   "rights": {
     "title": "Vos droits",

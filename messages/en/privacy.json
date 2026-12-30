@@ -9,7 +9,7 @@
   },
   "what": {
     "title": "What we collect",
-    "body": "From Google: your name, email and account number, and a picture address that we do not use. From you: your settings, the reminder sets you name, your items with their dates, and, if you type them, cost, description and notes. From using Renewly: your reminders, notifications and what you did with each date. Items can reveal private matters, so do not type identity numbers in them. The services that host Renewly record your internet address and browser for security, for a short time. Cookies are used only to sign you in and keep your choices."
+    "body": "From Google: your name, email and account number, and a picture address that we do not use. From you: your settings, the reminder sets you name, your items with their dates, and, if you type them, cost, description and notes, the provider’s name, how and where to cancel, and your own categories, extra fields, reminder rules and checklists. Also the payments you record. From using Renewly: your reminders, notifications, what you did with each date, each change of an item’s cost, what your rules did, and your account activity (sign-ins, signing out everywhere, calendar links made or removed, devices added or removed with their names, data downloads). Items can reveal private matters, so do not type identity numbers in them. The services that host Renewly record your internet address and browser for security, for a short time. Cookies are used only to sign you in and keep your choices."
   },
   "why": {
     "title": "Why",
@@ -29,7 +29,7 @@
   },
   "keep": {
     "title": "How long",
-    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again."
+    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications, account activity and the record of what your rules did are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again."
   },
   "rights": {
     "title": "Your rights",
