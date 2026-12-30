@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewly: sign up and sign in, three directions (prototype)</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0807;--surface:#17110e;--raised:#221914;--text:#f6efe9;--muted:#b9aba1;--accent:#ff5f14;--on-accent:#160600;--warning:#ff9c85;--border:rgb(255 255 255/.08);--control:#8a7a70;--cream:#f6efe9;--ink:#121212;--flame:linear-gradient(150deg,#ff8a3d,#e63300);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:900;line-height:1.05;letter-spacing:-.025em;text-wrap:balance;font-size:clamp(34px,5vw,60px)}
+h1 i{font-family:"Instrument Serif",Georgia,serif;font-weight:400;color:var(--accent);font-size:1.14em;letter-spacing:0}
+h1:focus{outline:none}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 16px;background:#000;border-bottom:1px solid var(--control);font-size:14px;align-items:center}
+.bar label{display:flex;gap:6px;align-items:center}
+.bar select{min-height:44px;background:var(--surface);border:1px solid var(--control);border-radius:8px;padding:0 8px}
+.bar input{width:20px;height:20px}
+.page{position:relative;overflow:clip;min-height:100vh;padding-bottom:64px}
+.glows{position:absolute;inset:0;background:radial-gradient(55% 45% at 78% 0,rgb(194 84 20/.5),transparent 70%),radial-gradient(45% 45% at 8% 35%,#5a2e17,transparent 70%)}
+.lines{position:absolute;inset:0;background:linear-gradient(rgb(255 255 255/.04) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgb(255 255 255/.04) 1px,transparent 1px) 0 0/56px 56px}
+.mark{position:absolute;inset:84px 0 auto;text-align:center;font-weight:900;text-transform:uppercase;font-size:clamp(70px,17vw,230px);line-height:.85;color:rgb(255 255 255/.035);white-space:nowrap}
+.wrap{position:relative;max-width:1160px;margin:0 auto;padding:0 24px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:72px}
+.top nav{display:flex;gap:28px;font-size:14px}
+.top nav a,.logo,.tap{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.logo{font-weight:800;font-size:22px;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--control)}
+.btn.small{min-height:44px;padding:0 16px;font-size:14px}
+.google{background:#fff;border-color:#fff;color:#121212}
+.link{background:none;border:0;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:14px}
+.link.logo{font-size:22px;text-decoration:none}
+.top nav a{text-decoration:none}
+.muted{color:var(--muted)}
+.small-text{font-size:14px}
+
+/* Landing stand-in: the hero as it is, plus the two new buttons */
+.hero{text-align:center;padding-top:64px}
+.hero h1{font-size:clamp(44px,7vw,92px);max-width:900px;margin:0 auto}
+.hero .intro{margin:22px auto 0;max-width:58ch;color:var(--muted);font-size:18px}
+.signin{max-width:400px;margin:30px auto 24px;display:grid;gap:12px}
+.two{display:flex;flex-wrap:wrap;gap:12px}
+.two .btn{flex:1 1 180px}
+.window{max-width:760px;margin:48px auto 0;border:1px solid rgb(255 255 255/.12);border-radius:20px;background:#120d0b;padding:18px;display:grid;gap:10px;box-shadow:0 -20px 90px rgb(255 95 20/.22);text-align:left}
+.due{display:flex;justify-content:space-between;gap:16px;padding:14px 18px;border:1px solid var(--border);border-radius:14px;background:var(--raised);font-size:14px}
+.due b:last-child{color:var(--accent);white-space:nowrap}
+
+/* Shared form */
+.stage{display:grid;gap:32px;padding-top:24px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;min-width:0}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.field label{font-weight:700;font-size:14px}
+.box{display:flex;border:1px solid var(--control);border-radius:8px;background:var(--bg);transition:border-color 160ms var(--ease),box-shadow 160ms var(--ease)}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgb(255 95 20/.22)}
+.box input{flex:1;min-width:0;min-height:48px;background:none;border:0;padding:0 14px}
+.box input:focus-visible{outline:none}
+.box input::-ms-reveal{display:none} /* Edge's own eye would double the Show button */
+.box:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.box.bad{border-color:var(--warning)}
+.err{color:var(--warning);font-size:14px;font-weight:700}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.meter i{height:8px;border-radius:2px;background:rgb(255 255 255/.14)}
+.meter i.on{background:var(--accent)}
+.alert{border:1px solid var(--warning);border-radius:8px;padding:12px 14px;color:var(--warning);font-weight:700;font-size:14px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+.turnstile{min-height:66px;display:grid;place-items:center;border:1px dashed var(--control);border-radius:8px;color:var(--muted);font-size:13px;text-align:center;padding:8px}
+.spin{width:18px;height:18px;border:3px solid rgb(22 6 0/.35);border-top-color:var(--on-accent);border-radius:50%}
+.btn[aria-disabled=true]{cursor:progress}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:space-between}
+.tick{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:200}
+.art{position:relative}
+
+/* A: the tear-off calendar. The page counts what is left to fill in. */
+[data-dir=a] .art{display:flex;justify-content:center;align-items:flex-start}
+[data-dir=a] .cal{position:relative;width:min(100%,360px);border-radius:20px;background:var(--cream);color:var(--ink);box-shadow:0 30px 60px rgb(0 0 0/.7),0 8px 0 var(--muted),0 14px 0 var(--control);text-align:center;overflow:hidden}
+[data-dir=a] .cal header{background:var(--flame);color:var(--on-accent);font-weight:900;font-size:22px;padding:14px}
+[data-dir=a] .cal b{display:block;font-size:150px;font-weight:900;line-height:1;padding-top:12px;font-variant-numeric:tabular-nums}
+[data-dir=a] .cal p{font-weight:700;padding:0 20px 24px;min-height:74px}
+[data-dir=a] .panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px}
+
+/* B: one playing card from the landing page. It flips between screens and straightens on focus. */
+[data-dir=b] .stage{justify-content:center;grid-template-columns:minmax(0,440px);perspective:1400px}
+[data-dir=b] .panel{position:relative;z-index:1;background:var(--surface);border:1px solid rgb(255 255 255/.12);border-radius:24px;padding:0 24px 24px;box-shadow:0 30px 60px rgb(0 0 0/.7);rotate:-1.5deg;transition:rotate 260ms var(--ease);overflow:hidden}
+[data-dir=b] .panel:focus-within{rotate:0deg}
+[data-dir=b] .panel::before{content:"";height:14px;margin:0 -24px 8px;background:var(--flame)}
+[data-dir=b] .art{position:absolute;inset:0;pointer-events:none}
+[data-dir=b] .fan{position:absolute;width:200px;height:290px;border-radius:20px;padding:22px;font-weight:900;font-size:24px;line-height:1.1;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 30px 60px rgb(0 0 0/.7)}
+[data-dir=b] .fan.one{left:calc(50% - 370px);top:90px;rotate:-12deg;background:var(--flame);color:var(--on-accent)}
+[data-dir=b] .fan.two-card{left:calc(50% + 170px);top:130px;rotate:11deg;background:var(--cream);color:var(--ink)}
+
+/* C: the reminder line from the landing page. No card; each step lights its dot. */
+[data-dir=c] .stage{grid-template-columns:56px minmax(0,520px);gap:16px;padding-top:40px}
+[data-dir=c] h1{font-size:clamp(32px,8vw,104px)}
+[data-dir=c] .art{display:block}
+[data-dir=c] .rail{position:absolute;left:0;right:0;width:3px;margin:0 auto;background:rgb(255 255 255/.14)}
+[data-dir=c] .fill{position:absolute;inset:0;background:var(--accent);transform-origin:top;transform:scaleY(var(--done,0));transition:transform 500ms var(--ease)}
+[data-dir=c] .dot{position:absolute;left:50%;width:28px;height:28px;margin:0 0 0 -14px;border:6px solid var(--control);border-radius:50%;background:var(--bg);transition:scale 260ms var(--ease),border-color 260ms}
+[data-dir=c] .dot.on{border-color:var(--accent)}
+[data-dir=c] .dot.now{scale:1.35}
+[data-dir=c] .box{border-width:0 0 2px;border-radius:0;background:transparent}
+[data-dir=c] .box input{min-height:56px;font-size:20px;padding:0 4px}
+[data-dir=c] .btn[type=submit]{min-height:60px;font-size:18px}
+[data-dir=c] .band{display:block}
+.band{display:none;position:relative;margin:0 -20px 0;padding:14px 20px;background:var(--accent);color:var(--on-accent);font-weight:900;font-size:clamp(20px,3vw,32px);rotate:-1.5deg;white-space:nowrap;overflow:hidden}
+
+@media (min-width:900px){
+  [data-dir=a] .stage{grid-template-columns:minmax(0,440px) minmax(0,1fr);justify-content:space-between;gap:64px}
+  [data-dir=a] .art{order:2;align-items:center}
+  [data-dir=c] .stage{grid-template-columns:120px minmax(0,640px);justify-content:center}
+}
+@media (max-width:899px){
+  [data-dir=a] .cal{display:flex;align-items:center;width:100%;text-align:left;box-shadow:0 6px 0 var(--muted)}
+  [data-dir=a] .cal header{align-self:stretch;display:flex;align-items:center;font-size:14px;padding:8px 12px}
+  [data-dir=a] .cal b{font-size:52px;padding:4px 16px}
+  [data-dir=a] .cal p{padding:8px 12px 8px 0;min-height:0;font-size:14px}
+  [data-dir=b] .art{display:none}
+  .top nav{display:none}
+}
+
+/* Motion. Only movement lives here: without it every state still looks and reads the same.
+   The form moves in but never fades or locks; fields take typing from the first frame. */
+body:not(.still) .rise>*{animation:rise 320ms var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
+body:not(.still) .rise>form{animation-name:lift}
+@keyframes lift{from{translate:0 14px}}
+body:not(.still) .panel.shake .alert,body:not(.still) .panel.shake .err{animation:nudge 240ms var(--ease) 2}
+body:not(.still) .spin{animation:turn 700ms linear infinite}
+body:not(.still) .tick{animation:draw 600ms var(--ease) backwards}
+body:not(.still) .meter i.on{animation:pop 200ms var(--ease)}
+body:not(.still)[data-dir=a] .cal.torn{animation:tear 500ms var(--ease)}
+body:not(.still)[data-dir=a] .cal b.tock{animation:drop 260ms var(--ease)}
+body:not(.still)[data-dir=b] .panel.turned{animation:flip 360ms var(--ease)}
+body:not(.still)[data-dir=b] .fan{animation:deal 600ms var(--ease) backwards}
+body:not(.still)[data-dir=c] .dot.ring{animation:ring 600ms var(--ease) 2}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+@keyframes nudge{50%{translate:6px 0}}
+@keyframes turn{to{rotate:360deg}}
+@keyframes draw{from{stroke-dashoffset:200}}
+@keyframes pop{from{scale:1 2}}
+@keyframes tear{from{translate:0 -28px;rotate:-5deg;opacity:.2}}
+@keyframes drop{from{translate:0 -20px;opacity:0}}
+@keyframes flip{from{transform:rotateY(-50deg)}}
+@keyframes deal{from{translate:0 60px;rotate:0deg;opacity:0}}
+@keyframes ring{50%{scale:1.7}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-dir="a">
+<div class="bar" role="group" aria-label="Prototype controls">
+  <label>Direction <select id="dir"><option value="a">A. Tear-off calendar</option><option value="b">B. Due card</option><option value="c">C. Reminder line</option></select></label>
+  <label>Screen <select id="screen"><option value="landing">Landing</option><option value="signup" selected>Sign up</option><option value="signin">Sign in</option><option value="forgot">Forgot password</option><option value="check">Check email (sign up)</option><option value="sent">Check email (reset)</option><option value="confirm">Confirm my address</option><option value="reset">New password</option><option value="done">Success</option></select></label>
+  <label>Next submit gives <select id="outcome"></select></label>
+  <label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option></select></label>
+  <label><input type="checkbox" id="still"> Reduced motion</label>
+</div>
+<div class="page">
+  <div aria-hidden="true" class="glows"></div><div aria-hidden="true" class="lines"></div><div aria-hidden="true" class="mark">Renewly</div>
+  <div id="root"></div>
+</div>
+<script>
+const T={en:{
+ other:"Français",features:"Features",how:"How it works",questions:"Questions",navIn:"Sign in",
+ landTitle:["Don’t pay for a date you","forgot."],intro:"Renewals, expiry dates and free trials. Renewly reminds you while there is still time to decide.",lNotice:"For people aged 14 and over. By signing in you accept the privacy policy.",withEmail:"Sign in with email",create:"Create an account",
+ google:"Continue with Google",landGoogle:"Sign in with Google",or:"or",email:"Email",password:"Password",newPassword:"New password",show:"Show",hide:"Hide",count:"{n} of 10 characters",enough:"Long enough",turnstile:"Place for the Cloudflare Turnstile check",policy:"Privacy policy",back:"Back to the home page",
+ signup:{h:["Create your","account."],lead:"Free. No card to enter.",btn:"Create account",busy:"Creating account",note:"For people aged 14 and over. By creating an account you accept the privacy policy."},
+ signin:{h:["Welcome","back."],lead:"Your dates are where you left them.",btn:"Sign in",busy:"Signing in"},
+ forgot:{h:["Reset your","password."],lead:"Enter your email. We answer the same way for every address.",btn:"Send the link",busy:"Sending"},
+ reset:{h:["Choose a new","password."],lead:"Your other devices will be signed out.",btn:"Save password",busy:"Saving"},
+ confirm:{h:["Confirm your","address."],lead:"One press finishes your account. Nothing happens until you press it.",btn:"Confirm my address",busy:"Confirming"},
+ check:{h:["Check your","email."],lead:"If a new account can be made for that address, a confirmation link is on its way. Open it on any device."},
+ sent:{h:["Check your","email."],lead:"If an account exists for that address, we sent a link to choose a new password."},
+ done:{h:["You are","in."],lead:"Opening your dashboard.",btn:"Open the dashboard"},
+ spam:"Nothing after a few minutes? Look in spam. We can send only a limited number of messages an hour, so you may need to try again later.",
+ have:"Already have an account? Sign in",forgotQ:"Forgot password?",toSignin:"Back to sign in",again:"Use another address",newLink:"Get a new link",
+ cal:{left:["fields left","field left","Ready. Press the button.","Done"],},
+ cards:[["Car insurance","14 days"],["Passport","121 days"]],
+ band:"Home insurance · Lease · Internet · Driver’s licence · Registration · Car warranty · Parking permit",
+ st:{ok:"Success",fields:"Field errors",wrong:"Wrong email or password",listed:"Not open yet",same:"Same as current password",bot:"Bot check failed",wait:"Too many requests",offline:"No connection",failed:"Something went wrong",expired:"Link expired or used"},
+ e:{email:"Enter an email address, like name@example.com.",short:"Enter at least 10 characters.",pw:"Enter your password.",wrong:"Wrong email or password. If you just signed up, open the link in our email first.",listed:"Renewly is not open yet. No account was created.",same:"This is your current password. Choose a different one.",bot:"The bot check did not pass. Wait for it to finish, then press the button again.",wait:"Too many tries. Wait a few minutes, then try again.",offline:"No connection. Check it, then try again.",failed:"Something went wrong. Nothing was changed. Try again.",expired:"This link has expired or was already used."}
+},fr:{
+ other:"English",features:"Fonctions",how:"Comment ça marche",questions:"Questions",navIn:"Se connecter",
+ landTitle:["Ne payez pas pour une date","oubliée."],intro:"Renouvellements, expirations et essais gratuits. Renewly vous prévient pendant qu’il est encore temps de décider.",lNotice:"Pour les personnes de 14 ans et plus. En vous connectant, vous acceptez la politique de confidentialité.",withEmail:"Se connecter par courriel",create:"Créer un compte",
+ google:"Continuer avec Google",landGoogle:"Se connecter avec Google",or:"ou",email:"Courriel",password:"Mot de passe",newPassword:"Nouveau mot de passe",show:"Afficher",hide:"Masquer",count:"{n} caractères sur 10",enough:"Assez long",turnstile:"Emplacement de la vérification Cloudflare Turnstile",policy:"Politique de confidentialité",back:"Retour à l’accueil",
+ signup:{h:["Créez votre","compte."],lead:"Gratuit. Aucune carte à saisir.",btn:"Créer le compte",busy:"Création du compte",note:"Pour les personnes de 14 ans et plus. En créant un compte, vous acceptez la politique de confidentialité."},
+ signin:{h:["Content de vous","revoir."],lead:"Vos dates sont là où vous les avez laissées.",btn:"Se connecter",busy:"Connexion en cours"},
+ forgot:{h:["Réinitialisez votre","mot de passe."],lead:"Entrez votre courriel. Nous répondons de la même façon pour toute adresse.",btn:"Envoyer le lien",busy:"Envoi en cours"},
+ reset:{h:["Choisissez un nouveau","mot de passe."],lead:"Vos autres appareils seront déconnectés.",btn:"Enregistrer le mot de passe",busy:"Enregistrement"},
+ confirm:{h:["Confirmez votre","adresse."],lead:"Un seul bouton termine votre compte. Rien ne se passe avant que vous appuyiez.",btn:"Confirmer mon adresse",busy:"Confirmation"},
+ check:{h:["Consultez vos","courriels."],lead:"Si un nouveau compte peut être créé pour cette adresse, un lien de confirmation est en route. Ouvrez-le sur n’importe quel appareil."},
+ sent:{h:["Consultez vos","courriels."],lead:"S’il existe un compte pour cette adresse, nous avons envoyé un lien pour choisir un nouveau mot de passe."},
+ done:{h:["Vous y","êtes."],lead:"Ouverture de votre tableau de bord.",btn:"Ouvrir le tableau de bord"},
+ spam:"Rien après quelques minutes\u00a0? Regardez dans les indésirables. Nous ne pouvons envoyer qu’un nombre limité de messages par heure; il faudra peut-être réessayer plus tard.",
+ have:"Vous avez déjà un compte\u00a0? Connectez-vous",forgotQ:"Mot de passe oublié\u00a0?",toSignin:"Retour à la connexion",again:"Utiliser une autre adresse",newLink:"Obtenir un nouveau lien",
+ cal:{left:["champs à remplir","champ à remplir","Prêt. Appuyez sur le bouton.","Fait"],},
+ cards:[["Assurance auto","14 jours"],["Passeport","121 jours"]],
+ band:"Assurance habitation · Bail · Internet · Permis de conduire · Immatriculation · Garantie auto · Permis de stationnement",
+ st:{ok:"Succès",fields:"Erreurs de champ",wrong:"Courriel ou mot de passe erroné",listed:"Pas encore ouvert",same:"Même mot de passe",bot:"Vérification anti-robot échouée",wait:"Trop de demandes",offline:"Hors ligne",failed:"Un problème est survenu",expired:"Lien expiré ou déjà utilisé"},
+ e:{email:"Entrez une adresse courriel, comme nom@exemple.com.",short:"Entrez au moins 10 caractères.",pw:"Entrez votre mot de passe.",wrong:"Courriel ou mot de passe erroné. Si vous venez de vous inscrire, ouvrez d’abord le lien reçu par courriel.",listed:"Renewly n’est pas encore ouvert. Aucun compte n’a été créé.",same:"C’est votre mot de passe actuel. Choisissez-en un autre.",bot:"La vérification anti-robot n’a pas réussi. Attendez qu’elle se termine, puis appuyez de nouveau.",wait:"Trop de tentatives. Attendez quelques minutes, puis réessayez.",offline:"Aucune connexion. Vérifiez-la, puis réessayez.",failed:"Un problème est survenu. Rien n’a été modifié. Réessayez.",expired:"Ce lien a expiré ou a déjà été utilisé."}
+}};
+const FORMS={signup:{fields:["email","new"],states:"ok fields listed bot wait offline failed",next:"check"},
+ signin:{fields:["email","pw"],states:"ok fields wrong bot wait offline failed",next:"done"},
+ forgot:{fields:["email"],states:"ok fields bot wait offline failed",next:"sent"},
+ reset:{fields:["new"],states:"ok fields same expired wait offline failed",next:"done"},
+ confirm:{fields:[],states:"ok expired wait offline failed",next:"done"}};
+const $=id=>document.getElementById(id), root=$("root");
+let screen="signup", from="signin", busy=false, timer;
+const t=()=>T[$("lang").value];
+const still=()=>$("still").checked||matchMedia("(prefers-reduced-motion: reduce)").matches;
+const go=(to,keep)=>{clearTimeout(timer);busy=false;screen=to;$("screen").value=to;render(keep)};
+const h1=h=>`<h1 tabindex="-1">${h[0]} <i>${h[1]}</i></h1>`;
+const link=(to,text)=>`<button type="button" class="link" data-go="${to}">${text}</button>`;
+const TICK=`<svg class="tick" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><path d="M22 37l10 10 19-20"/></svg>`;
+
+function field(kind){
+  const s=t(), pw=kind!=="email", label=kind==="email"?s.email:kind==="new"?s.newPassword:s.password;
+  const auto=kind==="email"?"email":kind==="new"?"new-password":"current-password";
+  return `<div class="field"><label for="${kind}">${label}</label><div class="box"><input id="${kind}" type="${pw?"password":"email"}" autocomplete="${auto}" aria-describedby="${kind}-e${kind==="new"?" count":""}">${pw?`<button type="button" class="link" data-show="${kind}" aria-pressed="false" style="padding:0 12px">${s.show}</button>`:""}</div>
+  ${kind==="new"?`<div class="meter" aria-hidden="true">${"<i></i>".repeat(10)}</div><p class="small-text muted" id="count" aria-live="polite">${s.count.replace("{n}",0)}</p>`:""}<p class="err" id="${kind}-e" hidden></p></div>`;
+}
+function art(){
+  const s=t(), d=$("dir").value;
+  if(d==="a")return `<div class="cal" aria-hidden="true"><header>Renewly</header><b></b><p></p></div>`;
+  if(d==="b")return `<div class="fan one" aria-hidden="true"><span>${s.cards[0][0]}</span><span>${s.cards[0][1]}</span></div><div class="fan two-card" aria-hidden="true"><span>${s.cards[1][0]}</span><span>${s.cards[1][1]}</span></div>`;
+  return `<div class="rail" aria-hidden="true"><div class="fill"></div></div>`;
+}
+function body(){
+  const s=t(), p=s[screen], f=FORMS[screen];
+  const stagger=list=>list.filter(Boolean).map((x,i)=>x.replace(/^<(\w+)/,`<$1 style="--i:${i}"`)).join("");
+  if(!f){
+    const done=screen==="done";
+    return stagger([`<div>${TICK}</div>`,`<div>${h1(p.h)}</div>`,`<p>${p.lead}</p>`,
+      done?`<button type="button" class="btn" data-go="signin">${p.btn}</button>`:`<p class="small-text muted">${s.spam}</p>`,
+      done?"":`<div class="links">${link(screen==="check"?"signup":"forgot",s.again)}${link("signin",s.toSignin)}</div>`]);
+  }
+  const main=screen==="signup"||screen==="signin";
+  return stagger([`<div>${h1(p.h)}<p class="muted">${p.lead}</p></div>`,
+    main?`<button type="button" class="btn google">${s.google}</button>`:"",
+    main?`<div class="or">${s.or}</div>`:"",
+    `<form novalidate><div class="alert" id="alert" role="alert" tabindex="-1" hidden></div>${f.fields.map(field).join("")}
+      ${["signup","signin","forgot"].includes(screen)?`<div class="turnstile">${s.turnstile}</div>`:""}
+      <button type="submit" class="btn">${p.btn}</button></form>`,
+    screen==="signup"?`<p class="small-text muted">${p.note}</p>`:"",
+    screen==="signup"?`<div class="links">${link("signin",s.have)}</div>`:
+    screen==="signin"?`<div class="links">${link("forgot",s.forgotQ)}${link("signup",s.create)}</div>`:
+    `<div class="links">${link("signin",s.toSignin)}</div>`]);
+}
+function landing(){
+  const s=t();
+  return `<header class="wrap top"><a href="#" class="logo">Renewly</a><nav><a href="#">${s.features}</a><a href="#">${s.how}</a><a href="#">${s.questions}</a></nav><div style="display:flex;gap:8px"><button type="button" class="btn ghost small" data-lang>${s.other}</button><a href="#sign-in" class="btn small">${s.navIn}</a></div></header>
+  <main class="wrap hero rise">${h1(s.landTitle)}<p class="intro" style="--i:1">${s.intro}</p>
+  <div class="signin" id="sign-in" style="--i:2"><button type="button" class="btn google">${s.landGoogle}</button>
+  <div class="two"><button type="button" class="btn ghost" data-go="signup">${s.create}</button><button type="button" class="btn ghost" data-go="signin">${s.withEmail}</button></div>
+  <p class="small-text muted">${s.lNotice}</p></div>
+  <div class="window" style="--i:3">${s.cards.map(c=>`<div class="due"><b>${c[0]}</b><b>${c[1]}</b></div>`).join("")}</div></main>`;
+}
+function render(keep){
+  const s=t(), d=$("dir").value, f=FORMS[screen];
+  document.body.dataset.dir=d; document.body.classList.toggle("still",$("still").checked);
+  document.documentElement.lang=$("lang").value;
+  const list=f?f.states.split(" "):["ok"], was=$("outcome").value;
+  $("outcome").innerHTML=list.map(x=>`<option value="${x}">${s.st[x]}</option>`).join("");
+  if(list.includes(was))$("outcome").value=was;
+  if(screen==="landing"){root.innerHTML=landing();return}
+  const typed=keep?[...root.querySelectorAll("input")].map(i=>[i.id,i.value]):[];
+  root.innerHTML=`<header class="wrap top"><button type="button" class="link logo" data-go="landing">Renewly</button><div style="display:flex;gap:8px"><button type="button" class="btn ghost small" data-lang>${s.other}</button></div></header>
+  <div class="band" aria-hidden="true">${s.band}</div>
+  <main class="wrap stage"><div class="art">${art()}</div><div class="panel rise ${d==="b"?"turned":""}">${body()}</div></main>
+  <p class="wrap" style="text-align:center;margin-top:24px">${link("landing",s.back)}</p>`;
+  typed.forEach(([id,v])=>{if($(id))$(id).value=v});
+  progress();
+}
+/* How far along the form is: the calendar counts it, the line draws it. */
+function progress(){
+  const s=t(), f=FORMS[screen], inputs=[...root.querySelectorAll("input")];
+  const ok=i=>i.id==="email"?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value):i.id==="new"?i.value.length>=10:i.value!=="";
+  const filled=inputs.filter(ok).length, left=inputs.length-filled;
+  const meter=root.querySelector(".meter"), pw=$("new");
+  if(meter&&pw){const n=Math.min(pw.value.length,10);[...meter.children].forEach((c,i)=>c.classList.toggle("on",i<n));
+    $("count").textContent=n>=10?s.enough:s.count.replace("{n}",n)}
+  const cal=root.querySelector(".cal");
+  if(cal){const b=cal.querySelector("b"), shown=f?(f.fields.length?String(left):"1"):"✓";
+    if(b.textContent!==shown){b.textContent=shown;b.classList.remove("tock");void b.offsetWidth;b.classList.add("tock")}
+    cal.querySelector("p").textContent=!f?s.cal.left[3]:left===0?s.cal.left[2]:s.cal.left[left===1?1:0]}
+  const rail=root.querySelector(".rail");
+  if(rail){const marks=[...(inputs.length?inputs:[root.querySelector("h1")]),root.querySelector(".panel .btn[type=submit],.panel [data-go=signin]")||root.querySelector(".panel p:last-child")];
+    /* offsetTop ignores the entrance movement, so the dots do not drift. */
+    const top=el=>{let y=0;for(;el;el=el.offsetParent)y+=el.offsetTop;return y}, mid=el=>top(el)+el.offsetHeight/2;
+    const ys=marks.map(mid), span=ys[ys.length-1]-ys[0];
+    rail.style.top=ys[0]-top(rail.parentElement)+"px";rail.style.height=span+"px";
+    while(rail.querySelectorAll(".dot").length<marks.length){const d=document.createElement("span");d.className="dot";rail.appendChild(d)}
+    rail.querySelectorAll(".dot").forEach((d,i)=>{d.style.top=ys[i]-ys[0]-14+"px";
+      d.classList.toggle("on",!f||(i<inputs.length&&ok(inputs[i])));
+      d.classList.toggle("now",!!f&&inputs[i]===document.activeElement);
+      d.classList.toggle("ring",!f&&i===marks.length-1)});
+    rail.style.setProperty("--done",!f?1:(ys[Math.min(filled,ys.length-1)]-ys[0])/span)}
+}
+addEventListener("resize",()=>screen!=="landing"&&progress());
+function fail(code){
+  const s=t();
+  const panel=root.querySelector(".panel"), box=$("alert");
+  box.hidden=false; box.textContent=s.e[code];
+  if(code==="expired"){box.insertAdjacentHTML("beforeend",`<br>${link(screen==="reset"?"forgot":"signup",s.newLink)}`)}
+  panel.classList.remove("shake");void panel.offsetWidth;panel.classList.add("shake");
+  box.focus();
+  progress();
+}
+function submit(){
+  if(busy)return;
+  const s=t(), f=FORMS[screen], outcome=$("outcome").value;
+  root.querySelectorAll(".err").forEach(e=>e.hidden=true);
+  root.querySelectorAll(".box").forEach(e=>e.classList.remove("bad"));
+  root.querySelectorAll("input").forEach(i=>i.removeAttribute("aria-invalid"));
+  $("alert").hidden=true;
+  const bad=[...root.querySelectorAll("input")].filter(i=>outcome==="fields"||
+    (i.id==="email"?!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value):i.id==="new"?i.value.length<10:!i.value));
+  if(bad.length){
+    bad.forEach(i=>{const e=$(i.id+"-e");e.textContent=s.e[i.id==="email"?"email":i.id==="new"?"short":"pw"];e.hidden=false;i.setAttribute("aria-invalid","true");i.parentElement.classList.add("bad")});
+    const panel=root.querySelector(".panel");panel.classList.remove("shake");void panel.offsetWidth;panel.classList.add("shake");
+    bad[0].focus();progress();return}
+  busy=true;
+  const btn=root.querySelector("[type=submit]");
+  btn.setAttribute("aria-disabled","true");btn.innerHTML=`<span class="spin" aria-hidden="true"></span>${s[screen].busy}`;
+  /* Stands for the server's answer. The animation adds no wait of its own. */
+  timer=setTimeout(()=>{busy=false;
+    if(outcome==="ok"){from=screen;go(f.next);const cal=root.querySelector(".cal");if(cal)cal.classList.add("torn");root.querySelector("h1").focus();return}
+    btn.removeAttribute("aria-disabled");btn.textContent=s[screen].btn;fail(outcome)},900);
+}
+document.addEventListener("submit",e=>{e.preventDefault();submit()});
+document.addEventListener("input",e=>{if(e.target.closest("#root"))progress()});
+document.addEventListener("focusin",e=>{if(e.target.closest("#root"))progress()});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,a");if(!b)return;
+  if(b.matches("a[href='#']"))e.preventDefault();
+  if(b.dataset.go){go(b.dataset.go);const h=root.querySelector("h1");if(h)h.focus()}
+  if("lang" in b.dataset){$("lang").value=$("lang").value==="en"?"fr":"en";render(true);root.querySelector("[data-lang]").focus()}
+  if(b.dataset.show){const i=$(b.dataset.show), on=i.type==="password";i.type=on?"text":"password";b.textContent=on?t().hide:t().show;b.setAttribute("aria-pressed",on)}
+});
+$("screen").onchange=()=>{from="signin";go($("screen").value)};
+["dir","lang","still"].forEach(id=>$(id).onchange=()=>render(true));
+render();
+</script>
+</body>
+</html>
