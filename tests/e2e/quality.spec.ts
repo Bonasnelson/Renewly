@@ -38,7 +38,14 @@ async function checkKeyboard(page: Page, path: string) {
   await visit(page, path);
   const controls = page.locator("a[href]:visible, button:enabled:visible, select:visible, input:visible, summary:visible");
   const count = await controls.count();
-  await controls.evaluateAll((all) => all.forEach((control, i) => control.setAttribute("data-control", String(i))));
+  // Named before tabbing, so that a failure says which control was missed.
+  const names = await controls.evaluateAll((all) =>
+    all.map((control, i) => {
+      control.setAttribute("data-control", String(i));
+      const label = control.getAttribute("aria-label") ?? control.getAttribute("name") ?? control.textContent?.trim();
+      return `${control.tagName.toLowerCase()} ${label?.slice(0, 40)}`;
+    }),
+  );
   const reached = new Set<string>();
   // A date field takes a press for each of its parts and one for its calendar button.
   const inside = 3 * (await page.locator("input[type=date]:visible").count());
@@ -53,7 +60,8 @@ async function checkKeyboard(page: Page, path: string) {
     reached.add(focused.id);
     expect.soft(focused.outline, `${path} control ${focused.id} focus outline`).not.toBe("none");
   }
-  expect.soft(reached.size, `${path} controls reached by Tab`).toBe(count);
+  const missed = names.filter((_, i) => !reached.has(String(i)));
+  expect.soft(reached.size, `${path} controls reached by Tab, missed: ${missed.join(" | ")}`).toBe(count);
 }
 
 test("public screens: accessibility and width", async ({ page }) => {
