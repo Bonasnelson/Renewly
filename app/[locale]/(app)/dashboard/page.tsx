@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Decisions } from "@/components/decisions";
@@ -8,9 +9,9 @@ import { LoadFailed } from "@/components/item-load-failed";
 import { button, primary, tile } from "@/components/item-styles";
 import { addDays, readEntries } from "@/lib/calendar/entries";
 import {
-  groups, lookBack, pickCurrency, currenciesOf, readFigures, readKeptUp, recurring, share, type Group,
+  dueBy, groups, lookBack, pickCurrency, currenciesOf, readFigures, readKeptUp, recurring, share, type Group,
 } from "@/lib/dashboard/figures";
-import { forecast } from "@/lib/forecast/forecast";
+import { addMonths, forecast } from "@/lib/forecast/forecast";
 import { categories, daysBetween } from "@/lib/items/items";
 import { readDevices } from "@/lib/push/devices";
 import { readProfile, suggestNextDate, type Item, type ItemEvent } from "@/lib/items/store";
@@ -115,12 +116,17 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   };
 
   const repeating = found.active.filter((item) => item.repeats);
-  const months = forecast({ today, items: repeating, dates: figures.dates }, currency).months.slice(0, 12);
+  const amounts = forecast(figures, currency);
+  const months = amounts.months.slice(0, 12);
+  const amountEnds = {
+    amounts30: addDays(today, 30), amounts90: addDays(today, 90),
+    amounts6: addMonths(today, 6), amounts12: addMonths(today, 12),
+  };
   const dueIn = (month: string) => {
     const ids = new Set(
       figures.dates.filter((d) => d.date >= today && d.date.startsWith(month) && d.currency === currency).map((d) => d.item_id),
     );
-    return repeating.filter((item) => item.status !== "overdue" && ids.has(item.id));
+    return found.active.filter((item) => item.status !== "overdue" && ids.has(item.id));
   };
   const monthName = (month: string, style: "short" | "long") =>
     format.dateTime(new Date(`${month}-01`), { month: style, year: "numeric", timeZone: "UTC" });
@@ -130,6 +136,8 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   const list =
     asked === "recurring"
       ? { title: t("lists.recurring"), items: repeating.filter((item) => item.currency === currency && item.yearly_cost !== null) }
+      : Object.hasOwn(amountEnds, asked)
+        ? { title: t(`lists.${asked as keyof typeof amountEnds}`), items: dueBy(figures, amountEnds[asked as keyof typeof amountEnds], currency) }
       : Object.hasOwn(found, asked)
         ? { title: t(`lists.${asked as Group}`), items: found[asked as Group] }
         : askedMonth
@@ -241,7 +249,12 @@ export default async function DashboardPage({ params, searchParams }: Props) {
             {figure(t("dueSoon"), format.number(found.due30.length), here({ list: "due30" }))}
             {figure(t("overdue"), format.number(found.overdue.length), here({ list: "overdue" }))}
             {figure(t("pending"), format.number(reminders(found.pending)), here({ list: "pending" }))}
-            {figure(t("yearly"), money(costs.yearly), here({ list: "recurring" }))}
+            {figure(
+              t("yearly"),
+              money(costs.yearly),
+              here({ list: "recurring" }),
+              costs.unknown > 0 ? t("unknownCost", { count: costs.unknown }) : undefined,
+            )}
             {figure(
               t("onTime"),
               onTime.percent === null ? t("noHistory") : format.number(onTime.percent / 100, { style: "percent" }),
@@ -252,7 +265,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
 
         <section aria-labelledby="costs" className={`${tile} min-[1100px]:col-span-8`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="costs" className="text-h2">{t("costByMonth")}</h2>
+            <h2 id="costs" className="text-h2">{t("amountsDue")}</h2>
             {currenciesOf(found.active).length > 1 && (
               <p className="flex items-center gap-1">
                 <span className="text-small text-muted">{t("currency")}</span>
@@ -270,6 +283,14 @@ export default async function DashboardPage({ params, searchParams }: Props) {
               </p>
             )}
           </div>
+          <ul className="mt-2 grid grid-cols-2 gap-3 min-[701px]:grid-cols-4">
+            {(["amounts30", "amounts90", "amounts6", "amounts12"] as const).map((key, index) => (
+              <Fragment key={key}>
+                {figure(t(key), money([amounts.days30, amounts.days90, amounts.months6, amounts.months12][index]), here({ list: key }))}
+              </Fragment>
+            ))}
+          </ul>
+          <h3 className="mt-3 mb-1 font-semibold">{t("byMonth")}</h3>
           <Bars
             columns
             bars={months.map(({ month, total }) => ({
@@ -280,7 +301,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
               href: here({ month }),
             }))}
           />
-          {costs.unknown > 0 && <p className="mt-2 text-small text-muted">{t("unknownCost", { count: costs.unknown })}</p>}
+          {amounts.unknown > 0 && <p className="mt-2 text-small text-muted">{t("unknownDue", { count: amounts.unknown })}</p>}
         </section>
 
         <section aria-labelledby="categories" className={`${tile} min-[1100px]:col-span-4`}>

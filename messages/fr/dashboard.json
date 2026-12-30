@@ -34,7 +34,13 @@
   "onTime": "Traités à temps, 12 derniers mois",
   "noHistory": "Pas encore assez d’historique",
   "currency": "Devise",
-  "costByMonth": "Coût récurrent par mois",
+  "amountsDue": "Montants à payer",
+  "amounts30": "D’ici 30 jours",
+  "amounts90": "D’ici 90 jours",
+  "amounts6": "D’ici 6 mois",
+  "amounts12": "D’ici 12 mois",
+  "byMonth": "Par mois",
+  "unknownDue": "{count, plural, one {# élément sans coût est exclu des montants à payer.} other {# éléments sans coût sont exclus des montants à payer.}}",
   "unknownCost": "{count, plural, one {# élément récurrent sans coût n’est pas compté.} other {# éléments récurrents sans coût ne sont pas comptés.}}",
   "byCategory": "Éléments par catégorie",
   "activity": "Activité récente",
@@ -71,7 +77,11 @@
     "noReminder": "Éléments sans rappel restant",
     "noCost": "Éléments récurrents sans coût",
     "recurring": "Éléments du coût récurrent annuel",
-    "month": "Éléments récurrents dus en {month}"
+    "month": "Éléments à échéance en {month}",
+    "amounts30": "À échéance dans les 30 prochains jours",
+    "amounts90": "À échéance dans les 90 prochains jours",
+    "amounts6": "À échéance dans les 6 prochains mois",
+    "amounts12": "À échéance dans les 12 prochains mois"
   },
   "reminderCount": "{count, plural, one {# rappel} other {# rappels}}"
 }

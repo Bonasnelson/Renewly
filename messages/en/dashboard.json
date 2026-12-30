@@ -34,7 +34,13 @@
   "onTime": "Handled on time, past 12 months",
   "noHistory": "Not enough history",
   "currency": "Currency",
-  "costByMonth": "Recurring cost by month",
+  "amountsDue": "Amounts due",
+  "amounts30": "In 30 days",
+  "amounts90": "In 90 days",
+  "amounts6": "In 6 months",
+  "amounts12": "In 12 months",
+  "byMonth": "By month",
+  "unknownDue": "{count, plural, one {# item with no cost is left out of the amounts due.} other {# items with no cost are left out of the amounts due.}}",
   "unknownCost": "{count, plural, one {# repeating item has no cost and is left out.} other {# repeating items have no cost and are left out.}}",
   "byCategory": "Items by category",
   "activity": "Recent activity",
@@ -71,7 +77,11 @@
     "noReminder": "Items with no reminder left",
     "noCost": "Repeating items with no cost",
     "recurring": "Items in the yearly recurring cost",
-    "month": "Recurring items due in {month}"
+    "month": "Items due in {month}",
+    "amounts30": "Due in the next 30 days",
+    "amounts90": "Due in the next 90 days",
+    "amounts6": "Due in the next 6 months",
+    "amounts12": "Due in the next 12 months"
   },
   "reminderCount": "{count, plural, one {# reminder} other {# reminders}}"
 }

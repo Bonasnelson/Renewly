@@ -35,6 +35,11 @@ test("a decision is taken on the dashboard and undone, and a figure opens its li
   await expect(page.getByRole("heading", { name: `${en.lists.active} (1)` })).toBeVisible();
   await page.getByRole("link", { name: en.close }).click();
 
+  // Amounts due ahead open the items they are made of.
+  await page.getByRole("link", { name: new RegExp(`^${en.amounts30}.*12\\.50`) }).click();
+  await expect(page.getByRole("heading", { name: `${en.lists.amounts30} (1)` })).toBeVisible();
+  await page.getByRole("link", { name: en.close }).click();
+
   // The row leaves once it is handled, and its Undo bar stays.
   await page.getByRole("button", { name: items.outcomes.keep, exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: items.outcomes.confirm }).click();
