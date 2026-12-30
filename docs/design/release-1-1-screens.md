@@ -1,0 +1,28 @@
+# Release 1.1 screens: forecast, import, bulk changes, day view
+
+Spec: `docs/specs/2026-12-30-release-1.1.md`, packages B to E. Look and tokens: `DESIGN.md`. No new components or tokens; each screen is built from what 1.0 has.
+
+## Forecast (B), on the dashboard
+- Amounts due in 30 days, 90 days, 6 months and 12 months, in one currency at a time, with a total per month.
+- Month bars count one-time costs too, so they agree with the four amounts.
+- Overdue and paused items are left out. Items with no cost are left out and their number is written under the amounts.
+
+## Import (C), its own page under Items
+- Opened from the items list. Template download, then "Check the file", then a report, then "Save".
+- Report: rows ready, rows refused with line and reason, possible duplicates unticked. Nothing is saved before "Save".
+- File errors (size, encoding, columns, 500 rows) name what to do next. A second press adds nothing.
+
+## Bulk changes (D), in the items list
+Not built yet: it follows the item states and reminder sets, which change the same list.
+- A tick box per row and "select all shown", at most 100. A bar says how many are selected.
+- Actions: change category, set reminders (typed or a named set), move due dates by N days, archive, delete.
+- Delete and archive ask first and name the number. All or nothing; a refusal says that nothing changed.
+- On a phone the bar stays at the bottom, and tick boxes keep a 44 px target.
+
+## Day view (E), in the calendar
+- A third choice beside month and week or list, showing one day. Empty days say "Nothing in this period."
+- Contract end dates appear in every view, told apart by their written name and listed in the legend.
+
+## States and checks
+- Every screen: loading, empty, error and success, in English and French, keyboard reachable.
+- Checked in the browser at phone width: day view. Not yet looked at: desktop width.
