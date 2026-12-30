@@ -234,5 +234,20 @@
     "failed": "Prices and payments could not be loaded."
   },
   "useSet": "Reminder set",
-  "noSet": "Suggested"
+  "noSet": "Suggested",
+  "checklist": {
+    "title": "Checklist",
+    "for": "For the date of {date}. Ticks start again with the next date.",
+    "new": "New step",
+    "add": "Add step",
+    "remove": "Remove",
+    "removeNamed": "Remove step: {name}",
+    "errors": {
+      "name": "Enter a step of 1 to 120 characters.",
+      "limit": "An item holds at most 20 steps.",
+      "gone": "That step or item no longer exists.",
+      "rate": "Too many changes. Wait a moment, then try again.",
+      "failed": "That did not work. Try again."
+    }
+  }
 }

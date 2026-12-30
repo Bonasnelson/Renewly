@@ -165,5 +165,42 @@
     "hint": "Les noms, les dates et les coûts de vos éléments, sans vos notes, pour les lire hors ligne. Toute personne qui utilise cet appareil peut les lire. La déconnexion supprime la copie.",
     "saved": "Copie enregistrée le {date}.",
     "failed": "La copie n’a pas pu être enregistrée. Réessayez."
+  },
+  "rules": {
+    "title": "Règles de rappel",
+    "link": "Règles de rappel",
+    "back": "Retour aux réglages",
+    "intro": "Une règle vous rappelle chaque élément qui correspond, en plus des rappels déjà prévus. Elle ne modifie ni ne supprime jamais un élément.",
+    "yours": "Vos règles",
+    "none": "Aucune règle pour le moment.",
+    "add": "Ajouter une règle",
+    "anyCategory": "Toute catégorie",
+    "anyType": "Tout type de date",
+    "costOver": "Coût supérieur à (facultatif)",
+    "currency": "Devise",
+    "daysBefore": "Jours avant la date",
+    "repeatDaily": "Répéter chaque jour jusqu’au traitement, au plus 30 jours après la date",
+    "save": "Ajouter la règle",
+    "full": "Vous avez 20 règles, le maximum. Retirez-en une pour en ajouter une autre.",
+    "suggested": "Suggestions",
+    "addSuggested": "Ajouter : {rule}",
+    "every": "Tous les éléments",
+    "over": "plus de {amount}",
+    "when": "{days, plural, =0 {le jour même} one {# jour avant} other {# jours avant}}",
+    "repeats": "{when}, puis chaque jour",
+    "remove": "Retirer la règle",
+    "removeHint": "Retirer une règle efface aussi son historique.",
+    "history": "Ce que vos règles ont fait",
+    "noHistory": "Rien pour le moment. Les règles s’exécutent à votre heure de rappel.",
+    "ran": "{day} : {name}, échéance du {due}",
+    "errors": {
+      "days": "Entrez un nombre de jours de 0 à 365.",
+      "cost": "Entrez un montant, par exemple 100 ou 12,50, ou laissez vide.",
+      "name": "Entrez un nom.",
+      "limit": "Vous pouvez avoir au plus 20 règles.",
+      "gone": "Cette règle n’existe plus.",
+      "rate": "Trop de changements. Attendez un instant, puis réessayez.",
+      "failed": "Cela n’a pas fonctionné. Réessayez."
+    }
   }
 }

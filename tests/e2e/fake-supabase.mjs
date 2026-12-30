@@ -7,6 +7,7 @@ import { answerFeed } from "./fake-feed.mjs";
 import { answerItems } from "./fake-items.mjs";
 import { answerMoney } from "./fake-money.mjs";
 import { answerPush } from "./fake-push.mjs";
+import { answerRules } from "./fake-rules.mjs";
 
 const users = new Map(); // by email
 const sessions = new Map(); // by access token
@@ -84,7 +85,7 @@ function answer(method, path, body, token, query) {
     Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
     return [204];
   }
-  return answerAccount(user, method, path, forget) ?? answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerMoney(user, path, body, query) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
+  return answerAccount(user, method, path, forget) ?? answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerMoney(user, path, body, query) ?? answerRules(user, path, body, query) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
 }
 
 createServer((request, response) => {

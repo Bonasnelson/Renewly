@@ -234,5 +234,20 @@
     "failed": "Les prix et paiements n’ont pas pu être chargés."
   },
   "useSet": "Série de rappels",
-  "noSet": "Proposés"
+  "noSet": "Proposés",
+  "checklist": {
+    "title": "Liste de vérification",
+    "for": "Pour l’échéance du {date}. Les coches repartent à zéro à la prochaine échéance.",
+    "new": "Nouvelle étape",
+    "add": "Ajouter l’étape",
+    "remove": "Retirer",
+    "removeNamed": "Retirer l’étape : {name}",
+    "errors": {
+      "name": "Entrez une étape de 1 à 120 caractères.",
+      "limit": "Un élément contient au plus 20 étapes.",
+      "gone": "Cette étape ou cet élément n’existe plus.",
+      "rate": "Trop de changements. Attendez un instant, puis réessayez.",
+      "failed": "Cela n’a pas fonctionné. Réessayez."
+    }
+  }
 }

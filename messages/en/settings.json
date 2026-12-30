@@ -165,5 +165,42 @@
     "hint": "Names, dates and costs of your items, not your notes, so you can read them offline. Anyone who uses this device can read them. Signing out removes the copy.",
     "saved": "Copy saved {date}.",
     "failed": "The copy could not be saved. Try again."
+  },
+  "rules": {
+    "title": "Reminder rules",
+    "link": "Reminder rules",
+    "back": "Back to settings",
+    "intro": "A rule reminds you about every item that matches, on top of the reminders each item already has. It never changes or deletes an item.",
+    "yours": "Your rules",
+    "none": "No rule yet.",
+    "add": "Add a rule",
+    "anyCategory": "Any category",
+    "anyType": "Any date type",
+    "costOver": "Cost over (optional)",
+    "currency": "Currency",
+    "daysBefore": "Days before the date",
+    "repeatDaily": "Repeat every day until handled, up to 30 days after the date",
+    "save": "Add rule",
+    "full": "You have 20 rules, the most allowed. Remove one to add another.",
+    "suggested": "Suggestions",
+    "addSuggested": "Add: {rule}",
+    "every": "Every item",
+    "over": "over {amount}",
+    "when": "{days, plural, =0 {on the day} one {# day before} other {# days before}}",
+    "repeats": "{when}, then daily",
+    "remove": "Remove rule",
+    "removeHint": "Removing a rule also removes its history.",
+    "history": "What your rules did",
+    "noHistory": "Nothing yet. Rules run at your reminder time.",
+    "ran": "{day}: {name}, date of {due}",
+    "errors": {
+      "days": "Enter a number of days from 0 to 365.",
+      "cost": "Enter an amount such as 100 or 12.50, or leave it empty.",
+      "name": "Enter a name.",
+      "limit": "You can have at most 20 rules.",
+      "gone": "That rule no longer exists.",
+      "rate": "Too many changes. Wait a moment, then try again.",
+      "failed": "That did not work. Try again."
+    }
   }
 }

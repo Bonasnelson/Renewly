@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { deleteReminderSet, saveReminderSet } from "@/app/[locale]/(app)/settings/actions";
 import type { NamedSet } from "@/lib/items/items";
@@ -13,6 +14,8 @@ const summary = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 wra
 /** The named reminder sets, in Settings. Null when they could not be read. */
 export function ReminderSets({ sets }: { sets: NamedSet[] | null }) {
   const t = useTranslations("settings.sets");
+  const rules = useTranslations("settings.rules");
+  const locale = useLocale();
 
   return (
     <section className={`${tile} flex max-w-160 flex-col gap-2`}>
@@ -41,6 +44,7 @@ export function ReminderSets({ sets }: { sets: NamedSet[] | null }) {
           )}
         </>
       )}
+      <Link href={`/${locale}/settings/rules`} className={`${button} self-start`}>{rules("link")}</Link>
     </section>
   );
 }
