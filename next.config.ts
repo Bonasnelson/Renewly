@@ -32,6 +32,9 @@ function securityHeaders(dev: boolean) {
 }
 
 const config: NextConfig = {
+  // An attachment is at most 4 MB (lib/documents/file.ts) and travels through a server action, whose
+  // limit is 1 MB unless raised. The host accepts no more than about this.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders(process.env.NODE_ENV === "development") },
