@@ -41,8 +41,8 @@ prepare expected_table_rights as
 prepare expected_function_rights as
   values
     ('authenticated', 'public.save_profile(text, text, text, text, time without time zone, integer[], integer[], integer[])'),
-    ('authenticated', 'public.add_item(uuid, text, text, text, date, text, text, numeric, text, text, integer, boolean, jsonb, integer)'),
-    ('authenticated', 'public.edit_item(uuid, integer, text, text, text, date, text, text, numeric, text, text, integer, boolean, jsonb)'),
+    ('authenticated', 'public.add_item(uuid, text, text, text, date, text, text, numeric, text, text, integer, boolean, jsonb, integer, jsonb)'),
+    ('authenticated', 'public.edit_item(uuid, integer, text, text, text, date, text, text, numeric, text, text, integer, boolean, jsonb, jsonb)'),
     ('authenticated', 'public.renew_item(uuid, integer, date, numeric)'),
     ('authenticated', 'public.cancel_item(uuid, integer)'),
     ('authenticated', 'public.skip_item(uuid, integer)'),
@@ -51,6 +51,10 @@ prepare expected_function_rights as
     ('authenticated', 'public.archive_item(uuid, integer)'),
     ('authenticated', 'public.restore_item(uuid, integer)'),
     ('authenticated', 'public.delete_item(uuid, integer)'),
+    ('authenticated', 'public.pause_item(uuid, integer)'),
+    ('authenticated', 'public.resume_item(uuid, integer, date)'),
+    ('authenticated', 'public.set_cancel_pending(uuid, integer, boolean)'),
+    ('authenticated', 'public.reactivate_item(uuid, integer, date)'),
     ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
     ('authenticated', 'public.renew_due_items()'),
     ('authenticated', 'public.snooze_reminder(uuid, date, time without time zone)'),
