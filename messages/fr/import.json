@@ -2,12 +2,12 @@
   "title": "Importer des éléments",
   "open": "Importer un fichier",
   "back": "Retour aux éléments",
-  "intro": "Un fichier CSV avec un élément par ligne, au plus 500 lignes et 1 Mo. Rien n’est enregistré avant votre confirmation.",
+  "intro": "Un fichier CSV avec un élément par ligne, ou un fichier de calendrier (.ics). Jusqu’à 500 entrées et 1 Mo. Rien n’est enregistré avant votre confirmation.",
   "columns": "name, category et due_date sont obligatoires. Les dates s’écrivent AAAA-MM-JJ.",
   "categories": "category : {list}",
   "values": "due_type : billing, renewal ou expiration. repeat_unit : day, week, month ou year. auto_renew et free_trial : oui ou non. notice_days : de 0 à 365. contract_end : une date écrite AAAA-MM-JJ.",
   "template": "Télécharger le modèle",
-  "file": "Fichier CSV",
+  "file": "Fichier CSV ou calendrier",
   "check": "Vérifier le fichier",
   "checking": "Vérification…",
   "ready": "{count, plural, =0 {Aucune ligne n’est prête} one {# ligne est prête} other {# lignes sont prêtes}}",
@@ -31,7 +31,9 @@
     "activeLimit": "Ces éléments vous feraient dépasser 500 éléments actifs. Rien n’a été enregistré.",
     "totalLimit": "Ces éléments vous feraient dépasser 2000 éléments. Rien n’a été enregistré.",
     "rate": "Trop de changements depuis une heure. Rien n’a été enregistré. Réessayez plus tard.",
-    "failed": "Cela n’a pas fonctionné. Réessayez : un élément déjà ajouté ne l’est pas deux fois."
+    "failed": "Cela n’a pas fonctionné. Réessayez : un élément déjà ajouté ne l’est pas deux fois.",
+    "calendar": "Ce n’est pas un fichier de calendrier.",
+    "nothingAhead": "Le fichier de calendrier ne contient aucune entrée dont la date est à venir."
   },
   "reasons": {
     "name": "name manque ou est trop long",
@@ -48,5 +50,9 @@
     "notice_days": "notice_days n’est pas un nombre entier de 0 à 365",
     "contract_end": "contract_end n’est pas une date écrite AAAA-MM-JJ",
     "free_trial": "free_trial accepte oui ou non"
-  }
+  },
+  "calendarHint": "D’un fichier de calendrier, les dates à venir sont ajoutées dans la catégorie Autre ; celles qui se répètent gardent leur rythme.",
+  "past": "{count, plural, one {# entrée dont la date est passée est laissée de côté.} other {# entrées dont la date est passée sont laissées de côté.}}",
+  "entry": "{name} : {reasons}",
+  "duplicateEntry": "{name}, {date}"
 }

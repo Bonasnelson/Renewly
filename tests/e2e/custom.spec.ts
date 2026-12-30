@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import dashboard from "../../messages/en/dashboard.json" with { type: "json" };
+import messages from "../../messages/en/import.json" with { type: "json" };
 import items from "../../messages/en/items.json" with { type: "json" };
 import settings from "../../messages/en/settings.json" with { type: "json" };
 import { signIn, test, testUser } from "./helpers";
@@ -90,4 +91,21 @@ test("dashboard cards are chosen and put back", async ({ page, context }, info) 
   await page.locator("summary", { hasText: words.choose }).click();
   await page.getByRole("button", { name: words.reset }).click();
   await expect(readiness).toBeVisible();
+});
+
+test("a calendar file is checked, then its coming entries are added", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "cards"));
+  const name = `Licence ${Date.now()}`;
+  const event = (summary: string, date: string) => ["BEGIN:VEVENT", `SUMMARY:${summary}`, `DTSTART;VALUE=DATE:${date}`, "END:VEVENT"];
+  const file = ["BEGIN:VCALENDAR", ...event(name, `${new Date().getFullYear() + 1}0601`), ...event("x".repeat(121), `${new Date().getFullYear() + 1}0602`), ...event("Long ago", "20200101"), "END:VCALENDAR"].join("\r\n");
+
+  await page.goto("/en/items/import");
+  await page.getByLabel(messages.file).setInputFiles({ name: "dates.ics", mimeType: "text/calendar", buffer: Buffer.from(file) });
+  await page.getByRole("button", { name: messages.check }).click();
+  await expect(page.getByRole("heading", { name: "1 row is ready" })).toBeVisible();
+  await expect(page.getByText("1 entry whose date has passed is left out.")).toBeVisible();
+  await expect(page.getByText(`${"x".repeat(121)}: ${messages.reasons.name}`)).toBeVisible();
+  await clean(page);
+  await page.getByRole("button", { name: "Save 1 item" }).click();
+  await expect(page.getByRole("status")).toHaveText("1 item added.");
 });

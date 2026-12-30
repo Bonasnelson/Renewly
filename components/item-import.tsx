@@ -93,7 +93,7 @@ export function ItemImport({ locale }: { locale: string }) {
           {t("file")}
           <input
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,.ics,text/csv,text/calendar"
             disabled={busy}
             aria-invalid={problem && !report ? true : undefined}
             onChange={(event) => {
@@ -104,6 +104,7 @@ export function ItemImport({ locale }: { locale: string }) {
             className={`${field} py-2`}
           />
         </label>
+        <p className="mt-1 text-small text-muted">{t("calendarHint")}</p>
         {!report && message}
         {/* After a check, saving is the one primary action. */}
         <button type="submit" disabled={busy} className={`${report ? button : primary} mt-3`}>
@@ -115,13 +116,19 @@ export function ItemImport({ locale }: { locale: string }) {
         <section className={tile}>
           <h2 ref={result} tabIndex={-1} className="text-h2">{t("ready", { count: report.ready.length })}</h2>
 
+          {!!report.past && <p className="mt-2 text-muted">{t("past", { count: report.past })}</p>}
+
           {report.refused.length > 0 && (
             <>
               <h3 className="mt-3 font-semibold text-warning">{t("refused", { count: report.refused.length })}</h3>
               <ul>
                 {report.refused.map((row) => (
-                  <li key={row.line} className="border-t border-border py-2 first:mt-1">
-                    {t("line", { line: row.line, reasons: row.errors.map((error) => t(`reasons.${error}`)).join("; ") })}
+                  <li key={row.line} className="border-t border-border py-2 wrap-anywhere first:mt-1">
+                    {t(row.name === undefined ? "line" : "entry", {
+                      line: row.line,
+                      name: row.name ?? "",
+                      reasons: row.errors.map((error) => t(`reasons.${error}`)).join("; "),
+                    })}
                   </li>
                 ))}
               </ul>
@@ -142,7 +149,7 @@ export function ItemImport({ locale }: { locale: string }) {
                       setTicked(event.target.checked ? [...ticked, row.line] : ticked.filter((line) => line !== row.line))
                     }
                   />
-                  {t("duplicate", {
+                  {t(report.past === undefined ? "duplicate" : "duplicateEntry", {
                     line: row.line,
                     name: row.name,
                     date: format.dateTime(new Date(row.dueDate), { dateStyle: "medium", timeZone: "UTC" }),

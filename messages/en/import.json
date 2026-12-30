@@ -2,12 +2,12 @@
   "title": "Import items",
   "open": "Import from a file",
   "back": "Back to items",
-  "intro": "A CSV file with one item per line, up to 500 lines and 1 MB. Nothing is saved until you confirm.",
+  "intro": "A CSV file with one item per line, or a calendar file (.ics). Up to 500 entries and 1 MB. Nothing is saved until you confirm.",
   "columns": "name, category and due_date are required. Dates are written YYYY-MM-DD.",
   "categories": "category: {list}",
   "values": "due_type: billing, renewal or expiration. repeat_unit: day, week, month or year. auto_renew and free_trial: yes or no. notice_days: 0 to 365. contract_end: a date written YYYY-MM-DD.",
   "template": "Download the template",
-  "file": "CSV file",
+  "file": "CSV or calendar file",
   "check": "Check the file",
   "checking": "Checking…",
   "ready": "{count, plural, =0 {No row is ready} one {# row is ready} other {# rows are ready}}",
@@ -31,7 +31,9 @@
     "activeLimit": "These items would take you past 500 active items. Nothing was saved.",
     "totalLimit": "These items would take you past 2000 items. Nothing was saved.",
     "rate": "Too many changes in the last hour. Nothing was saved. Try again later.",
-    "failed": "It did not work. Try again: an item already added is not added twice."
+    "failed": "It did not work. Try again: an item already added is not added twice.",
+    "calendar": "This is not a calendar file.",
+    "nothingAhead": "The calendar file holds no entry with a coming date."
   },
   "reasons": {
     "name": "name is missing or too long",
@@ -48,5 +50,9 @@
     "notice_days": "notice_days is not a whole number from 0 to 365",
     "contract_end": "contract_end is not a date written YYYY-MM-DD",
     "free_trial": "free_trial takes yes or no"
-  }
+  },
+  "calendarHint": "From a calendar file, coming dates are added under the category Other; repeating ones keep their rhythm.",
+  "past": "{count, plural, one {# entry whose date has passed is left out.} other {# entries whose date has passed are left out.}}",
+  "entry": "{name}: {reasons}",
+  "duplicateEntry": "{name}, {date}"
 }

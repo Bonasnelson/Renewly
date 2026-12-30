@@ -3,17 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { hasLocale } from "next-intl";
+import { todayIn } from "@/lib/items/items";
 import { routing } from "@/i18n/routing";
-import { duplicateKey, maxBytes, parseImport, pickRows, type FileError, type RowError } from "@/lib/import/items";
+import { readCalendar, type CalendarFileError } from "@/lib/calendar/read";
+import { duplicateKey, maxBytes, parseImport, pickRows, type FileError, type Row, type RowError } from "@/lib/import/items";
 import { problemOf, readProfile } from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
 
-export type ImportProblem = FileError | "activeLimit" | "totalLimit" | "rate" | "failed";
+export type ImportProblem = FileError | CalendarFileError | "activeLimit" | "totalLimit" | "rate" | "failed";
 
 export type Report = {
   ready: { line: number; id: string }[];
   duplicates: { line: number; id: string; name: string; dueDate: string }[];
-  refused: { line: number; errors: RowError[] }[];
+  /** `name` comes with a calendar file, where a line number means nothing to the user. */
+  refused: { line: number; errors: RowError[]; name?: string }[];
+  /** For a calendar file: the entries left out because their date has passed. */
+  past?: number;
 };
 
 async function signedIn(locale: string) {
@@ -40,13 +45,25 @@ async function existingKeys(client: Client) {
 }
 
 /** The file is read here each time and never kept. */
-async function readRows(client: Client, data: FormData) {
+async function readRows(
+  client: Client,
+  data: FormData,
+): Promise<{ error: ImportProblem } | { rows: Row[]; calendar?: { names: string[]; past: number } }> {
   const file = data.get("file");
   if (!(file instanceof File)) return { error: "failed" as const };
   // Before the bytes are read.
   if (file.size > maxBytes) return { error: "size" as const };
   const [profile, existing] = await Promise.all([readProfile(client), existingKeys(client)]);
-  return parseImport(new Uint8Array(await file.arrayBuffer()), { existing, sets: profile.sets });
+  let bytes: Uint8Array = new Uint8Array(await file.arrayBuffer());
+  let calendar: { names: string[]; past: number } | undefined;
+  if (file.name.toLowerCase().endsWith(".ics")) {
+    const read = readCalendar(bytes, { today: todayIn(profile.timezone), timeZone: profile.timezone });
+    if ("error" in read) return read;
+    bytes = read.csv;
+    calendar = read;
+  }
+  const result = parseImport(bytes, { existing, sets: profile.sets });
+  return "error" in result ? result : { rows: result.rows, calendar };
 }
 
 /** Saves nothing: says what a save would do. */
@@ -55,9 +72,9 @@ export async function checkImport(locale: string, data: FormData): Promise<Repor
   try {
     const result = await readRows(client, data);
     if ("error" in result) return result;
-    const report: Report = { ready: [], duplicates: [], refused: [] };
+    const report: Report = { ready: [], duplicates: [], refused: [], past: result.calendar?.past };
     for (const row of result.rows) {
-      if (!("item" in row)) report.refused.push(row);
+      if (!("item" in row)) report.refused.push({ ...row, name: result.calendar?.names[row.line - 2] });
       else if (row.duplicate) {
         report.duplicates.push({ line: row.line, id: crypto.randomUUID(), name: row.item.p_name, dueDate: row.item.p_due_date });
       } else report.ready.push({ line: row.line, id: crypto.randomUUID() });
