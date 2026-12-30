@@ -62,7 +62,7 @@ This lists which test covers what. It does not record a new run: the latest GitH
 ## Phase 5: dashboard and analytics
 - Dashboard figures, lists and quick actions: Test, db `dashboard`, unit `cards`, e2e `dashboard`.
 - Analytics groups and filters: Test, db `dashboard`, unit `figures`; an empty dashboard, e2e `dashboard`.
-- Analytics with 500 items: Code (one JSON value from the database, so no row cap); no test at that volume.
+- Figures are right with 500 active items: Test, db `volume` (one JSON value from the database, so no row cap).
 - Two users are separated: Test, db `dashboard`.
 - Main content within 2.5 s on 4G: Open, not measured.
 
