@@ -3,7 +3,16 @@ begin;
 create extension if not exists pgtap with schema extensions;
 -- The migration stops new functions from being runnable by everyone, pgTAP's included.
 set local client_min_messages = error;
-grant execute on all functions in schema extensions to anon, authenticated;
+-- pgTAP only: the schema also holds Supabase's own functions, which may not be granted here.
+do $$
+declare f regprocedure;
+begin
+  for f in select d.objid::regprocedure from pg_depend d join pg_extension e on e.oid = d.refobjid
+    where d.classid = 'pg_proc'::regclass and d.refclassid = 'pg_extension'::regclass and d.deptype = 'e' and e.extname = 'pgtap'
+  loop
+    execute format('grant execute on function %s to anon, authenticated', f);
+  end loop;
+end $$;
 reset client_min_messages;
 
 select plan(22);
