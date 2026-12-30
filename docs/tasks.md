@@ -29,13 +29,22 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 22 | Phase 4 database: feed link, feed read, calendar read with expected dates | lead | `supabase/`, `scripts/`, `docs/setup.md` | Secret replaced and removed, two users separated; spec phase 4 | done: written with 13 database tests; **the SQL and its tests have never run** |
 | 23 | Phase 4 feed address and single-item calendar file | coder-2 | `app/feed/`, `app/[locale]/(app)/items/[id]/calendar.ics/`, `lib/calendar/`, `tests/unit/` | Wrong or old secret gives 404; entries built from `read_feed`; titles in the owner's language | queued |
 | 24 | Phase 4 calendar page: month, week, agenda, drag and date picker | lead | `app/[locale]/(app)/calendar/`, `lib/calendar/`, `calendar.json` | Spec phase 4 criteria | done; a moved reminder does not slide (no animation) |
+| 25 | Phase 5 database: dashboard figures, analytics groups, share handled on time | coder-2 | `supabase/` | PRD 10 and 11; two users separated | queued after 23 |
+| 26 | Phase 6 database: export, account deletion, sign out everywhere, onboarding fields, `deletions` | coder-2 | `supabase/`, `scripts/`, `docs/setup.md` | No row of a deleted user is left; a restore deletes them again | queued after 25 |
+| 27 | Phase 5 pages: dashboard and analytics, dashboard first after sign-in | coder-2 | `app/[locale]/(app)/dashboard/`, `app/[locale]/(app)/analytics/`, `lib/`, `components/` (new files), `dashboard.json`, `analytics.json`, `tests/` | Spec phase 5 criteria | queued after 26 |
+| 28 | Calendar feed link in Settings: make, copy, replace, remove; single-item download on the item page | coder-1 | `app/[locale]/(app)/settings/`, `app/[locale]/(app)/items/`, `components/`, `settings.json` | The link is shown once; spec phase 4 | queued after 18 and 23 |
+| 29 | Phase 6 screens: onboarding, export, account deletion, sign out everywhere, privacy page | coder-1 | `app/[locale]/(app)/onboarding/`, `app/[locale]/(app)/settings/`, `app/[locale]/privacy/`, `lib/export/`, `tests/` | Spec phase 6 criteria | queued after 28 and 26 |
+| 30 | Release 1.1: short spec per package, then database, then screens | coder-2 (specs and database), coder-1 (screens) | `docs/specs/`, `supabase/`, `app/` | `docs/planning/releases-1.1-and-2.0.md` | queued after 27 and 29 |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
 
 ## Rules for coders
 Coder 1 and coder 2 both work in this folder. The lead gives out the tasks, checks the work and updates this board.
-- One task, only its files. No commit, push or merge. No package outside the stack of the architecture document (with Vitest, pgTAP and `@axe-core/playwright`). Pin exact current versions, checked with `npm view`.
+- One task, only its files. Commit your own finished work locally, by path (`git commit -m "..." -- <files>`); never push or merge (owner, 2026-12-30).
+- `package.json` and this board belong to the lead. Do not run `next dev`. Before an end-to-end run or a build, check that nothing listens on port 3126: the sessions share `.next`.
+- Shared files (`messages/screens.ts`, `common.json`, `app-menu.tsx`, `return-path.ts`, the test stand-in and helpers, `seed.sql`, `rights.test.sql`): read again just before editing, keep the change small, commit soon.
+- No package outside the stack of the architecture document (with Vitest, pgTAP and `@axe-core/playwright`). Pin exact current versions, checked with `npm view`.
 - Test first for logic. Made-up data only; no real address, key or contact in any file.
 - Report in 10 lines at most: status, files changed, check run and result, open issues. After one failed attempt at a blocker, stop and report.
 
