@@ -290,7 +290,8 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
      ('20270110000000_rules_and_checklists', to_regclass('public.automation_rules') is not null),
      ('20270111000000_account_activity', to_regclass('public.account_events') is not null),
      ('20270112000000_dashboard_card_names', exists (select from pg_constraint where conname = 'profiles_dashboard_cards_check' and strpos(pg_get_constraintdef(oid), 'A-Z') > 0)),
-     ('20270113000000_attachments', to_regclass('public.documents') is not null)
+     ('20270113000000_attachments', to_regclass('public.documents') is not null),
+     ('20270114000000_sign_out_log_limit', exists (select from pg_proc where oid = to_regprocedure('public.sign_out_everywhere()') and strpos(prosrc, 'interval') > 0))
    ) as markers (file, ran)
    order by file;
    ```
@@ -314,6 +315,7 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
    | `20270111` | Account activity, one new scheduled job | Adds triggers on sign-ins, calendar links and push devices |
    | `20270112` | Widens the check on the dashboard card names | Locks profiles for a moment. Changes no row |
    | `20270113` | Attached files: a private storage bucket, two tables, two new scheduled jobs | New tables only. Changes no row |
+   | `20270114` | Signing out everywhere is logged once a minute at most | A function only |
 
    No file deletes a row, a table or a column. Value checks and functions that are dropped are created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
 

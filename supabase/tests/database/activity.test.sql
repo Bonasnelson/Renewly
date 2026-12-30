@@ -13,7 +13,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
@@ -29,6 +29,8 @@ select public.add_push_device('https://fcm.googleapis.com/fcm/send/a', repeat('B
 select public.create_feed_link();
 select public.note_export();
 select public.sign_out_everywhere();
+-- A call repeated at once adds no line: the list below holds one.
+select public.sign_out_everywhere();
 
 select results_eq($$ select kind, device from public.account_events order by id $$,
   $$ values ('sign_in', null), ('device_added', 'Kitchen tablet'), ('feed_link_made', null),
@@ -36,6 +38,13 @@ select results_eq($$ select kind, device from public.account_events order by id 
   'each action is kept with no more than a device name');
 select is(jsonb_array_length(public.export_data() -> 'account_events'), 6,
   'the export holds them');
+
+reset role;
+update public.account_events set at = at - interval '2 minutes' where kind = 'sign_out_everywhere';
+set local role authenticated;
+select public.sign_out_everywhere();
+select is((select count(*) from public.account_events where kind = 'sign_out_everywhere'), 2::bigint,
+  'and is logged again a minute later');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
 select is_empty($$ select id from public.account_events $$, 'B sees none of A''s');
