@@ -19,6 +19,10 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 12 | Item panel: renew, cancel, no action, undo, correct, history | coder-1 | as 11 | Spec "Outcomes" and "Dates" criteria | queued after 11 |
 | 13 | Settings: currency, reminder time, default reminders | coder-2 | `app/[locale]/(app)/settings/`, `lib/settings/`, `settings.json`, `tests/unit/` | Saved and used by the add form | queued after 10 |
 | 14 | Backup and restore scripts | coder-2 | `scripts/` | Made-up data restored into an empty project | queued after 13 |
+| 15 | Phase 3 database: notifications, devices, delivery job, snooze, move | coder-2 | `supabase/` | Job run twice, late, during a change; two users separated | queued after 14 |
+| 16 | Send push and health check | coder-2 | `supabase/functions/`, `app/api/health/` | Allow list and retries tested; spec phase 3 | queued after 15 |
+| 17 | Notification centre, badge, snooze and move | coder-1 | `app/[locale]/(app)/notifications/`, `app/[locale]/(app)/items/`, `components/`, `notifications.json`, `items.json` | Spec phase 3 "Centre" and "Snooze" | queued after 12 and 15 |
+| 18 | Push setup, devices in Settings, service worker | coder-1 | `public/sw.js`, `lib/push/`, `app/[locale]/(app)/settings/`, `settings.json` | Spec phase 3 "Push" | queued after 17 and 13 |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
