@@ -45,7 +45,7 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 38 | 2.0 packages A to F: screens | coder-1 | `app/`, `components/`, `messages/`, `lib/`, `tests/` | Spec criteria | queued after 34 and 37 |
 | 39 | 2.0 documents: privacy and security design | lead | `docs/architecture/` | Covers the points in spec G; reviewed by the owner before code | written; waits for the owner's review |
 | 40 | Shell to `DESIGN.md`: sidebar; phone bar with Add in the middle; Notifications and Settings top right with icons; Dashboard and Analytics entries | lead | `components/app-menu.tsx`, `app/[locale]/(app)/layout.tsx` | Both widths, both languages, 44px targets, unread badge kept | done |
-| 41 | Notice period, contract end and free trial as CSV columns, import and export | lead | `lib/import/`, `lib/export/`, `tests/unit/` | An exported file imports with the same terms | waits for 34; `import_items` already saves terms |
+| 41 | Notice period, contract end and free trial as CSV columns, import and export | lead | `lib/import/`, `lib/export/`, `tests/unit/` | An exported file imports with the same terms | done: 241 unit tests, types, lint, import and account browser tests (10) pass |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
