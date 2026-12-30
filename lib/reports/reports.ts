@@ -45,7 +45,7 @@ export type ReportRow = {
   from?: number;
 };
 
-const perYear: Record<string, number> = { day: 365, week: 365 / 7, month: 12, year: 1 };
+export const perYear: Record<string, number> = { day: 365, week: 365 / 7, month: 12, year: 1 };
 const cents = (amount: number) => Math.round(amount * 100) / 100;
 
 export function reportRows(data: ReportData, kind: ReportKind, year: number, today: string, now = new Date()): ReportRow[] {
