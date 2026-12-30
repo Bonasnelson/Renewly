@@ -211,9 +211,9 @@ GitHub emails you when the job fails. Once a month, download the newest backup t
 1. Set up the sign-up hook and the sign-up setting again (section 6), and the variables in Vercel (section 5).
 2. Sign in and look at your items.
 3. Set the two Vault secrets for push messages again.
-4. Tell users what was lost since the backup, and to switch notifications on again: the restore removes all push devices and does not send reminders whose time has passed.
+4. Tell users what was lost since the backup, and to switch notifications on again: the restore removes all push devices and calendar links, and does not send reminders whose time has passed. Calendar links have to be made again in Settings.
 
-Deleted accounts and calendar links need their own steps here once those features exist (phases 4 and 6).
+Deleted accounts need their own step here once that feature exists (phase 6).
 
 ## 9. Push messages
 

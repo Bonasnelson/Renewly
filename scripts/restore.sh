@@ -20,8 +20,10 @@ gpg --decrypt --output "$work/data.sql" "$1"
   echo 'set session_replication_role = replica;'
   cat "$work/data.sql"
   # No message goes to an old device, and none for a reminder whose time passed. Cascades are off
-  # here, so both tables are emptied by name.
+  # here, so both tables are emptied by name. A calendar link replaced after the backup must not
+  # work again, so the links go too.
   echo "delete from public.push_deliveries; delete from public.push_devices;"
+  echo "delete from public.feed_links;"
   echo "update public.reminders set status = 'skipped' where status = 'pending' and send_at <= now();"
 } > "$work/restore.sql"
 psql -X -v ON_ERROR_STOP=1 --single-transaction -f - "$DB_URL" < "$work/restore.sql"

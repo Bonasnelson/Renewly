@@ -35,6 +35,7 @@ prepare expected_table_rights as
     ('authenticated', 'public.item_list', 'SELECT'),
     ('authenticated', 'public.notifications', 'SELECT'),
     ('authenticated', 'public.push_devices', 'SELECT'),
+    ('authenticated', 'public.feed_links', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
@@ -60,6 +61,11 @@ prepare expected_function_rights as
     ('authenticated', 'public.remove_push_device(uuid, text)'),
     ('authenticated', 'public.send_test_message(uuid)'),
     ('authenticated', 'public.decline_push_offer()'),
+    ('authenticated', 'public.create_feed_link()'),
+    ('authenticated', 'public.remove_feed_link()'),
+    ('authenticated', 'public.calendar_entries(date, date)'),
+    ('anon', 'public.read_feed(text)'),
+    ('authenticated', 'public.read_feed(text)'),
     ('service_role', 'public.claim_push_deliveries(integer)'),
     ('service_role', 'public.record_push_delivery(uuid, text)'),
     ('anon', 'public.health()'),

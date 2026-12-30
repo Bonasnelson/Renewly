@@ -44,7 +44,7 @@ check "a failed dump leaves no file" refused ls "$t"/renewly-*
 
 check "a restore runs" bash "$scripts/restore.sh" "$file"
 # Both migrations in order, each on its own lines, then triggers off, then the data.
-printf -- '-- first\ncreate table second ();\n\nset session_replication_role = replica;\nCOPY public.items (name) FROM stdin; -- made-up lease\ndelete from public.push_deliveries; delete from public.push_devices;\nupdate public.reminders set status = '\''skipped'\'' where status = '\''pending'\'' and send_at <= now();\n' > "$t/expected.sql"
+printf -- '-- first\ncreate table second ();\n\nset session_replication_role = replica;\nCOPY public.items (name) FROM stdin; -- made-up lease\ndelete from public.push_deliveries; delete from public.push_devices;\ndelete from public.feed_links;\nupdate public.reminders set status = '\''skipped'\'' where status = '\''pending'\'' and send_at <= now();\n' > "$t/expected.sql"
 check "the database receives structure, data, then the clean-up" diff "$t/expected.sql" "$RECEIVED"
 
 rm "$RECEIVED"

@@ -1,0 +1,71 @@
+-- The feed link and the calendar reads: secret, replacement, removal and separation of two users.
+begin;
+create extension if not exists pgtap with schema extensions;
+set local client_min_messages = error;
+grant execute on all functions in schema extensions to anon, authenticated, service_role;
+reset client_min_messages;
+
+select plan(13);
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'b@example.com', '{"timezone":"America/Toronto"}');
+
+create temporary table links (n integer primary key, secret text not null);
+grant select, insert on links to anon, authenticated;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+
+select public.add_item('00000000-0000-0000-0000-000000000301', 'Lease', 'other', 'renewal',
+  current_date + 30, p_notes => 'private note', p_cost => 12, p_recurrence_unit => 'year',
+  p_recurrence_interval => 1, p_reminders => '[{"days_before":10}]');
+
+insert into links select 1, public.create_feed_link();
+select matches((select secret from links where n = 1), '^[0-9a-f]{64}$', 'a long random secret');
+
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+
+select results_eq(
+  $$ select e->>'kind', (e->>'date')::date - current_date, e->>'name'
+     from jsonb_array_elements(public.read_feed((select secret from links where n = 1))->'entries') e $$,
+  $$ values ('reminder', 20, 'Lease'), ('due', 30, 'Lease') $$,
+  'a visitor with the secret reads the due date and the reminder, and no expected date');
+select doesnt_match(public.read_feed((select secret from links where n = 1))::text,
+  'private note|cost|notes', 'the feed holds no notes and no costs');
+select is(public.read_feed(repeat('0', 64)), null, 'an unknown secret reads nothing');
+select throws_ok($$ select * from public.feed_links $$, '42501', null,
+  'a visitor cannot read the link table');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+insert into links select 2, public.create_feed_link();
+select is(public.read_feed((select secret from links where n = 1)), null, 'a replaced link stops');
+select isnt(public.read_feed((select secret from links where n = 2)), null, 'the new link works');
+
+select results_eq(
+  $$ select e->>'kind', (e->>'on_date')::date
+     from jsonb_array_elements(public.calendar_entries(current_date, current_date + 800)) e $$,
+  $$ values ('reminder', current_date + 20), ('due', current_date + 30),
+     ('expected', (current_date + 30 + interval '1 year')::date) $$,
+  'the calendar adds the repeats of the next 24 months, marked expected');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+insert into links select 3, public.create_feed_link();
+select is(public.read_feed((select secret from links where n = 3))->'entries', '[]'::jsonb,
+  'another user''s feed holds only their own dates');
+select is(public.calendar_entries(current_date, current_date + 800), '[]'::jsonb,
+  'another user''s calendar holds only their own dates');
+select throws_ok($$ select public.calendar_entries(current_date, current_date + 801) $$, '22023',
+  null, 'too long a range is refused');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select public.archive_item('00000000-0000-0000-0000-000000000301', 1);
+select is(public.calendar_entries(current_date, current_date + 800), '[]'::jsonb,
+  'an archived item leaves the calendar');
+select public.remove_feed_link();
+select is(public.read_feed((select secret from links where n = 2)), null, 'a removed link stops');
+
+select * from finish();
+rollback;
