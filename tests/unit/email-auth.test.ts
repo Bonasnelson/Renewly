@@ -155,6 +155,12 @@ describe("new password", () => {
     expect(p.update).not.toHaveBeenCalled();
   });
 
+  test("a rate-limited link says to wait, not that it expired", async () => {
+    const p = ports({ verify: answer(error("over_request_rate_limit", 429)) });
+    expect(await setPassword(input, p)).toEqual({ state: "wait" });
+    expect(p.update).not.toHaveBeenCalled();
+  });
+
   test("a second try after the token was used goes through", async () => {
     const p = ports({ verify: answer(error("otp_expired", 403)), recovering: vi.fn(async () => true) });
     expect(await setPassword(input, p)).toEqual({ state: "in" });
@@ -175,6 +181,7 @@ test.each([
   [null, "in"],
   [error("otp_expired", 403), "expired"],
   [unreachable, "offline"],
+  [error("over_request_rate_limit", 429), "wait"],
 ])("confirming an address: %o", async (failure, state) => {
   expect(await confirmEmail("token", answer(failure))).toEqual({ state });
 });

@@ -86,7 +86,7 @@ export async function confirmEmail(
 ): Promise<EmailState> {
   const error = await verify(token);
   if (!error) return { state: "in" };
-  return { state: error.status === 0 ? "offline" : "expired" };
+  return shared(error) ?? { state: "expired" };
 }
 
 export async function setPassword(
@@ -104,7 +104,7 @@ export async function setPassword(
 
   const error = token ? await ports.verify(token) : null;
   if (error?.status === 0) return { state: "offline" };
-  if ((!token || error) && !(await ports.recovering())) return { state: "expired" };
+  if ((!token || error) && !(await ports.recovering())) return (error && shared(error)) || { state: "expired" };
 
   const refused = await ports.update(password);
   if (refused) {

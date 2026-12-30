@@ -16,6 +16,8 @@ enabled = true
 site_url = "http://localhost:3126"
 enable_signup = true
 enable_anonymous_sign_ins = false
+# The same floor as the app and the hosted projects.
+minimum_password_length = 10
 
 [auth.rate_limit]
 # The end-to-end tests sign in many times from one address within minutes; the default is 30.
