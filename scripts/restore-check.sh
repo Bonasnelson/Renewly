@@ -60,6 +60,8 @@ DELETIONS="$work/deletions.txt" MIGRATIONS="$work/migrations" bash scripts/resto
 recorded=$(psql -X -t -A -c "select count(*) from public.deletions where user_id = '$gone'" "$DB_URL")
 [ "$recorded" = 1 ] || { echo "ERROR: the deletion made after the backup was not recorded."; exit 1; }
 psql -X -q -c "delete from public.deletions where user_id = '$gone'" "$DB_URL"
+sweep=$(psql -X -t -A -c "select count(*) from cron.job where jobname = 'renewly-sweep-documents'" "$DB_URL")
+[ "$sweep" = 0 ] || { echo "ERROR: the file sweep is on after a restore."; exit 1; }
 after=$(count)
 [ "$after" = "$before" ] || { echo "ERROR: rows before $before, after $after"; exit 1; }
 echo "Restored rows: $after"

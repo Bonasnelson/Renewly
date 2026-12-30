@@ -182,10 +182,9 @@ language plpgsql security definer
 set search_path = ''
 as $$
 begin
+  -- An upload never marked stored is given up too: its file then has no row.
   delete from public.documents d
-  where d.stored_at is null and d.created_at < now() - interval '1 day'
-    and not exists (select 1 from storage.objects o
-      where o.bucket_id = 'documents' and o.name = d.user_id::text || '/' || d.id::text);
+  where d.stored_at is null and d.created_at < now() - interval '1 day';
   return query
     select o.name from storage.objects o
     where o.bucket_id = 'documents' and not exists (select 1 from public.documents d

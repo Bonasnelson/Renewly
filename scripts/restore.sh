@@ -33,6 +33,8 @@ gpg --decrypt --output "$work/data.sql" "$1"
   # work again, so the links go too.
   echo "delete from public.push_deliveries; delete from public.push_devices;"
   echo "delete from public.feed_links;"
+  # A removed file cannot be brought back, so the daily sweep waits until the owner has looked.
+  echo "select cron.unschedule(jobid) from cron.job where jobname = 'renewly-sweep-documents';"
   echo "update public.reminders set status = 'skipped' where status = 'pending' and send_at <= now();"
   # Accounts deleted before the backup are not in it. Those deleted since are, so they are
   # deleted again, with cascades on.

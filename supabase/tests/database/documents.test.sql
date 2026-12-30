@@ -101,19 +101,28 @@ select public.reserve_document('00000000-0000-0000-0000-0000000000b1', 'n' || n,
 select throws_ok($$ select public.reserve_document('00000000-0000-0000-0000-0000000000b1',
   'eleventh', 'image/png', 10) $$, 'RN015', null, 'an 11th file is refused');
 
--- The sweep: an old empty reservation goes, a file whose row went is handed over.
+-- The sweep: an old unfinished reservation goes, with a file or not; a file without a row is handed over.
 reset role;
+-- n2 was uploaded and never marked stored; n3 was uploaded just now.
+insert into storage.objects (bucket_id, name, metadata)
+  select 'documents', user_id::text || '/' || id, '{"size":10}' from public.documents
+  where user_id = '00000000-0000-0000-0000-00000000000b' and name in ('n2', 'n3');
 update public.documents set created_at = now() - interval '2 days'
-  where user_id = '00000000-0000-0000-0000-00000000000b' and name = 'n1';
+  where user_id = '00000000-0000-0000-0000-00000000000b' and name in ('n1', 'n2');
+create temporary table unfinished on commit drop as
+  select user_id::text || '/' || id as path from public.documents
+  where user_id = '00000000-0000-0000-0000-00000000000b' and name = 'n2';
+grant select on unfinished to service_role;
 delete from public.items where id = '00000000-0000-0000-0000-0000000000a1';
 select is((select count(*) from public.documents where user_id = '00000000-0000-0000-0000-00000000000a'),
   0::bigint, 'deleting an item removes its rows');
 set local role service_role;
 select results_eq($$ select path from public.sweep_documents() $$,
-  $$ select '00000000-0000-0000-0000-00000000000a/' || id from mine $$, 'the orphan file is returned');
+  $$ select '00000000-0000-0000-0000-00000000000a/' || id from mine union all select path from unfinished $$,
+  'files without a row are returned, an old unfinished one among them');
 reset role;
 select is((select count(*) from public.documents where user_id = '00000000-0000-0000-0000-00000000000b'),
-  9::bigint, 'only the old reservation is dropped');
+  8::bigint, 'only the old reservations are dropped');
 
 -- Storage as a whole.
 set local role anon;

@@ -16,7 +16,7 @@ Table `document_events`, read by its owner only, kept 12 months: `id`, `user_id`
 | `document_stored(p_id uuid)` | signed in | Sets `stored_at` once the object exists; logs `added` | `P0002` |
 | `delete_document(p_id uuid)` | signed in | Removes the row; logs `deleted` if it was stored. The caller removes the object first | `P0002` |
 | `note_document_download(p_id uuid)` | signed in | Logs `downloaded` | `P0002` |
-| `sweep_documents() returns table (path text)` | service key | Drops reservations older than a day with no object; returns objects with no row | |
+| `sweep_documents() returns table (path text)` | service key | Drops reservations older than a day that were never marked stored, with an object or without; returns objects with no row | |
 | `storage_full() returns boolean` | anyone | True at 700 MB stored | |
 
 Storage rules: insert only at the path of the caller's own reservation, no update, read and delete only in the caller's own folder. `export_data()` adds `documents` (name, type, size, item_id, created_at) and `document_events`.

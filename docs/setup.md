@@ -241,6 +241,10 @@ jobs:
 2. Sign in and look at your items.
 3. Set the two Vault secrets for push messages again.
 4. Tell users what was lost since the backup, and to switch notifications on again: the restore removes all push devices and calendar links, and does not send reminders whose time has passed. Calendar links have to be made again in Settings.
+5. The daily removal of attached files without a row is now **off**, because a removed file cannot be brought back. First look at what the restore left out, in the SQL editor:
+   `select name, created_at from storage.objects o where bucket_id = 'documents' and not exists (select 1 from public.documents d where o.name = d.user_id::text || '/' || d.id::text);`
+   Every file listed will be removed. A new project lists none. When nothing listed is wanted, turn the job on again:
+   `select cron.schedule('renewly-sweep-documents', '37 4 * * *', $$ select private.call_sender('{"sweep": true}'::jsonb) $$);`
 
 ## 9. Push messages
 
