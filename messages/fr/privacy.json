@@ -4,7 +4,8 @@
   "back": "Retour à la connexion",
   "who": {
     "title": "Responsable",
-    "body": "[Titre], [adresse de contact]. À compléter avant la mise en ligne."
+    "body": "La personne responsable de la protection des renseignements personnels est le propriétaire de Renewly. Écrivez à {contact}.",
+    "noContact": "La personne responsable de la protection des renseignements personnels est le propriétaire de Renewly. L’adresse de contact n’est pas encore publiée."
   },
   "what": {
     "title": "Ce que nous recueillons",

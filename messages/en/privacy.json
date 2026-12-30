@@ -4,7 +4,8 @@
   "back": "Back to sign-in",
   "who": {
     "title": "Who is responsible",
-    "body": "[Title], [contact address]. To be filled in before the page goes online."
+    "body": "The owner of Renewly is the person in charge of the protection of personal information. Write to {contact}.",
+    "noContact": "The owner of Renewly is the person in charge of the protection of personal information. The contact address is not published yet."
   },
   "what": {
     "title": "What we collect",
