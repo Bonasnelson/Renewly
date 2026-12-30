@@ -27,11 +27,29 @@ prepare function_rights as
 prepare expected_table_rights as
   values
     ('authenticated', 'public.profiles', 'SELECT'),
+    ('authenticated', 'public.items', 'SELECT'),
+    ('authenticated', 'public.occurrences', 'SELECT'),
+    ('authenticated', 'public.reminder_rules', 'SELECT'),
+    ('authenticated', 'public.reminders', 'SELECT'),
+    ('authenticated', 'public.item_events', 'SELECT'),
+    ('authenticated', 'public.item_list', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
   values
-    ('authenticated', 'public.save_profile(text, text, text)'),
+    ('authenticated', 'public.save_profile(text, text, text, text, time without time zone, integer[], integer[], integer[])'),
+    ('authenticated', 'public.add_item(uuid, text, text, text, date, text, text, numeric, text, text, integer, boolean, jsonb, integer)'),
+    ('authenticated', 'public.edit_item(uuid, integer, text, text, text, date, text, text, numeric, text, text, integer, boolean, jsonb)'),
+    ('authenticated', 'public.renew_item(uuid, integer, date, numeric)'),
+    ('authenticated', 'public.cancel_item(uuid, integer)'),
+    ('authenticated', 'public.skip_item(uuid, integer)'),
+    ('authenticated', 'public.change_due_date(uuid, integer, date)'),
+    ('authenticated', 'public.correct_last_action(uuid, integer)'),
+    ('authenticated', 'public.archive_item(uuid, integer)'),
+    ('authenticated', 'public.restore_item(uuid, integer)'),
+    ('authenticated', 'public.delete_item(uuid, integer)'),
+    ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
+    ('authenticated', 'public.renew_due_items()'),
     ('supabase_auth_admin', 'public.refuse_unlisted_email(jsonb)');
 
 select set_eq('table_rights', 'expected_table_rights', 'table rights are exactly the expected ones');
