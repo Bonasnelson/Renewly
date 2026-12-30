@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewly</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:#EDF1EE;color:#13211A;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.45">
+<div style="max-width:480px;margin:0 auto;padding:24px;background:#FFFFFF;border-radius:18px">
+  <p style="margin:0 0 4px;font-size:26px;font-weight:bold">Renewly</p>
+  <p style="margin:0 0 20px;font-size:13px;color:#53635A" lang="fr">Le français suit.</p>
+
+  <h1 style="margin:0 0 12px;font-size:18px">Reset your password</h1>
+  <p>A new password was requested for this address. Open the link to choose one.</p>
+  <p style="margin:20px 0"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=en" style="display:inline-block;padding:12px 24px;background:#13211A;color:#EDF1EE;border-radius:22px;font-weight:bold;text-decoration:none">Choose a new password</a></p>
+  <p style="font-size:13px;color:#53635A">If the button does not work, copy this link into your browser. It works once, for a limited time.</p>
+  <p style="font-size:13px;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=en</p>
+  <p style="font-size:13px;color:#53635A">If you did not ask for this, ignore this message and do not use the link. Your password stays the same.</p>
+
+  <hr style="border:0;border-top:1px solid #D5DDD7;margin:28px 0">
+
+  <div lang="fr">
+    <h2 style="margin:0 0 12px;font-size:18px">Réinitialisez votre mot de passe</h2>
+    <p>Un nouveau mot de passe a été demandé pour cette adresse. Ouvrez le lien pour en choisir un.</p>
+    <p style="margin:20px 0"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=fr" style="display:inline-block;padding:12px 24px;background:#13211A;color:#EDF1EE;border-radius:22px;font-weight:bold;text-decoration:none">Choisir un nouveau mot de passe</a></p>
+    <p style="font-size:13px;color:#53635A">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur. Il sert une seule fois, pendant un temps limité.</p>
+    <p style="font-size:13px;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=fr</p>
+    <p style="font-size:13px;color:#53635A">Si vous n’êtes pas à l’origine de cette demande, ignorez ce message et n’utilisez pas le lien. Votre mot de passe reste le même.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewly</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:#EDF1EE;color:#13211A;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.45">
+<div style="max-width:480px;margin:0 auto;padding:24px;background:#FFFFFF;border-radius:18px">
+  <p style="margin:0 0 4px;font-size:26px;font-weight:bold">Renewly</p>
+  <p style="margin:0 0 20px;font-size:13px;color:#53635A" lang="fr">Le français suit.</p>
+
+  <h1 style="margin:0 0 12px;font-size:18px">Confirm your address</h1>
+  <p>A Renewly account was requested with this address. To finish creating it, confirm that the address is yours.</p>
+  <p style="margin:20px 0"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;lang=en" style="display:inline-block;padding:12px 24px;background:#13211A;color:#EDF1EE;border-radius:22px;font-weight:bold;text-decoration:none">Confirm my address</a></p>
+  <p style="font-size:13px;color:#53635A">If the button does not work, copy this link into your browser. It works once, for a limited time.</p>
+  <p style="font-size:13px;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;lang=en</p>
+  <p style="font-size:13px;color:#53635A">If you did not ask for this, ignore this message and do not use the link. The account cannot be used until the address is confirmed.</p>
+
+  <hr style="border:0;border-top:1px solid #D5DDD7;margin:28px 0">
+
+  <div lang="fr">
+    <h2 style="margin:0 0 12px;font-size:18px">Confirmez votre adresse</h2>
+    <p>Un compte Renewly a été demandé avec cette adresse. Pour terminer sa création, confirmez que l’adresse est bien la vôtre.</p>
+    <p style="margin:20px 0"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;lang=fr" style="display:inline-block;padding:12px 24px;background:#13211A;color:#EDF1EE;border-radius:22px;font-weight:bold;text-decoration:none">Confirmer mon adresse</a></p>
+    <p style="font-size:13px;color:#53635A">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur. Il sert une seule fois, pendant un temps limité.</p>
+    <p style="font-size:13px;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;lang=fr</p>
+    <p style="font-size:13px;color:#53635A">Si vous n’êtes pas à l’origine de cette demande, ignorez ce message et n’utilisez pas le lien. Le compte reste inutilisable tant que l’adresse n’est pas confirmée.</p>
+  </div>
+</div>
+</body>
+</html>
