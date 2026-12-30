@@ -44,10 +44,19 @@ check "a failed dump leaves no file" refused ls "$t"/renewly-*
 
 check "a restore runs" bash "$scripts/restore.sh" "$file"
 # Both migrations in order, each on its own lines, then triggers off, then the data.
-printf -- '-- first\ncreate table second ();\n\nset session_replication_role = replica;\nCOPY public.items (name) FROM stdin; -- made-up lease\ndelete from public.push_deliveries; delete from public.push_devices;\ndelete from public.feed_links;\nupdate public.reminders set status = '\''skipped'\'' where status = '\''pending'\'' and send_at <= now();\n' > "$t/expected.sql"
+printf -- '-- first\ncreate table second ();\n\nset session_replication_role = replica;\nCOPY public.items (name) FROM stdin; -- made-up lease\ndelete from public.push_deliveries; delete from public.push_devices;\ndelete from public.feed_links;\nupdate public.reminders set status = '\''skipped'\'' where status = '\''pending'\'' and send_at <= now();\nset session_replication_role = origin;\ndelete from public.allowed_emails a using auth.users u, public.deletions d where u.id = d.user_id and lower(a.address) = lower(u.email);\ndelete from auth.users u using public.deletions d where u.id = d.user_id;\n' > "$t/expected.sql"
 check "the database receives structure, data, then the clean-up" diff "$t/expected.sql" "$RECEIVED"
 
+id=00000000-0000-4000-8000-00000000000a
+printf '%s\r\n\r\n' "$id" > "$t/deletions.txt"
+check "a restore with later deletions runs" env DELETIONS="$t/deletions.txt" bash "$scripts/restore.sh" "$file"
+check "each is recorded again" grep -Fx "insert into public.deletions (user_id) values ('$id') on conflict do nothing;" "$RECEIVED"
 rm "$RECEIVED"
+printf "%s\n'; drop table public.items; --\n" "$id" > "$t/deletions.txt"
+check "a list with anything but ids is refused" refused env DELETIONS="$t/deletions.txt" bash "$scripts/restore.sh" "$file"
+check "a missing list is refused" refused env DELETIONS="$t/none.txt" bash "$scripts/restore.sh" "$file"
+check "and nothing is sent to the database" test ! -e "$RECEIVED"
+
 check "a project with accounts is refused" refused env ACCOUNTS=1 bash "$scripts/restore.sh" "$file"
 check "and nothing is sent to it" test ! -e "$RECEIVED"
 head -c 100 "$file" > "$t/damaged.gpg"

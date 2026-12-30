@@ -204,7 +204,8 @@ GitHub emails you when the job fails. Once a month, download the newest backup t
 
 1. Create a new Supabase project (sections 1, 3 and 4). Do **not** run the migrations in it.
 2. Check out the code that was live when the backup was made.
-3. In Git Bash, with `psql` 17 and `gpg` installed: `DB_URL='<session pooler address>' bash scripts/restore.sh <backup file>`. Everything is applied, or nothing.
+3. Accounts deleted after that backup must not come back. If the old database can still be read, save the list first: `psql -X -t -A -c 'select user_id from public.deletions' '<old address>' > deletions.txt`. It holds random ids only.
+4. In Git Bash, with `psql` 17 and `gpg` installed: `DB_URL='<session pooler address>' DELETIONS=deletions.txt bash scripts/restore.sh <backup file>`. Everything is applied, or nothing. Leave `DELETIONS` out only if there is no list: then restore the newest backup, and delete by hand any account you know was deleted after it.
 
 ### After a restore
 
@@ -212,8 +213,6 @@ GitHub emails you when the job fails. Once a month, download the newest backup t
 2. Sign in and look at your items.
 3. Set the two Vault secrets for push messages again.
 4. Tell users what was lost since the backup, and to switch notifications on again: the restore removes all push devices and calendar links, and does not send reminders whose time has passed. Calendar links have to be made again in Settings.
-
-Deleted accounts need their own step here once that feature exists (phase 6).
 
 ## 9. Push messages
 
