@@ -260,13 +260,43 @@ Nothing here has been run yet. A first real message to a phone is the test.
 
 ## Release 1.1 and 2.0
 
-For a project that already runs the first version. No new variable or secret is needed. Do all of it in the **test** project first, then in the live one.
+For a project that holds the first version, or only part of it. The 1.1 and 2.0 files need no new variable or secret. Do all of it in the **test** project first, then in the live one.
 
 **Order matters.** The new app needs the new database, while the first version's app keeps working on it. So the database goes first. If Vercel publishes `main` by itself, the new app may be live already: its screens fail until step 3 is done.
 
 1. **Before.** On GitHub, open the newest `checks` run for the code you release and see that "Database tests" passed. If the project holds real data, make a backup (section 8).
 2. **Know the way back.** The files have no undo script. **Instant Rollback** in Vercel returns the old app, which should work on the new database (not tried). To get the old database back, restore the backup into a new project (section 8), which loses what was entered since.
-3. **Database.** In the SQL editor, run these files of `supabase/migrations/`, each whole file, once, in this order. (Run any older file that was never run before them.) If one fails, stop and report it; do not run the next.
+3. **Database.** First find out which files have run. Paste this into the SQL editor. It only reads, and lists every file of `supabase/migrations/` as `ran` or `MISSING`. It looks for one thing that each file creates, so it cannot tell that a file stopped half-way.
+
+   ```sql
+   select file, case when ran then 'ran' else 'MISSING' end as state
+   from (values
+     ('20261229000000_sign_in_and_profiles', to_regclass('public.profiles') is not null),
+     ('20261230000000_items_and_history', to_regclass('public.items') is not null),
+     ('20261231000000_reminders_and_delivery', to_regclass('public.notifications') is not null),
+     ('20270101000000_calendar_and_feed', to_regclass('public.feed_links') is not null),
+     ('20270102000000_dashboard_and_analytics', to_regprocedure('private.yearly_factor(text,integer)') is not null),
+     ('20270103000000_leaving_and_onboarding', to_regclass('public.deletions') is not null),
+     ('20270104000000_kept_dates', to_regprocedure('private.kept_dates(uuid,date)') is not null),
+     ('20270105000000_item_terms_and_states', exists (select from pg_attribute where attrelid = to_regclass('public.items') and attname = 'notice_days')),
+     ('20270106000000_import_and_bulk', to_regprocedure('public.import_items(jsonb)') is not null),
+     ('20270107000000_reminder_sets', to_regclass('public.reminder_sets') is not null),
+     ('20270108000000_prices_payments_providers', to_regclass('public.price_changes') is not null),
+     ('20270109000000_risk_categories_fields', to_regclass('public.user_categories') is not null),
+     ('20270110000000_rules_and_checklists', to_regclass('public.automation_rules') is not null),
+     ('20270111000000_account_activity', to_regclass('public.account_events') is not null),
+     ('20270112000000_dashboard_card_names', exists (select from pg_constraint where conname = 'profiles_dashboard_cards_check' and strpos(pg_get_constraintdef(oid), 'A-Z') > 0))
+   ) as markers (file, ran)
+   order by file;
+   ```
+
+   Then run each `MISSING` file in the SQL editor, the whole file, once, oldest first. If one fails, stop and report it; do not run the next. If a `MISSING` file is older than one that `ran`, stop and report that too: an older file can undo a newer one.
+
+   **Do not use `supabase db push`** on a database whose files were run in the SQL editor. The command keeps its own record of what ran, which the editor does not write, so it would try to run those files again.
+
+   Of `20261230` to `20270104`, only `20261231` needs other setup too: section 9, steps 2 to 7. `20261230` and `20270101` to `20270104` need none. If `20261229` was missing, also switch the sign-up hook on (section 6).
+
+   What the newer files do:
 
    | File, starting with | Adds | On data that is there |
    |---|---|---|
