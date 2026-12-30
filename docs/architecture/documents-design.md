@@ -1,6 +1,6 @@
 # Documents (release 2.0, package G): privacy and security design
 
-Status: draft, 2026-12-30. The owner reviews it before any code (`docs/specs/2026-12-30-release-2.0.md`, G). Not legal advice. Service facts were read on 2026-12-30 and are checked again before code.
+Status: approved by the owner on 2026-12-30, with the recommendation on all three decisions below. Spec: `docs/specs/2026-12-30-attachments.md`. Not legal advice. Service facts were read on 2026-12-30 and are checked again before code.
 
 ## What the free plan allows
 | Fact | Source |
