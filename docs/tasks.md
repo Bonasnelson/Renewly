@@ -1,6 +1,6 @@
 # Tasks: phase 1, sign-in and foundations
 Spec (approved 2026-12-29): `docs/specs/2026-12-29-phase-1-foundations.md`. Screens: `docs/design/renewly-1.0.html`, "Phase 1" in the prototype bar. Look: `DESIGN.md`. Rules: `docs/architecture/technical-architecture.md`.
-Done when: the five acceptance criteria of the spec pass. Later phases get their own list and approval.
+Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are phase 2 (`docs/specs/2026-12-29-phase-2-items.md`). The owner asked on 2026-12-29 to continue through all features, asking only before a push.
 
 ## Board
 | ID | Title | Owner | Files (only these) | Done when | Status |
@@ -12,8 +12,13 @@ Done when: the five acceptance criteria of the spec pass. Later phases get their
 | 5 | App shell: menu (Items, Settings), themes, empty Items page, manifest, icons, service worker that stores nothing, security headers | coder-1 | `app/[locale]/(app)/`, `app/manifest.ts`, app icon files, `public/`, `next.config.ts`, `components/` (new files), `app/[locale]/layout.tsx` and `app/globals.css` if needed, `common.json` and `items.json`, `tests/unit/` | Build passes; installs with name and icon; fits 390 and 1440 px, both themes | review: accepted (checks and screens rerun by the lead); phone install and real Google click under the new headers still to try |
 | 6 | Guard: private pages, return address, sign-in messages, no caching of signed-in pages | coder-1 | `proxy.ts`, `app/[locale]/page.tsx`, `app/auth/`, `lib/auth/`, `lib/supabase/`, `components/google-sign-in.tsx`, `sign-in.json`, `tests/unit/` | Tests: outside return address ignored; signed out goes to sign-in and back; each message of the prototype shows; first sign-in (`profiles.saved_at` empty) calls `save_profile` with the browser language and timezone | review: accepted (build and whole app run with a fake Supabase); real sign-in and way back still to try live |
 | 7 | Settings and sign out | coder-2 | `app/[locale]/(app)/settings/`, `app/[locale]/(app)/layout.tsx`, `lib/settings/`, `components/` (new files), `settings.json`, `tests/unit/` | Saved on one device, seen on another; failed save keeps input; after sign out, Back shows no private page | review: accepted (same run); save seen on a second device still to try live |
-| 8 | End-to-end and accessibility tests | coder-1 | `tests/e2e/`, `playwright.config.ts`, `package.json` | Spec criteria covered in the temporary database; automatic accessibility check passes; both widths and themes | todo |
-| 9 | Automatic checks and release gate, sign-up check script, one rollback tried | coder-2 | `.github/workflows/`, `scripts/`, `package.json` | A deliberately failing check blocks the release; email sign-up is refused in both projects | todo |
+| 8 | End-to-end and accessibility tests | coder-1 | `tests/e2e/`, `playwright.config.ts`, `package.json` | Spec criteria covered in the temporary database; automatic accessibility check passes; both widths and themes | in progress |
+| 9 | Automatic checks and release gate, sign-up check script, one rollback tried | coder-2 | `.github/workflows/`, `scripts/`, `supabase/config.toml` | A deliberately failing check blocks the release; email sign-up is refused in both projects | in progress |
+| 10 | Phase 2 database: items, occurrences, reminder rules, history, functions, repeat dates | coder-2 | `supabase/` | pgTAP: month ends, leap years, two users separated, limits | queued after 9 |
+| 11 | Items: list, search, filters, add and edit, delete, archive | coder-1 | `app/[locale]/(app)/items/`, `lib/items/`, `components/`, `items.json`, `tests/` | Spec "Items" criterion; both languages, themes, widths | queued after 8 and 10 |
+| 12 | Item panel: renew, cancel, no action, undo, correct, history | coder-1 | as 11 | Spec "Outcomes" and "Dates" criteria | queued after 11 |
+| 13 | Settings: currency, reminder time, default reminders | coder-2 | `app/[locale]/(app)/settings/`, `lib/settings/`, `settings.json`, `tests/unit/` | Saved and used by the add form | queued after 10 |
+| 14 | Backup and restore scripts | coder-2 | `scripts/` | Made-up data restored into an empty project | queued after 13 |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
