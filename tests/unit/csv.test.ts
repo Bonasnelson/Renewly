@@ -23,6 +23,16 @@ test.each(["=1+1", "+1", "-1", "@SUM(A1)", "\tx", "\rx", "\nx", "＝1", "  =1"])
   },
 );
 
+// French Excel splits a line at semicolons, also inside quotes, so a cell can start within a value.
+test.each([
+  ["Rent;=1+1", "Rent;'=1+1"],
+  ['a; "=1', '"a;\' ""=1"'],
+  ["x\n- item", '"x\n\'- item"'],
+  ["Gas; water", "Gas; water"],
+])("no part of %j starts a formula where semicolons split", (value, cell) => {
+  expect(csv(["a"], [[value]])).toBe(`\uFEFFa\r\n${cell}\r\n`);
+});
+
 test("a number is left as a number, even below zero", () => {
   expect(csv(["a"], [[-3]])).toBe("\uFEFFa\r\n-3\r\n");
 });

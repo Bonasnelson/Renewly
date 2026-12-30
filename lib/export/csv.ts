@@ -4,11 +4,13 @@ export type CsvValue = string | number | null | undefined;
 
 // A spreadsheet treats these first characters as a formula, also after spaces and in full width.
 const FORMULA = /^(?: *[=+\-@＝＋－＠]|[\t\r\n])/;
+// French Excel also splits at semicolons, whatever the quotes say, and a line break then ends the row.
+const INNER = /[;\r\n](?=[ "]*[=+\-@＝＋－＠])/g;
 
 function cell(value: CsvValue): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "number") return String(value);
-  const safe = FORMULA.test(value) ? `'${value}` : value;
+  const safe = (FORMULA.test(value) ? `'${value}` : value).replace(INNER, "$&'");
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
