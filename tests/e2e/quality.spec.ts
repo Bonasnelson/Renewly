@@ -12,6 +12,8 @@ async function visit(page: Page, path: string) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // The calendar draws in the browser, after the heading.
   if (path.endsWith("/calendar")) await expect(page.locator("main select")).toBeVisible();
+  // The push button comes once the browser has said whether it is already subscribed.
+  if (path.endsWith("/settings")) await expect(page.getByRole("button", { name: /^(Turn on for this device|Activer sur cet appareil)$/ })).toBeVisible();
   if (/^\/(en|fr)(\?|$)/.test(path)) await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
 }
 
