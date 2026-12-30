@@ -1,5 +1,10 @@
 {
   "appName": "Renewly",
   "description": "Track renewals and expiry dates, and get reminded in time.",
-  "switchLanguage": "Français"
+  "switchLanguage": "Français",
+  "menu": {
+    "label": "Main",
+    "items": "Items",
+    "settings": "Settings"
+  }
 }

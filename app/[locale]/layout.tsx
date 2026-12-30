@@ -3,6 +3,7 @@ import { Familjen_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -31,6 +32,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} className={familjen.variable}>
       <body className="min-h-dvh bg-background font-sans text-body text-text tabular-nums antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );

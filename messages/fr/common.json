@@ -1,5 +1,10 @@
 {
   "appName": "Renewly",
   "description": "Suivez vos renouvellements et vos dates d’expiration, et recevez un rappel à temps.",
-  "switchLanguage": "English"
+  "switchLanguage": "English",
+  "menu": {
+    "label": "Principal",
+    "items": "Éléments",
+    "settings": "Paramètres"
+  }
 }
