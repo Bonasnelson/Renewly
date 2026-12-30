@@ -64,17 +64,24 @@ test("a file is attached, downloaded and deleted, and goes with its item or acco
   await attach.click();
   await expect(download("manual.pdf")).toBeVisible();
   const address = await download("manual.pdf").getAttribute("href");
+  // The stored file itself, not only its row: the signed link needs no row.
+  const stored = async (from: string) => (await page.request.get(from, { maxRedirects: 0 })).headers().location;
+  const status = async (link: string) => (await page.request.get(link)).status();
+  const manual = await stored(address!);
+  expect(await status(manual)).toBe(200);
   await page.getByRole("button", { name: en.delete, exact: true }).click();
   await expect(dialog).toContainText(en.deleteBody);
   await dialog.getByRole("button", { name: en.delete }).click();
   await expect(page).toHaveURL(/\/en\/items$/);
   expect((await page.request.get(address!)).status()).toBe(404);
+  expect(await status(manual)).toBe(404);
 
   // So does deleting several at once.
   await addItem(`${name} second`);
   await choose.setInputFiles(pdf("second.pdf"));
   await attach.click();
   await expect(download("second.pdf")).toBeVisible();
+  const second = await stored((await download("second.pdf").getAttribute("href"))!);
   await page.goto("/en/items");
   await page.getByLabel(bulk.select.replace("{name}", `${name} second`)).check();
   await page.getByLabel(bulk.action).selectOption("delete");
@@ -82,6 +89,7 @@ test("a file is attached, downloaded and deleted, and goes with its item or acco
   await expect(dialog).toContainText(bulk.deleteBody);
   await dialog.getByRole("button", { name: bulk.actions.delete }).click();
   await expect(page.getByRole("link", { name: new RegExp(`${name} second`) })).toHaveCount(0);
+  expect(await status(second)).toBe(404);
 
   // And deleting the account.
   await addItem(`${name} third`);

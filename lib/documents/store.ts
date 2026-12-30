@@ -65,26 +65,29 @@ export async function removeDocument(client: SupabaseClient, id: string): Promis
   return !(await client.rpc("delete_document", { p_id: id })).error;
 }
 
+const pathOf = (row: { id: string; user_id: string }) => `${row.user_id}/${row.id}`;
+
 /**
- * Removes every file, or those of the given items, before the item or the account goes. An item that
- * changed elsewhere keeps its files: its deletion will be refused.
- * shortcut: a deletion refused for another reason has lost the files already; do both in one
- * database call if that happens in use.
+ * Deletes items, then their files: a refused deletion loses nothing. The places are read first, as
+ * the rows go with the items. A file left behind has no row, and the daily sweep removes it.
  */
-export async function removeFiles(client: SupabaseClient, items?: { id: string; version: number }[]): Promise<boolean> {
-  let query = client.from("documents").select("id,item_id");
-  if (items) query = query.in("item_id", items.map((item) => item.id));
-  const { data, error } = await query;
+export async function deleteWithFiles<T>(
+  client: SupabaseClient,
+  items: string[],
+  deletion: () => PromiseLike<T>,
+  refused: (result: T) => unknown,
+): Promise<T> {
+  const { data } = await client.from("documents").select("id,user_id").in("item_id", items);
+  const result = await deletion();
+  if (data?.length && !refused(result)) await bucket(client).remove(data.map(pathOf));
+  return result;
+}
+
+/** Every file, before the account goes: nobody could remove them afterwards. */
+export async function removeFiles(client: SupabaseClient): Promise<boolean> {
+  const { data, error } = await client.from("documents").select("id,user_id");
   if (error) return absent(error);
-  if (!data.length) return true;
-  if (items) {
-    const current = await client.from("item_list").select("id,version").in("id", items.map((item) => item.id));
-    if (current.error) return false;
-    const stale = items.some((item) => current.data.find((row) => row.id === item.id)?.version !== item.version);
-    if (stale) return true;
-  }
-  for (const row of data) if (!(await removeDocument(client, row.id))) return false;
-  return true;
+  return !data.length || !(await bucket(client).remove(data.map(pathOf))).error;
 }
 
 /** A link that lasts a minute and saves the file under its name instead of opening it. */

@@ -13,7 +13,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(34);
+select plan(36);
 
 select results_eq(
   $$ select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'documents' $$,
@@ -116,6 +116,9 @@ grant select on unfinished to service_role;
 delete from public.items where id = '00000000-0000-0000-0000-0000000000a1';
 select is((select count(*) from public.documents where user_id = '00000000-0000-0000-0000-00000000000a'),
   0::bigint, 'deleting an item removes its rows');
+select results_eq($$ select action from public.document_events
+    where document_id = (select id from mine) order by id $$,
+  $$ values ('added'), ('downloaded'), ('deleted') $$, 'a file that leaves with its item leaves a line');
 set local role service_role;
 select results_eq($$ select path from public.sweep_documents() $$,
   $$ select '00000000-0000-0000-0000-00000000000a/' || id from mine union all select path from unfinished $$,
@@ -136,6 +139,12 @@ select throws_ok($$ select public.reserve_document('00000000-0000-0000-0000-0000
 reset role;
 delete from public.documents where user_id = '00000000-0000-0000-0000-00000000000a';
 
+-- B stores one of the uploaded files, so the account goes with a stored file.
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+set local role authenticated;
+select public.document_stored((select id from public.documents where name = 'n3'));
+reset role;
+
 -- Storage as a whole.
 set local role anon;
 select is(public.storage_full(), false, 'not full');
@@ -152,6 +161,8 @@ select throws_ok($$ select public.reserve_document('00000000-0000-0000-0000-0000
 select lives_ok($$ select public.delete_account() $$, 'the account is deleted');
 reset role;
 select is((select count(*) from public.documents), 0::bigint, 'and no row of its files remains');
+select is((select count(*) from public.document_events where user_id = '00000000-0000-0000-0000-00000000000b'),
+  0::bigint, 'nor any line about them');
 
 select * from finish();
 rollback;

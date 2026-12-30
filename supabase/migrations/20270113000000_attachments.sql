@@ -1,7 +1,8 @@
 -- Release 2.0, package G: files attached to items (docs/specs/2026-12-30-attachments.md).
 -- Adds a private bucket, two tables, their functions, three storage rules and two daily jobs; no
 -- existing row changes. Going back: remove the files through the Storage API, unschedule the two
--- jobs, drop the three storage rules, the functions and the two tables, restore export_data and
+-- jobs, drop the three storage rules, the functions and the two tables (the trigger goes with its
+-- table), restore export_data and
 -- call_sender from the migrations before, then delete the bucket.
 -- The daily sweep removes every file that has no row: never restore stored files into a project
 -- before its rows are back.
@@ -149,18 +150,31 @@ set search_path = ''
 as $$
 declare
   owner uuid := private.begin_change();
-  gone public.documents;
 begin
-  delete from public.documents d where d.id = p_id and d.user_id = owner returning d.* into gone;
+  delete from public.documents d where d.id = p_id and d.user_id = owner;
   if not found then
     raise exception 'no such file' using errcode = 'P0002';
   end if;
-  if gone.stored_at is not null then
-    insert into public.document_events (user_id, document_id, name, action)
-    values (owner, p_id, gone.name, 'deleted');
-  end if;
 end;
 $$;
+
+-- The one place that writes 'deleted', as rows also go with their item. When the account goes, its
+-- user row is already gone as the cascade runs, and nothing is written.
+create function private.log_document_deleted()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if old.stored_at is not null and exists (select 1 from auth.users u where u.id = old.user_id) then
+    insert into public.document_events (user_id, document_id, name, action)
+    values (old.user_id, old.id, old.name, 'deleted');
+  end if;
+  return old;
+end;
+$$;
+create trigger documents_log_deleted after delete on public.documents
+  for each row execute function private.log_document_deleted();
 
 create function public.note_document_download(p_id uuid)
 returns void

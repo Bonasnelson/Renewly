@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachDocument, readDocuments, removeFiles } from "@/lib/documents/store";
+import { attachDocument, deleteWithFiles, readDocuments, removeFiles } from "@/lib/documents/store";
 
 const pdf = new TextEncoder().encode("%PDF-1.7 made up");
 
@@ -46,10 +46,26 @@ describe("attached files", () => {
     expect(calls).toEqual([]);
   });
 
-  it("keeps the row of a file it could not remove", async () => {
-    const { client, calls } = fake({ removeError: true, rows: [{ id: "d1", item_id: "i1", stored_at: "x" }] });
+  it("stops the account deletion when a file cannot be removed", async () => {
+    const { client, calls } = fake({ removeError: true, rows: [{ id: "d1", user_id: "u1" }] });
     expect(await removeFiles(client)).toBe(false);
     expect(calls).toEqual(["remove u1/d1"]);
+  });
+
+  const two = [{ id: "d1", user_id: "u1" }, { id: "d2", user_id: "u1" }];
+
+  it("removes the files of items only after the items are gone", async () => {
+    const { client, calls } = fake({ rows: two });
+    const deletion = async () => (calls.push("delete"), null);
+    expect(await deleteWithFiles(client, ["i1"], deletion, (problem) => problem)).toBeNull();
+    expect(calls).toEqual(["delete", "remove u1/d1,u1/d2"]);
+  });
+
+  it("keeps every file when the deletion is refused", async () => {
+    const { client, calls } = fake({ rows: two });
+    const deletion = async () => (calls.push("delete"), "stale");
+    expect(await deleteWithFiles(client, ["i1"], deletion, (problem) => problem)).toBe("stale");
+    expect(calls).toEqual(["delete"]);
   });
 
   it("is absent, and in nobody's way, before the database has it", async () => {

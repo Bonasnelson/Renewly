@@ -42,7 +42,7 @@ export function answerDocuments(user, method, path, body, query, objects) {
   if (path === "/rest/v1/rpc/reserve_document") {
     if (rows.length >= 10) return [400, { code: "RN015", message: "too many files" }];
     const id = randomUUID();
-    rows.push({ id, item_id: body.p_item_id, name: body.p_name, type: body.p_type, size: body.p_size, created_at: new Date().toISOString(), stored_at: null });
+    rows.push({ id, user_id: user.id, item_id: body.p_item_id, name: body.p_name, type: body.p_type, size: body.p_size, created_at: new Date().toISOString(), stored_at: null });
     return [200, id];
   }
   const mine = rows.find((row) => row.id === body.p_id);

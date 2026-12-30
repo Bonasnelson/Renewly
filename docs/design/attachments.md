@@ -17,7 +17,7 @@ Between Checklist and History: heading, the files, the upload form, the count.
 ## Flows
 - Attach: choose, Attach file. A refusal is said under the form and the choice stays.
 - Download: the link saves the file under its name.
-- Delete: confirm in a dialog. Deleting an item or the account removes its files first, and the dialog says so.
+- Delete: confirm in a dialog. Deleting an item or the account removes its files, and the dialog says so.
 
 ## Wireframe
 ```

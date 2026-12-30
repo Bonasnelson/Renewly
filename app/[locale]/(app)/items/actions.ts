@@ -5,7 +5,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { removeFiles } from "@/lib/documents/store";
+import { deleteWithFiles } from "@/lib/documents/store";
 import { isDate, parseCost, parseItem, todayIn, type Field } from "@/lib/items/items";
 import { parsePayment, recordPayment, removePayment } from "@/lib/items/money";
 import * as store from "@/lib/items/store";
@@ -69,8 +69,9 @@ export async function changeItem(
     return "failed";
   }
   const client = await signedIn(locale);
-  if (action === "delete_item" && !(await removeFiles(client, [{ id, version }]).catch(() => false))) return "failed";
-  const problem = await store.changeItem(client, action, id, version).catch(() => "failed" as const);
+  const change = () => store.changeItem(client, action, id, version);
+  const problem = await (action === "delete_item" ? deleteWithFiles(client, [id], change, (refusal) => refusal) : change())
+    .catch(() => "failed" as const);
   // Also after a refusal: the page then shows what changed elsewhere.
   revalidatePath("/[locale]/items", "layout");
   if (problem) return problem;

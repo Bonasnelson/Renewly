@@ -6,7 +6,7 @@ Status: approved by the owner on 2026-12-30: the small version, identity documen
 
 Bucket `documents`: private, 4,194,304 bytes a file, types `application/pdf`, `image/jpeg`, `image/png`. Object name: `<user id>/<document id>`.
 
-Table `documents`, read by its owner only and written only through functions: `id`, `user_id`, `item_id`, `name` (1 to 120 characters), `type`, `size`, `created_at`, `stored_at` (null until the file is there). Screens list rows where `stored_at` is set. Deleting an item removes its rows.
+Table `documents`, read by its owner only and written only through functions: `id`, `user_id`, `item_id`, `name` (1 to 120 characters), `type`, `size`, `created_at`, `stored_at` (null until the file is there). Screens list rows where `stored_at` is set. Deleting an item removes its rows. A trigger logs `deleted` for every stored row that goes, except with the account.
 
 Table `document_events`, read by its owner only, kept 12 months: `id`, `user_id`, `document_id` (no foreign key), `name`, `action` (`added`, `downloaded`, `deleted`), `at`.
 
@@ -14,7 +14,7 @@ Table `document_events`, read by its owner only, kept 12 months: `id`, `user_id`
 |---|---|---|---|
 | `reserve_document(p_item_id uuid, p_name text, p_type text, p_size integer) returns uuid` | signed in | Reserves one of 10 places; a stored file waiting for the sweep still takes one | `P0002` not your item, `22023` bad name, type or size, `RN015` already 10 files, `RN016` all storage in use (700 MB) |
 | `document_stored(p_id uuid)` | signed in | Sets `stored_at` once the object exists; logs `added` | `P0002` |
-| `delete_document(p_id uuid)` | signed in | Removes the row; logs `deleted` if it was stored. The caller removes the object first | `P0002` |
+| `delete_document(p_id uuid)` | signed in | Removes the row. The caller removes the object first | `P0002` |
 | `note_document_download(p_id uuid)` | signed in | Logs `downloaded` | `P0002` |
 | `sweep_documents() returns table (path text)` | service key | Drops reservations older than a day that were never marked stored, with an object or without; returns objects with no row | |
 | `storage_full() returns boolean` | anyone | True at 700 MB stored | |
@@ -25,7 +25,7 @@ Storage rules: insert only at the path of the caller's own reservation, no updat
 
 - **Upload** (server action): session, size, first bytes and name are checked with `lib/documents/file.ts`, then reserve, upload with the person's session (no upsert), `document_stored`. A failed upload removes the reservation.
 - **Download** (route handler): `note_document_download`, then a redirect to a signed link of 60 seconds with `download` set to the file's name.
-- **Delete:** remove the object through the Storage API, then `delete_document`. Deleting an item with files says so first and removes them first.
+- **Delete:** remove the object through the Storage API, then `delete_document`. Deleting an item with files says so first, deletes the item, then removes the objects, so a refused deletion loses nothing.
 - **Delete account:** remove every file first; if one cannot be removed, stop and say so.
 - **Sweep:** `send-push` accepts `{"sweep": true}` with the same secret, removes what `sweep_documents()` returns through the Storage API. A daily job calls it, with the address and secret already in the vault.
 - **Before the migration is applied:** the attachments section is not shown, and nothing else breaks.
