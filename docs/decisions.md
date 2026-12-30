@@ -16,7 +16,7 @@
 - Decision: Google is the only sign-in. Reminders are shown in the app and in a private calendar feed (browser push added by decision 6).
 - Alternatives: buy a domain before launch (reliable email, yearly cost); send from a Gmail account (low limits, may be locked).
 - Consequences: no password to store or reset. People without a Google account cannot join. The feed link must be secret and revocable. Reconsider when a domain is bought or if reminders are missed.
-- Evidence: https://supabase.com/docs/guides/auth/auth-smtp, https://help.brevo.com/hc/en-us/articles/14925263522578 (search summaries seen 2026-12-29; full pages to be read at Gate 3)
+- Evidence: https://supabase.com/docs/guides/auth/auth-smtp, https://help.brevo.com/hc/en-us/articles/14925263522578 (search summaries seen 2026-12-29). Google's rules for a free address: `docs/discovery/research.md`
 
 ## 3. One merged plan, released in stages
 
@@ -52,4 +52,31 @@
 - Decision: add browser push to 1.0, with a basic installable app for iPhone.
 - Alternatives: calendar feed only; push in 1.1.
 - Consequences: permission is optional and asked only when useful. The app must work without it. Reconsider if the Gate 3 checks fail.
-- Evidence: none yet; cost, domain and iPhone behaviour are checked at Gate 3.
+- Evidence: https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/ (search summary, 2026-12-29); a test on a real iPhone remains.
+
+## 7. Next.js, Supabase and Vercel
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: 1.0 needs related, dated records, strict separation between users, Google sign-in and a frequent reminder job, at $0.
+- Decision: Next.js on Vercel; Supabase for database, sign-in and scheduled jobs; both in Canada. FullCalendar's free packages for the calendar.
+- Alternatives: Cloudflare Workers with D1 (separation between users only in our own code, no guaranteed Canadian storage); Firebase (functions need a billing account).
+- Consequences: the database region cannot be changed later. We make our own backups. No payments, ads or donations on Vercel's free plan. Postgres and Next.js can both move to another host.
+- Evidence: `docs/discovery/research.md`
+
+## 8. Try the free address first, buy a domain only if needed
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: Google's rules do not settle whether sign-in may go public on a free hosting address.
+- Decision: the first task of phase 1 is a deployed sign-in test. If Google refuses, stop and decide on a domain.
+- Alternatives: buy a domain now, which removes the risk, allows verified branding and makes email possible, for a yearly cost.
+- Consequences: until the brand is verified, the sign-in screen shows the hosting address instead of "Renewly".
+- Evidence: `docs/discovery/research.md`
+
+## 9. Design as if Quebec's privacy law applies
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: it is unresolved whether the law covers a free app run by one person.
+- Decision: follow its main duties from the start, and get an answer before public launch.
+- Alternatives: assume it does not apply; exclude Quebec, which defeats much of the purpose of French.
+- Consequences: a short privacy impact assessment at Gate 4, and a published title and contact address for the person responsible.
+- Evidence: `docs/discovery/research.md`

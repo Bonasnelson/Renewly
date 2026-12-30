@@ -1,6 +1,6 @@
 # Renewly: project vision
 
-Status: Gate 2 approved 2026-12-29. Next: Gate 3, research and technical direction.
+Status: Gate 3 approved 2026-12-29 (`research.md`). Next: Gate 4, specification.
 
 ## Description
 A free, public web app that tracks what expires or renews, reminds people in time, and records what they did about it.
@@ -39,16 +39,16 @@ Items that renew by themselves are the weak point of the main measure: they need
 ## Assumptions
 | Assumption | If wrong | How to check | Result |
 |---|---|---|---|
-| Calendar apps refresh feeds quickly and show alerts from them | Reminders arrive late or silently | Official docs, then a small test | Open, Gate 3 |
-| Browser push is free, needs no domain, and works on iPhone once the app is on the home screen | Weaker reminders outside the app | Official docs, then a test on a real phone | Open, Gate 3 |
-| Google sign-in can go public on a free hosting address | No public launch without a domain | Google's verification rules | Open, Gate 3 |
-| Free database tier is safe enough without managed backups | Data loss or downtime | Design an off-site backup with a tested restore | Open, Gate 3 |
-| Free hosting terms cover a free public product | Forced move or cost | Read the full terms | Open, Gate 3 |
+| Calendar apps refresh feeds quickly and show alerts from them | Reminders arrive late or silently | Official docs, then a small test | Not safe to rely on: the feed only shows dates |
+| Browser push is free, needs no domain, and works on iPhone once the app is on the home screen | Weaker reminders outside the app | Official docs, then a test on a real phone | Supported by the docs; phone test in the reminders phase |
+| Google sign-in can go public on a free hosting address | No public launch without a domain | Google's verification rules | Unresolved: the rules conflict. Tested first in phase 1 |
+| Free database tier is safe enough without managed backups | Data loss or downtime | Design an off-site backup with a tested restore | Designed; restore tested before any real user |
+| Free hosting terms cover a free public product | Forced move or cost | Read the full terms | Yes while non-commercial: no payments, ads or donations |
 | Users accept Google as the only way to sign in | Lost sign-ups | Ask 3 to 5 likely users | Open |
 | People will type their items by hand | Empty accounts | Watch 3 to 5 people add their first 5 items | Open |
 
 ## Risks
-The full pre-mortem is written at Gate 3.
+See the pre-mortem in `research.md`.
 
 ## Rejected ideas
 - Email reminders at launch: they need a domain (decision 2).
