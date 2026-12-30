@@ -66,6 +66,9 @@ function parseReminder(value: string): Reminder | null {
   return isDate(date) ? { date, ...time } : null;
 }
 
+/** Notice period, contract end and free trial, as add_item and edit_item take them. */
+export type Terms = { notice_days: number | null; contract_end: string | null; free_trial: boolean };
+
 export type ItemInput = {
   p_name: string;
   p_category: Category;
@@ -79,6 +82,7 @@ export type ItemInput = {
   p_recurrence_interval: number | null;
   p_auto_renew: boolean;
   p_reminders: Reminder[];
+  p_terms: Terms;
 };
 
 /** A typed amount, "1 234,5" included. Null when empty, undefined when it is not an amount. */
@@ -88,7 +92,7 @@ export function parseCost(value: string): number | null | undefined {
   return /^\d{1,10}(\.\d{1,2})?$/.test(amount) ? Number(amount) : undefined;
 }
 
-export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders";
+export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders" | "notice_days" | "contract_end";
 
 const oneOf = <T extends string>(list: readonly T[], value: string): value is T => (list as readonly string[]).includes(value);
 
@@ -128,6 +132,11 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
     } else errors.push("every");
   }
 
+  const notice = text("notice_days").trim();
+  if (notice && !(/^\d{1,3}$/.test(notice) && Number(notice) <= 365)) errors.push("notice_days");
+  const contractEnd = text("contract_end");
+  if (contractEnd && !isDate(contractEnd)) errors.push("contract_end");
+
   const extra = text("extra_date");
   const reminders = [...data.getAll("reminder").map(String), ...(extra ? [`d:${extra}`] : [])].map(parseReminder);
   if (reminders.length > 10 || reminders.includes(null)) errors.push("reminders");
@@ -148,6 +157,7 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
       p_recurrence_interval: interval,
       p_auto_renew: unit !== null && data.get("auto_renew") !== null,
       p_reminders: reminders as Reminder[],
+      p_terms: { notice_days: notice ? Number(notice) : null, contract_end: contractEnd || null, free_trial: data.has("free_trial") },
     },
   };
 }

@@ -116,7 +116,9 @@
     "reminderPast": "A reminder date must be ahead. Nothing was saved.",
     "reminderLate": "This item renews by itself, so a reminder after its due date would be too late.",
     "state": "This is not possible any more. Look at the item again.",
-    "failed": "Nothing was saved. Try again."
+    "failed": "Nothing was saved. Try again.",
+    "notice_days": "Enter a whole number of days from 0 to 365, or leave it empty.",
+    "contract_end": "Enter a real date, or leave it empty."
   },
   "outcomes": {
     "keep": "Keep it",
@@ -183,5 +185,13 @@
     "all": "This one and all future ones"
   },
   "dialogBack": "Back",
-  "downloadCalendar": "Download calendar file"
+  "downloadCalendar": "Download calendar file",
+  "noticeDays": "Notice period to cancel, in days",
+  "noticeHint": "With a notice period, “days before” reminders count from the last day to cancel.",
+  "noticeFrom": "“Days before” reminders count from the last day to cancel, {date}.",
+  "contractEnd": "Contract end date",
+  "freeTrial": "Free trial",
+  "freeTrialHint": "The due date is the last free day. The amount is what is charged after.",
+  "cancelBy": "Cancel by {date}",
+  "contractEnds": "Contract ends {date}"
 }

@@ -28,6 +28,7 @@ test("a full form becomes what the database takes", () => {
     p_recurrence_unit: "year",
     p_recurrence_interval: 2,
     p_auto_renew: true,
+    p_terms: { notice_days: null, contract_end: null, free_trial: false },
     p_reminders: [{ days_before: 30, time: "09:00" }, { date: "2027-01-05", time: "07:30" }, { days_before: 7 }, { date: "2027-02-10" }],
   });
 });
@@ -48,6 +49,20 @@ test.each([
   ["cost", { cost: "12.345" }],
   ["every", { repeat: "custom", every: "6", unit: "day" }],
   ["every", { repeat: "custom", every: "61", unit: "month" }],
+])("a wrong %s is named: %o", (field, values) => {
+  expect(parseItem(form(values as Record<string, string>)).errors).toEqual([field]);
+});
+
+test("notice period, contract end and free trial are kept; 0 days of notice is not \"none\"", () => {
+  const { item } = parseItem(form({ notice_days: "0", contract_end: "2028-02-29", free_trial: "on" }));
+  expect(item?.p_terms).toEqual({ notice_days: 0, contract_end: "2028-02-29", free_trial: true });
+});
+
+test.each([
+  ["notice_days", { notice_days: "366" }],
+  ["notice_days", { notice_days: "-1" }],
+  ["notice_days", { notice_days: "1.5" }],
+  ["contract_end", { contract_end: "2027-02-29" }],
 ])("a wrong %s is named: %o", (field, values) => {
   expect(parseItem(form(values as Record<string, string>)).errors).toEqual([field]);
 });

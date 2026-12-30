@@ -16,6 +16,13 @@ export type Item = {
   auto_renew: boolean;
   version: number;
   due_date: string;
+  notice_days: number | null;
+  contract_end: string | null;
+  free_trial: boolean;
+  /** The due date less the notice period; the database works it out. */
+  cancel_by: string | null;
+  paused_at: string | null;
+  cancel_requested_at: string | null;
   state: "active" | "ended" | "archived";
   status: "overdue" | "due_soon" | "upcoming" | null;
 };

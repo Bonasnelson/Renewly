@@ -52,6 +52,7 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
   const [unit, setUnit] = useState<Unit>(item?.recurrence_unit ?? "month");
   const [autoRenew, setAutoRenew] = useState(item?.auto_renew ?? false);
   const [anchor, setAnchor] = useState("");
+  const [notice, setNotice] = useState(String(item?.notice_days ?? ""));
   // Before the page is interactive, Save would reload it and lose what was typed.
   const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
 
@@ -102,6 +103,9 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
     .map((days) => ({ days, time: "" }));
   const offered = [...rules, ...suggestions].sort((a, b) => b.days - a.days);
   const chosen = (saved?.reminders ?? []).filter((reminder) => reminder.source === "chosen");
+  // Days before count from here: the last day to cancel when there is a notice period.
+  const noticeDays = /^\d{1,3}$/.test(notice.trim()) && Number(notice) <= 365 ? Number(notice) : 0;
+  const cancelBy = dueDate && noticeDays ? before(dueDate, noticeDays) : dueDate;
 
   const check = "flex min-h-11 items-center gap-3";
 
@@ -190,6 +194,29 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
       </div>
       {error("cost")}
 
+      <label className="flex flex-col gap-1">
+        {t("optional", { label: t("noticeDays") })}
+        <input name="notice_days" type="number" inputMode="numeric" min={0} max={365} value={notice} onChange={(event) => setNotice(event.target.value)} aria-invalid={invalid("notice_days")} aria-describedby="notice_days-error notice-hint" className={field} />
+      </label>
+      <p id="notice-hint" className="text-small text-muted">
+        {noticeDays > 0 && cancelBy
+          ? t("noticeFrom", { date: format.dateTime(new Date(cancelBy), { dateStyle: "long", timeZone: "UTC" }) })
+          : t("noticeHint")}
+      </p>
+      {error("notice_days")}
+
+      <label className="flex flex-col gap-1">
+        {t("optional", { label: t("contractEnd") })}
+        <input name="contract_end" type="date" min="1900-01-01" max="2199-12-31" defaultValue={item?.contract_end ?? ""} aria-invalid={invalid("contract_end")} aria-describedby="contract_end-error" className={dateField} />
+      </label>
+      {error("contract_end")}
+
+      <label className={check}>
+        <input type="checkbox" name="free_trial" defaultChecked={item?.free_trial} aria-describedby="trial-hint" className="size-5 accent-accent" />
+        {t("freeTrial")}
+      </label>
+      <p id="trial-hint" className="text-small text-muted">{t("freeTrialHint")}</p>
+
       <fieldset aria-describedby="reminders-error">
         <legend className="text-h2">{t("reminders")}</legend>
         {!dueDate && <p className="text-muted">{t("suggestPick")}</p>}
@@ -200,7 +227,7 @@ export function ItemForm({ locale, profile, now, saved }: Props) {
                 <input type="checkbox" name="reminder" value={time ? `b:${days}@${time}` : `b:${days}`} defaultChecked={!unchanged || time !== ""} className="size-5 accent-accent" />
                 <span>
                   {t("daysBefore", { days })}
-                  {`${before(dueDate, days)} ${time || profile.reminderTime}` <= now && <span className="text-muted">, {t("passed")}</span>}
+                  {`${before(cancelBy, days)} ${time || profile.reminderTime}` <= now && <span className="text-muted">, {t("passed")}</span>}
                 </span>
               </label>
             ))}

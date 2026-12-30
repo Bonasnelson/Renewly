@@ -116,7 +116,9 @@
     "reminderPast": "La date d’un rappel doit être à venir. Rien n’a été enregistré.",
     "reminderLate": "L’élément se renouvelle automatiquement : un rappel après l’échéance arriverait trop tard.",
     "state": "Ce n’est plus possible. Vérifiez l’élément.",
-    "failed": "Rien n’a été enregistré. Réessayez."
+    "failed": "Rien n’a été enregistré. Réessayez.",
+    "notice_days": "Entrez un nombre entier de jours de 0 à 365, ou laissez vide.",
+    "contract_end": "Entrez une date réelle, ou laissez vide."
   },
   "outcomes": {
     "keep": "Je le garde",
@@ -183,5 +185,13 @@
     "all": "Celui-ci et les suivants"
   },
   "dialogBack": "Retour",
-  "downloadCalendar": "Télécharger le fichier de calendrier"
+  "downloadCalendar": "Télécharger le fichier de calendrier",
+  "noticeDays": "Préavis pour annuler, en jours",
+  "noticeHint": "Avec un préavis, les rappels « jours avant » comptent à partir du dernier jour pour annuler.",
+  "noticeFrom": "Les rappels « jours avant » comptent à partir du dernier jour pour annuler, le {date}.",
+  "contractEnd": "Date de fin du contrat",
+  "freeTrial": "Essai gratuit",
+  "freeTrialHint": "L’échéance est le dernier jour gratuit. Le montant est celui facturé ensuite.",
+  "cancelBy": "Annuler au plus tard le {date}",
+  "contractEnds": "Le contrat se termine le {date}"
 }

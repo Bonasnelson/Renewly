@@ -8,7 +8,8 @@ function row(item) {
   const days = (Date.parse(item.due_date) - Date.parse(today)) / day;
   const state = item.archived ? "archived" : item.ended ? "ended" : "active";
   const status = state !== "active" ? null : days < 0 ? "overdue" : days <= 30 ? "due_soon" : "upcoming";
-  return { ...item, state, status };
+  const cancel_by = item.notice_days == null ? null : new Date(Date.parse(item.due_date) - item.notice_days * day).toISOString().slice(0, 10);
+  return { ...item, state, status, cancel_by };
 }
 
 const fields = (body) =>
@@ -17,6 +18,9 @@ const fields = (body) =>
       (name) => [name, body[`p_${name}`]],
     ),
   );
+
+/** As the database: no terms in the call keep the ones there. */
+const terms = (body) => body.p_terms ?? {};
 
 const reminders = (body) =>
   body.p_reminders.map((reminder) => ({
@@ -139,7 +143,7 @@ export function answerItems(user, method, path, body, query) {
   if (name === "rpc/add_item") {
     // The same id again adds nothing, as in the database.
     if (!mine) {
-      const added = { id: body.p_id, version: 1, ...fields(body), reminders: reminders(body), events: [] };
+      const added = { id: body.p_id, version: 1, ...fields(body), ...terms(body), reminders: reminders(body), events: [] };
       log(added, "created", { due_date: added.due_date });
       items.push(added);
       // The stand-in has no delivery job: an item named "... (notice)" comes with one entry.
@@ -153,7 +157,7 @@ export function answerItems(user, method, path, body, query) {
   if (!mine) return [400, { code: "P0002", message: "gone" }];
   if (mine.version !== body.p_version) return [400, { code: "RN001", message: "changed" }];
   mine.version += 1;
-  if (name === "rpc/edit_item") Object.assign(mine, fields(body), { reminders: reminders(body) });
+  if (name === "rpc/edit_item") Object.assign(mine, fields(body), terms(body), { reminders: reminders(body) });
   if (name === "rpc/archive_item") mine.archived = true;
   if (name === "rpc/restore_item") mine.archived = false;
   if (name === "rpc/delete_item") items.splice(items.indexOf(mine), 1);

@@ -73,3 +73,30 @@ test("an item is added, found, changed, archived, restored and deleted", async (
   await expect(page).toHaveURL(/\/en\/items$/);
   await expect(page.getByText(`${name} changed`)).toHaveCount(0);
 });
+
+test("notice period, contract end and free trial are saved and shown", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "items"));
+  const next = new Date().getFullYear() + 1;
+  const field = (label: string) => page.getByLabel(label, { exact: true });
+  const optional = (label: string) => field(en.optional.replace("{label}", label));
+  const save = page.getByRole("button", { name: en.save });
+
+  await page.goto("/en/items/new");
+  await field(en.name).fill(`Trial ${Date.now()}`);
+  await field(en.dueDate).fill(`${next}-03-15`);
+  await optional(en.noticeDays).fill("400");
+  await save.click();
+  await expect(page.getByText(en.errors.notice_days)).toBeVisible();
+  await optional(en.noticeDays).fill("10");
+  await expect(page.getByText(en.noticeFrom.replace("{date}", `March 5, ${next}`))).toBeVisible();
+  await optional(en.contractEnd).fill(`${next}-12-31`);
+  await field(en.freeTrial).check();
+  await save.click();
+
+  await expect(page.getByText(en.cancelBy.replace("{date}", `March 5, ${next}`))).toBeVisible();
+  await expect(page.getByText(en.contractEnds.replace("{date}", `December 31, ${next}`))).toBeVisible();
+  await page.getByRole("link", { name: en.edit, exact: true }).click();
+  await expect(optional(en.noticeDays)).toHaveValue("10");
+  await expect(optional(en.contractEnd)).toHaveValue(`${next}-12-31`);
+  await expect(field(en.freeTrial)).toBeChecked();
+});

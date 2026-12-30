@@ -86,6 +86,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
     item.state !== "active" ? t(item.state) : days === 0 ? t("today") : days < 0 ? t("late", { days: -days }) : t("inDays", { days }),
     item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency }),
     item.auto_renew && t("autoRenews"),
+    item.free_trial && t("freeTrial"),
   ].filter(Boolean);
 
   return (
@@ -104,6 +105,12 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
         </p>
         <p className={item.status === "overdue" ? "text-warning" : "text-muted"}>{facts.join(", ")}</p>
       </div>
+      {(item.cancel_by && item.state === "active") || item.contract_end ? (
+        <ul>
+          {item.cancel_by && item.state === "active" && <li className="font-semibold">{t("cancelBy", { date: date(item.cancel_by, "long") })}</li>}
+          {item.contract_end && <li>{t("contractEnds", { date: date(item.contract_end, "long") })}</li>}
+        </ul>
+      ) : null}
       {item.description && <p>{item.description}</p>}
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
       {offer && <PushOffer publicKey={publicKey!} />}
