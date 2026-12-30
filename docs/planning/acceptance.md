@@ -10,11 +10,11 @@ Written 2026-12-30. What proves each criterion in `docs/specs/` and each feature
 This lists which test covers what. It does not record a new run: the latest GitHub run is the evidence that they pass.
 
 ## Open before V1 and V2 can be called finished
-- **Attached files (2.0 G):** database done; screens and `e2e files` are being built.
+- **Attached files (2.0 G):** built and tested against the stand-in; never run against real storage.
 - **Unpushed commits:** the newest `db` tests have not run anywhere yet.
 - **Speed:** within 2.5 s against the stand-in (see "Speed measured"); not yet measured on the live site.
 - **Live checks:** every "Live" line below is still to be done by the owner.
-- **Held or never built:** see the last section.
+- **Held or never built:** see the section of that name.
 
 ## Phase 1: sign-in and settings
 - Google sign-in on real devices: Live.
@@ -96,8 +96,25 @@ This lists which test covers what. It does not record a new run: the latest GitH
 - F. Reports equal the lists and print; periods side by side: Test, unit `reports`, e2e `reports`.
 - F. Account history, no IP address, 12 months: Test, db `activity`, `retention`.
 - G. Attached files, two users separated, limits: database Test, db `documents`, unit `sweep`, `document-file`.
-- G. Screens, download, warning text: Open (being built).
+- G. Screens, download, warning text: Test, e2e `files`, unit `documents-store`.
 - G. Run the migration, redeploy `send-push`, check headers, size limit and link expiry: Live.
+
+## Browser QA pass
+
+2026-12-30, built app with the stand-in database, installed Edge, 390 and 1440 px.
+
+Checked:
+- Automated (e2e `quality`), public and signed-in screens: accessibility rules in light and dark, keyboard reach and visible focus, no sideways scrolling.
+- By eye: signed-in screens in English light and French dark with data, and in English light empty; start page, sign-in notice and privacy page in English light and French dark.
+- Fixed: an unknown address showed the framework's bare page; very large amounts and long names spilled out of their boxes. Both now have a test in e2e `quality`.
+
+Not checked:
+- A real phone, Safari, Firefox and a screen reader.
+- French light and English dark by eye (accessibility rules only).
+- Every "could not load" state: only those the other e2e tests force.
+- Dialogs by keyboard beyond what the e2e tests do.
+- Reduced motion on signed-in screens (the styles were read, not exercised).
+- Google's own sign-in button, live storage and the live site.
 
 ## Held or never built (needs the owner's decision)
 Held by the 2.0 specification:
