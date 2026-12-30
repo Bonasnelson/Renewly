@@ -277,8 +277,9 @@ For a project that already runs the first version. No new variable or secret is 
    | `20270109` | Risk level, own categories and fields | Locks items and profiles. Writes no row |
    | `20270110` | Rules and checklists | New tables; replaces part of the reminder job |
    | `20270111` | Account activity, one new scheduled job | Adds triggers on sign-ins, calendar links and push devices |
+   | `20270112` | Widens the check on the dashboard card names | Locks profiles for a moment. Changes no row |
 
-   No file deletes a row, a table or a column. Two old functions and two value checks are dropped and created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
+   No file deletes a row, a table or a column. Value checks and functions that are dropped are created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
 
 4. **Check** in the SQL editor:
    - `select jobname from cron.job where jobname like 'renewly-%';` lists four jobs, among them `renewly-intro-prices` and `renewly-forget-account-events`.

@@ -13,7 +13,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
@@ -60,6 +60,10 @@ select results_eq($$ select dashboard_cards from public.profiles $$,
   $$ values (array['total', 'next_due']) $$, 'the cards and their order are kept');
 select throws_ok($$ select public.save_dashboard_cards(array['<b>']) $$, '23514', null,
   'a card is only a name');
+select lives_ok(
+  $ select public.save_dashboard_cards(array['decide', 'next90', 'coming', 'figures', 'readiness',
+       'sameDay', 'costs', 'categories', 'activity']) $,
+  'every card of the dashboard is accepted');
 
 -- The limits
 select lives_ok(
