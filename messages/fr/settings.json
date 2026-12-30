@@ -78,5 +78,27 @@
     "removeLabel": "Retirer {name}",
     "removed": "Appareil retiré.",
     "actionFailed": "Cela n’a pas fonctionné. Réessayez."
+  },
+  "calendar": {
+    "title": "Lien de calendrier",
+    "intro": "Abonnez-vous à vos échéances et rappels dans une autre application de calendrier. Le lien montre le nom des éléments et les dates, pas le coût ni les notes. Toute personne qui l’a peut les voir.",
+    "slow": "Les applications de calendrier peuvent prendre un jour pour se mettre à jour. Le lien sert à consulter les dates, pas à vous les rappeler.",
+    "make": "Créer un lien",
+    "made": "Un lien a été créé le {date}. Il n’est plus affiché : remplacez-le si vous l’avez perdu.",
+    "address": "Lien d’abonnement",
+    "once": "Copiez-le maintenant. Il n’est affiché qu’une fois.",
+    "copy": "Copier",
+    "copied": "Copié.",
+    "copyFailed": "Non copié. Sélectionnez le lien et copiez-le.",
+    "replace": "Remplacer",
+    "remove": "Retirer",
+    "replaceTitle": "Remplacer le lien de calendrier ?",
+    "removeTitle": "Retirer le lien de calendrier ?",
+    "stops": "Les calendriers qui utilisent l’ancien lien cessent de se mettre à jour.",
+    "back": "Retour",
+    "removed": "Lien retiré.",
+    "working": "En cours",
+    "failed": "Cela n’a pas fonctionné. Réessayez.",
+    "loadFailed": "Votre lien de calendrier n’a pas pu être chargé."
   }
 }

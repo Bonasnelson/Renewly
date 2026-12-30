@@ -2,6 +2,7 @@
 // It checks no rights; the database's own tests do that.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { answerFeed } from "./fake-feed.mjs";
 import { answerItems } from "./fake-items.mjs";
 import { answerPush } from "./fake-push.mjs";
 
@@ -73,7 +74,7 @@ function answer(method, path, body, token, query) {
     Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
     return [204];
   }
-  return answerPush(user, method, path, body) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
+  return answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
 }
 
 createServer((request, response) => {

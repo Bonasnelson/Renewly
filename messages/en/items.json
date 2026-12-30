@@ -182,5 +182,6 @@
     "one": "This one only",
     "all": "This one and all future ones"
   },
-  "dialogBack": "Back"
+  "dialogBack": "Back",
+  "downloadCalendar": "Download calendar file"
 }

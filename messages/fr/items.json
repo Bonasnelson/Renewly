@@ -182,5 +182,6 @@
     "one": "Celui-ci seulement",
     "all": "Celui-ci et les suivants"
   },
-  "dialogBack": "Retour"
+  "dialogBack": "Retour",
+  "downloadCalendar": "Télécharger le fichier de calendrier"
 }

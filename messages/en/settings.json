@@ -78,5 +78,27 @@
     "removeLabel": "Remove {name}",
     "removed": "Device removed.",
     "actionFailed": "That did not work. Try again."
+  },
+  "calendar": {
+    "title": "Calendar link",
+    "intro": "Subscribe to your due dates and reminders from another calendar app. The link shows item names and dates, not cost or notes. Anyone who has it can see them.",
+    "slow": "Calendar apps can take a day to update. Use the link to view dates, not to be reminded.",
+    "make": "Make a link",
+    "made": "A link was made on {date}. It is not shown again: replace it if you lost it.",
+    "address": "Link to subscribe to",
+    "once": "Copy it now. It is shown only once.",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "copyFailed": "Not copied. Select the link and copy it.",
+    "replace": "Replace",
+    "remove": "Remove",
+    "replaceTitle": "Replace the calendar link?",
+    "removeTitle": "Remove the calendar link?",
+    "stops": "Calendars using the old link stop updating.",
+    "back": "Back",
+    "removed": "Link removed.",
+    "working": "Working",
+    "failed": "That did not work. Try again.",
+    "loadFailed": "Your calendar link could not be loaded."
   }
 }

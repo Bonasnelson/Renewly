@@ -117,6 +117,12 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
       {item.state === "active" && (
         <ItemReminders key={`reminders-${item.version}`} locale={locale} item={item} reminders={reminders} today={todayIn(profile.timezone)} />
       )}
+      {item.state === "active" && (
+        // A plain link: the answer is a file, not a page.
+        <a href={`/${locale}/items/${id}/calendar.ics`} download className={`${button} self-start`}>
+          {t("downloadCalendar")}
+        </a>
+      )}
       <ItemHistory locale={locale} item={item} events={events} timezone={profile.timezone} />
     </section>
   );

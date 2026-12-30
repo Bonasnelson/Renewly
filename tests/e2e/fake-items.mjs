@@ -125,7 +125,7 @@ export function answerItems(user, method, path, body, query) {
   const mine = items.find((item) => item.id === (body.p_id ?? equals("item_id") ?? equals("occurrence_id")));
   if (name === "reminder_rules") return [200, (mine?.reminders ?? []).filter((reminder) => reminder.source === "rule")];
   // One open date per item, under the item's own id.
-  if (name === "occurrences") return [200, mine ? [{ id: mine.id }] : []];
+  if (name === "occurrences") return [200, mine ? [{ id: mine.id, due_date: mine.due_date }] : []];
   if (name === "reminders") return [200, mine?.reminders ?? []];
 
   if (name === "item_events") return [200, [...(mine?.events ?? [])].reverse()];

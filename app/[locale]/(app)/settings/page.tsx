@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CalendarLink } from "@/components/calendar-link";
 import { PushDevices } from "@/components/push-devices";
 import { SettingsForm } from "@/components/settings-form";
 import { readDevices } from "@/lib/push/devices";
@@ -35,6 +36,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   // Push is shown only where its key is set.
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const devices = publicKey ? await readDevices(client).catch(() => null) : null;
+  const feed = await client.from("feed_links").select("created_at").maybeSingle();
 
   return (
     <>
@@ -64,6 +66,11 @@ export default async function SettingsPage({ params, searchParams }: Props) {
             {t("retry")}
           </a>
         </section>
+      )}
+      {profile && (
+        <div className="mt-4">
+          <CalendarLink madeAt={feed.data?.created_at ?? null} loadFailed={Boolean(feed.error)} timezone={profile.timezone} />
+        </div>
       )}
     </>
   );
