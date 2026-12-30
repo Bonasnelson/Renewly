@@ -12,7 +12,7 @@ This lists which test covers what. It does not record a new run: the latest GitH
 ## Open before V1 and V2 can be called finished
 - **Attached files (2.0 G):** database done; screens and `e2e files` are being built.
 - **Unpushed commits:** the newest `db` tests have not run anywhere yet.
-- **Speed:** "main content within 2.5 s on a mid-range phone on 4G" (phases 5 and 6) has no measurement.
+- **Speed:** within 2.5 s against the stand-in (see "Speed measured"); not yet measured on the live site.
 - **Live checks:** every "Live" line below is still to be done by the owner.
 - **Held or never built:** see the last section.
 
@@ -49,7 +49,7 @@ This lists which test covers what. It does not record a new run: the latest GitH
 - No cost or notes in a push: Test, unit `send-push`.
 - Push on a real iPhone and Android: Live.
 - The job reports its health: Test, db `delivery`, unit `health`.
-- Server faults are recorded without message or address: Test, unit `errors`, db `delivery` (the recording was added today; browser faults are not recorded).
+- Server faults are recorded without message or address: Test, unit `errors`, db `delivery` (browser faults are not recorded).
 
 ## Phase 4: calendar
 - Move by drag and by date picker; failed save puts it back: Test, e2e `calendar`.
@@ -64,7 +64,7 @@ This lists which test covers what. It does not record a new run: the latest GitH
 - Analytics groups and filters: Test, db `dashboard`, unit `figures`; an empty dashboard, e2e `dashboard`.
 - Figures are right with 500 active items: Test, db `volume` (one JSON value from the database, so no row cap).
 - Two users are separated: Test, db `dashboard`.
-- Main content within 2.5 s on 4G: Open, not measured.
+- Main content within 2.5 s on 4G: measured against the stand-in, see below; on the live site, Live.
 
 ## Phase 6: launch
 - Onboarding, export, account deletion, sign out everywhere: Test, e2e `account`, db `leaving`, unit `export`, `account-data`.
@@ -107,3 +107,18 @@ Held by the 2.0 specification:
 In the roadmap's feature list but not built:
 - Files: a vault, folders, tags, preview, versions, search inside files, retention rules, missing-document checks (excluded by the attachments design).
 - Browser-side error recording and performance monitoring.
+
+## Speed measured
+
+2026-12-30, on the owner's computer. Built app, stand-in database (`tests/e2e/fake-supabase.mjs`) holding 500 items. Edge at 390 by 844, processor slowed 4 times, network 1.6 Mbps down, 750 kbps up, 150 ms delay, nothing cached. Largest contentful paint, 5 runs per screen.
+
+| Screen | Median | Slowest | Transferred |
+|---|---|---|---|
+| Dashboard | 0.91 s | 1.00 s | 421 kB |
+| Analytics | 0.92 s | 0.94 s | 660 kB |
+| Items | 2.42 s | 2.46 s | 388 kB |
+| Calendar | 0.79 s | 0.80 s | 441 kB |
+
+Items passes with under 0.1 s to spare.
+
+What this cannot show: real database query time, the network between Vercel and Supabase, a cold start, delivery from a CDN, and a real phone. Expect the live site to be slower, mostly on Items.
