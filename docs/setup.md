@@ -214,3 +214,19 @@ GitHub emails you when the job fails. Once a month, download the newest backup t
 4. Tell users what was lost since the backup, and to switch notifications on again: the restore removes all push devices and does not send reminders whose time has passed.
 
 Deleted accounts and calendar links need their own steps here once those features exist (phases 4 and 6).
+
+## 9. Push messages
+
+Do this in the test project first, then in the live one. Never paste these values into a chat or a file in this repository.
+
+1. Run the newest files of `supabase/migrations/` in the SQL editor, in order. If `pg_cron` or `pg_net` cannot be enabled on your plan, stop and report it.
+2. Make one key pair for each project: `npx web-push@4.0.0 generate-vapid-keys`.
+3. Make one long random secret for each project, for example with `openssl rand -hex 32`.
+4. In Supabase, "Edge Functions" then "Secrets": add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` and your contact address) and `SEND_PUSH_SECRET` (the value of step 3).
+5. Deploy the function: `npx supabase functions deploy send-push --project-ref <project ref>`.
+6. In the SQL editor, store where the job calls it and with what:
+   `select vault.create_secret('https://<project ref>.supabase.co/functions/v1/send-push', 'send_push_url');`
+   `select vault.create_secret('<the value of step 3>', 'send_push_secret');`
+7. After ten minutes, `https://<your site>/api/health` answers `{"status":"ok"}`. Point a free monitor at it if you want to hear when the job stops.
+
+Nothing here has been run yet. A first real message to a phone is the test.

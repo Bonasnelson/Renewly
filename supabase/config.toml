@@ -25,3 +25,7 @@ enable_confirmations = false
 [auth.hook.before_user_created]
 enabled = true
 uri = "pg-functions://postgres/public/refuse_unlisted_email"
+
+# The database job has no user token. The function checks its own secret instead.
+[functions.send-push]
+verify_jwt = false

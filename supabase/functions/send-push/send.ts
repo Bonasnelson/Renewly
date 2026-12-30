@@ -1,0 +1,82 @@
+// What a push message says and what the push service's answer means. No Deno here, so that the
+// unit tests can run it.
+
+export type Delivery = {
+  delivery_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth_secret: string;
+  language: string;
+  kind: "reminder" | "due_today" | "overdue" | "test";
+  item_id: string | null;
+  /** Null unless the user chose to show names on this device. */
+  item_name: string | null;
+  tag: string;
+};
+export type PushRequest = { method: string; headers: Record<string, string>; body: BodyInit | null };
+export type Result = "sent" | "gone" | "retry";
+
+// The same list as private.is_push_endpoint in the database, checked again here.
+const pushHosts =
+  /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+
+function allowed(endpoint: string) {
+  try {
+    const url = new URL(endpoint);
+    return url.protocol === "https:" && !url.port && !url.username && !url.password && pushHosts.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+const texts = {
+  en: {
+    reminder: (name: string | null) => (name ? `Reminder: ${name}` : "You have a reminder"),
+    due_today: (name: string | null) => (name ? `${name} is due today` : "Something is due today"),
+    overdue: (name: string | null) => (name ? `${name} is overdue` : "Something is overdue"),
+    test: () => "Test message. Notifications work.",
+  },
+  fr: {
+    reminder: (name: string | null) => (name ? `Rappel : ${name}` : "Vous avez un rappel"),
+    due_today: (name: string | null) =>
+      name ? `${name} arrive à échéance aujourd’hui` : "Une échéance arrive aujourd’hui",
+    overdue: (name: string | null) => (name ? `${name} est en retard` : "Un élément est en retard"),
+    test: () => "Message d’essai. Les notifications fonctionnent.",
+  },
+};
+
+export async function send(
+  delivery: Delivery,
+  build: (delivery: Delivery, payload: string) => PushRequest,
+  post: (url: string, init: RequestInit) => Promise<{ status: number }>,
+): Promise<Result> {
+  // Such a device can never be sent to, so it is removed like a dead one.
+  if (!allowed(delivery.endpoint)) return "gone";
+  const language = delivery.language === "fr" ? "fr" : "en";
+  const payload = JSON.stringify({
+    title: "Renewly",
+    body: texts[language][delivery.kind](delivery.item_name),
+    url: delivery.item_id ? `/${language}/items/${delivery.item_id}` : `/${language}/settings`,
+    tag: delivery.tag,
+  });
+  try {
+    const { status } = await post(delivery.endpoint, {
+      ...build(delivery, payload),
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (status >= 200 && status < 300) return "sent";
+    return status === 404 || status === 410 ? "gone" : "retry";
+  } catch {
+    return "retry";
+  }
+}
+
+/** Compares digests, so that the time taken says nothing about the secret. */
+export async function sameSecret(given: string | null, secret: string | undefined) {
+  if (!given || !secret) return false;
+  const digest = async (value: string) =>
+    new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  const [a, b] = await Promise.all([digest(given), digest(secret)]);
+  return a.reduce((difference, byte, i) => difference | (byte ^ b[i]), 0) === 0;
+}
