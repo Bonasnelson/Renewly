@@ -202,5 +202,57 @@
       "rate": "Trop de changements. Attendez un instant, puis réessayez.",
       "failed": "Cela n’a pas fonctionné. Réessayez."
     }
+  },
+  "custom": {
+    "link": "Vos catégories et vos champs",
+    "title": "Vos catégories et vos champs",
+    "back": "Retour aux paramètres",
+    "categories": "Catégories",
+    "categoriesIntro": "Une étiquette à vous, en plus de la catégorie de l’élément. 20 au maximum.",
+    "addCategory": "Ajouter une catégorie",
+    "fullCategories": "Vous avez 20 catégories, le maximum.",
+    "fields": "Champs supplémentaires",
+    "fieldsIntro": "D’autres renseignements à noter sur chaque élément. 10 au maximum. N’utilisez pas un champ pour un numéro d’identité, de passeport, de carte ou de compte.",
+    "addField": "Ajouter un champ",
+    "fullFields": "Vous avez 10 champs, le maximum.",
+    "name": "Nom",
+    "icon": "Icône",
+    "colour": "Couleur",
+    "type": "Type",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "delete": "Supprimer",
+    "keep": "Retour",
+    "deleteTitle": "Supprimer {name} ?",
+    "deleteCategoryBody": "Les éléments gardent leur catégorie d’origine. Seule votre étiquette est retirée.",
+    "deleteFieldBody": "Ce que vous avez saisi dans ce champ est retiré de tous les éléments. Action irréversible.",
+    "types": {
+      "text": "Texte",
+      "number": "Nombre",
+      "date": "Date",
+      "boolean": "Oui ou non"
+    },
+    "icons": {
+      "home": "Maison",
+      "car": "Voiture",
+      "heart": "Cœur",
+      "briefcase": "Mallette",
+      "book": "Livre",
+      "star": "Étoile"
+    },
+    "colours": {
+      "accent": "Vert",
+      "accent-soft": "Vert pâle",
+      "text": "Encre",
+      "muted": "Gris"
+    },
+    "errors": {
+      "name": "Entrez un nom d’au plus 40 caractères.",
+      "taken": "Vous utilisez déjà ce nom.",
+      "limit": "Vous avez le maximum permis.",
+      "gone": "Supprimé ailleurs.",
+      "rate": "Trop de changements. Attendez une minute et réessayez.",
+      "failed": "Non enregistré. Réessayez."
+    }
   }
 }

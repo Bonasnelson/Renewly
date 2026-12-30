@@ -11,6 +11,9 @@ import { ItemMoney } from "@/components/item-money";
 import { LoadFailed } from "@/components/item-load-failed";
 import { PushOffer } from "@/components/push-offer";
 import { button, tile } from "@/components/item-styles";
+import { CategoryMark } from "@/components/category-mark";
+import { riskLevel } from "@/lib/dashboard/priorities";
+import { readCustom, readValues } from "@/lib/items/custom";
 import { daysBetween, filterQuery, parseFilters, todayIn } from "@/lib/items/items";
 import { readMoney } from "@/lib/items/money";
 import { readChecklist } from "@/lib/items/rules";
@@ -56,6 +59,15 @@ export default async function ItemPage({ params, searchParams }: Props) {
   );
 }
 
+function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-small text-muted">{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
 async function Panel({ locale, id, back }: { locale: string; id: string; back: string }) {
   const t = await getTranslations("items");
   const format = await getFormatter();
@@ -85,6 +97,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
   // Apart from the rest: the item stays usable when these cannot be read.
   const money = await readMoney(client, id).catch(() => null);
   const checklist = await readChecklist(client, id).catch(() => null);
+  const custom = await Promise.all([readCustom(client), readValues(client, id)]).catch(() => null);
   const days = daysBetween(todayIn(profile.timezone), item.due_date);
   const date = (value: string, style: "long" | "medium") =>
     format.dateTime(new Date(value), { dateStyle: style, timeZone: "UTC" });
@@ -96,6 +109,14 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
     item.free_trial && t("freeTrial"),
     item.cancel_requested_at && t("cancelPending"),
   ].filter(Boolean);
+  const risk = riskLevel(
+    { ...item, days_left: days, pending_reminders: reminders.filter((each) => each.status === "pending").length },
+    item.risk_override,
+  );
+  const own = custom?.[0].categories.find((one) => one.id === item.custom_category_id);
+  const fields = custom ? custom[0].fields.filter((one) => custom[1][one.id] !== undefined) : [];
+  const shown = (type: string, value: string) =>
+    type === "boolean" ? t(value === "true" ? "more.yes" : "more.no") : type === "date" ? date(value, "medium") : value;
 
   return (
     <section className={`${tile} flex flex-col gap-4 wrap-anywhere`}>
@@ -103,6 +124,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
         <div>
           <h1 className="text-lead">{item.name}</h1>
           <p className="text-muted">{t(`categories.${item.category}`)}</p>
+          {own && <CategoryMark category={own} />}
         </div>
         <Link href={back} className={`${button} shrink-0`}>{t("close")}</Link>
       </div>
@@ -121,6 +143,30 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
             <li>{t("thenPrice", { price: format.number(item.price_after, { style: "currency", currency: item.currency }), date: date(item.intro_ends, "long") })}</li>
           )}
         </ul>
+      ) : null}
+      {risk && (
+        <div>
+          <p className={risk.level === "high" ? "font-semibold text-warning" : "font-semibold"}>
+            {t("risk.label", { level: t(`risk.${risk.level}`) })}
+            {risk.reasons.length > 0 && <span className="font-normal text-muted"> ({risk.reasons.map((reason) => t(`risk.${reason}`)).join(", ")})</span>}
+          </p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 text-small text-muted">{t("risk.how")}</summary>
+            <p className="text-small text-muted">{t("risk.rule")}</p>
+          </details>
+        </div>
+      )}
+      {item.provider || item.cancel_steps || item.cancel_url || fields.length > 0 ? (
+        <dl className="flex flex-col gap-2">
+          {item.provider && <Fact name={t("more.provider")}>{item.provider}</Fact>}
+          {item.cancel_steps && <Fact name={t("more.cancelSteps")}><span className="whitespace-pre-line">{item.cancel_steps}</span></Fact>}
+          {item.cancel_url && /^https?:\/\//.test(item.cancel_url) && (
+            <Fact name={t("more.cancelUrl")}>
+              <a href={item.cancel_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">{t("more.openCancel")}</a>
+            </Fact>
+          )}
+          {fields.map((one) => <Fact key={one.id} name={one.name}>{shown(one.type, custom![1][one.id])}</Fact>)}
+        </dl>
       ) : null}
       {item.description && <p>{item.description}</p>}
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}

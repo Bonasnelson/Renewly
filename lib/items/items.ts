@@ -66,13 +66,23 @@ function parseReminder(value: string): Reminder | null {
   return isDate(date) ? { date, ...time } : null;
 }
 
-/** Notice period, contract end, free trial and introductory price, as add_item and edit_item take them. */
+/**
+ * What add_item and edit_item take beside the item. The first five are always sent; the rest only when
+ * the form asked, and empty then clears it.
+ */
 export type Terms = {
   notice_days: number | null;
   contract_end: string | null;
   free_trial: boolean;
   intro_ends: string | null;
   price_after: number | null;
+  provider?: string;
+  cancel_steps?: string;
+  cancel_url?: string;
+  risk?: "low" | "medium" | "high" | null;
+  custom_category_id?: string | null;
+  /** By field id. */
+  fields?: Record<string, string>;
 };
 
 export type ItemInput = {
@@ -98,7 +108,7 @@ export function parseCost(value: string): number | null | undefined {
   return /^\d{1,10}(\.\d{1,2})?$/.test(amount) ? Number(amount) : undefined;
 }
 
-export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders" | "notice_days" | "contract_end" | "intro_ends" | "price_after";
+export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders" | "notice_days" | "contract_end" | "intro_ends" | "price_after" | "provider" | "cancel_steps" | "cancel_url" | "risk" | "custom_category_id" | "fields";
 
 const oneOf = <T extends string>(list: readonly T[], value: string): value is T => (list as readonly string[]).includes(value);
 
@@ -153,6 +163,39 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
   const reminders = [...data.getAll("reminder").map(String), ...(extra ? [`d:${extra}`] : [])].map(parseReminder);
   if (reminders.length > 10 || reminders.includes(null)) errors.push("reminders");
 
+  const extra_terms: Partial<Terms> = {};
+  const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+  for (const [key, max] of [["provider", 80], ["cancel_steps", 1000], ["cancel_url", 300]] as const) {
+    if (!data.has(key)) continue;
+    const value = text(key).trim();
+    if (length(value) > max) errors.push(key);
+    extra_terms[key] = value;
+  }
+  // Screens make a link of it, so no other scheme gets in.
+  if (extra_terms.cancel_url && !/^https?:\/\/\S+$/.test(extra_terms.cancel_url)) errors.push("cancel_url");
+  if (data.has("risk")) {
+    const risk = text("risk");
+    if (risk && !["low", "medium", "high"].includes(risk)) errors.push("risk");
+    extra_terms.risk = (risk || null) as Terms["risk"];
+  }
+  if (data.has("custom_category_id")) {
+    const own = text("custom_category_id");
+    if (own && !uuid.test(own)) errors.push("custom_category_id");
+    extra_terms.custom_category_id = own || null;
+  }
+  const fields = [...data.keys()].filter((key) => key.startsWith("field_")).map((key) => [key.slice(6), text(key).trim()]);
+  if (fields.length) {
+    // The form says which fields hold numbers: a French comma is taken, the rest is as the database checks it.
+    let wrongNumber = false;
+    for (const entry of fields) {
+      if (!entry[1] || !data.getAll("number_field").includes(entry[0])) continue;
+      entry[1] = entry[1].replace(",", ".");
+      wrongNumber ||= !/^-?\d{1,12}(\.\d{1,4})?$/.test(entry[1]);
+    }
+    if (wrongNumber || fields.length > 10 || fields.some(([id, value]) => !uuid.test(id) || length(value) > 200)) errors.push("fields");
+    extra_terms.fields = Object.fromEntries(fields);
+  }
+
   if (errors.length) return { errors };
   return {
     errors,
@@ -174,6 +217,7 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
         free_trial: data.has("free_trial"),
         intro_ends: introEnds || null,
         price_after: priceAfter ?? null,
+        ...extra_terms,
       },
     },
   };

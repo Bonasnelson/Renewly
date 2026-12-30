@@ -19,8 +19,11 @@ const fields = (body) =>
     ),
   );
 
-/** As the database: no terms in the call keep the ones there. */
-const terms = (body) => body.p_terms ?? {};
+/** As the database: no terms in the call keep the ones there. A set risk level is stored under its column name. */
+const terms = (body) => {
+  const { risk, ...rest } = body.p_terms ?? {};
+  return risk === undefined ? rest : { ...rest, risk_override: risk };
+};
 
 const reminders = (body) =>
   body.p_reminders.map((reminder) => ({

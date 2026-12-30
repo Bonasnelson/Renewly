@@ -202,5 +202,57 @@
       "rate": "Too many changes. Wait a moment, then try again.",
       "failed": "That did not work. Try again."
     }
+  },
+  "custom": {
+    "link": "Your categories and fields",
+    "title": "Your categories and fields",
+    "back": "Back to settings",
+    "categories": "Categories",
+    "categoriesIntro": "A label of your own on top of an item's category. At most 20.",
+    "addCategory": "Add a category",
+    "fullCategories": "You have 20 categories, the most allowed.",
+    "fields": "Extra fields",
+    "fieldsIntro": "More things to write on every item. At most 10. Do not use a field for identity, passport, card or account numbers.",
+    "addField": "Add a field",
+    "fullFields": "You have 10 fields, the most allowed.",
+    "name": "Name",
+    "icon": "Icon",
+    "colour": "Colour",
+    "type": "Type",
+    "save": "Save",
+    "saved": "Saved.",
+    "delete": "Delete",
+    "keep": "Back",
+    "deleteTitle": "Delete {name}?",
+    "deleteCategoryBody": "Items keep their built-in category. Only your label is removed from them.",
+    "deleteFieldBody": "What you typed in this field is removed from every item. This cannot be undone.",
+    "types": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "boolean": "Yes or no"
+    },
+    "icons": {
+      "home": "House",
+      "car": "Car",
+      "heart": "Heart",
+      "briefcase": "Briefcase",
+      "book": "Book",
+      "star": "Star"
+    },
+    "colours": {
+      "accent": "Green",
+      "accent-soft": "Light green",
+      "text": "Ink",
+      "muted": "Grey"
+    },
+    "errors": {
+      "name": "Enter a name of at most 40 characters.",
+      "taken": "You already use this name.",
+      "limit": "You have the most allowed.",
+      "gone": "This was deleted elsewhere.",
+      "rate": "Too many changes. Wait a minute and try again.",
+      "failed": "Not saved. Try again."
+    }
   }
 }

@@ -25,6 +25,12 @@ export type Item = {
   cancel_by: string | null;
   paused_at: string | null;
   cancel_requested_at: string | null;
+  provider: string | null;
+  cancel_steps: string | null;
+  cancel_url: string | null;
+  /** The user's own level; empty when it is worked out. */
+  risk_override: "low" | "medium" | "high" | null;
+  custom_category_id: string | null;
   state: "active" | "paused" | "ended" | "archived";
   status: "overdue" | "due_soon" | "upcoming" | null;
 };

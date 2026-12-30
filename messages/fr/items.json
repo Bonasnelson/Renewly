@@ -121,7 +121,13 @@
     "notice_days": "Entrez un nombre entier de jours de 0 à 365, ou laissez vide.",
     "intro_ends": "Entrez la date de fin du prix de lancement.",
     "price_after": "Entrez le prix qui suit, par exemple 12,50.",
-    "contract_end": "Entrez une date réelle, ou laissez vide."
+    "contract_end": "Entrez une date réelle, ou laissez vide.",
+    "provider": "Au plus 80 caractères.",
+    "cancel_steps": "Au plus 1000 caractères.",
+    "cancel_url": "Entrez une adresse complète qui commence par https://, sans espaces.",
+    "risk": "Choisissez un niveau dans la liste.",
+    "custom_category_id": "Choisissez une catégorie dans la liste.",
+    "fields": "Utilisez au plus 200 caractères par champ. Un nombre accepte jusqu’à 12 chiffres et 4 décimales."
   },
   "outcomes": {
     "keep": "Je le garde",
@@ -249,5 +255,34 @@
       "rate": "Trop de changements. Attendez un instant, puis réessayez.",
       "failed": "Cela n’a pas fonctionné. Réessayez."
     }
+  },
+  "more": {
+    "title": "Fournisseur, priorité et vos champs",
+    "provider": "Fournisseur",
+    "cancelSteps": "Comment résilier",
+    "cancelUrl": "Lien de la page de résiliation",
+    "cancelUrlHint": "Une adresse complète qui commence par https://",
+    "risk": "Niveau de risque",
+    "riskAuto": "Calculé à partir de l’élément",
+    "ownCategory": "Votre catégorie",
+    "noCategory": "Aucune",
+    "fieldsHint": "N’inscrivez aucun numéro d’identité, de passeport, de carte ou de compte dans ces champs.",
+    "notSet": "Non rempli",
+    "yes": "Oui",
+    "no": "Non",
+    "openCancel": "Ouvrir la page de résiliation"
+  },
+  "risk": {
+    "label": "Risque : {level}",
+    "low": "faible",
+    "medium": "moyen",
+    "high": "élevé",
+    "overdue": "en retard",
+    "soon": "échéance dans 30 jours ou moins",
+    "noReminder": "aucun rappel à venir",
+    "important": "catégorie importante",
+    "chosen": "choisi par vous",
+    "how": "Comment le niveau de risque est calculé",
+    "rule": "Un élément en retard est à risque élevé. Sinon, un point pour chacun : échéance dans 30 jours ou moins, aucun rappel à venir, catégorie importante (documents personnels, assurance, documents du véhicule). Aucun point : faible; un : moyen; deux ou plus : élevé. Le niveau que vous choisissez l’emporte."
   }
 }

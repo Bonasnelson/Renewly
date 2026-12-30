@@ -1,0 +1,93 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import dashboard from "../../messages/en/dashboard.json" with { type: "json" };
+import items from "../../messages/en/items.json" with { type: "json" };
+import settings from "../../messages/en/settings.json" with { type: "json" };
+import { signIn, test, testUser } from "./helpers";
+
+const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+test("own categories and fields are used on an item, and deleted", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "cards"));
+  const words = settings.custom;
+  const stamp = Date.now();
+  const [category, plate, distance] = [`Cottage ${stamp}`, `Plate ${stamp}`, `Distance ${stamp}`];
+
+  await page.goto("/en/settings/categories");
+  await page.locator("summary", { hasText: words.addCategory }).click();
+  const newCategory = page.locator("details", { has: page.locator("summary", { hasText: words.addCategory }) });
+  await newCategory.getByLabel(words.name).fill(category);
+  await newCategory.getByRole("button", { name: words.save }).click();
+  await expect(page.locator("summary", { hasText: category })).toBeVisible();
+
+  const newField = page.locator("details", { has: page.locator("summary", { hasText: words.addField }) });
+  await page.locator("summary", { hasText: words.addField }).click();
+  await newField.getByLabel(words.name).fill(plate);
+  await newField.getByRole("button", { name: words.save }).click();
+  await expect(page.locator("summary", { hasText: plate })).toBeVisible();
+  await newField.getByLabel(words.name).fill(distance);
+  await newField.getByRole("combobox", { name: words.type }).selectOption("number");
+  await newField.getByRole("button", { name: words.save }).click();
+  await expect(page.locator("summary", { hasText: distance })).toBeVisible();
+  await clean(page);
+
+  const name = `Cabin ${stamp}`;
+  await page.goto("/en/items/new");
+  await page.getByLabel(items.name, { exact: true }).fill(name);
+  await page.getByLabel(items.dueDate, { exact: true }).fill(`${new Date().getFullYear() + 1}-04-02`);
+  await page.locator("summary", { hasText: items.more.title }).click();
+  await page.getByLabel(items.more.provider).fill("Made Up Mutual");
+  await page.getByLabel(items.more.cancelUrl).fill("https://example.com/stop");
+  await page.getByRole("combobox", { name: items.more.ownCategory }).selectOption({ label: category });
+  await page.getByRole("combobox", { name: items.more.risk }).selectOption("high");
+  await page.getByLabel(plate).fill("ABC 123");
+  await page.getByLabel(distance).fill("a lot");
+  await page.getByRole("button", { name: items.save, exact: true }).click();
+  await expect(page.getByText(items.errors.fields)).toBeVisible();
+  await expect(page.getByLabel(plate)).toHaveValue("ABC 123");
+  await page.getByLabel(distance).fill("12,5");
+  await page.getByRole("button", { name: items.save, exact: true }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  const main = page.getByRole("main");
+  for (const text of [category, "Made Up Mutual", "ABC 123", "12.5", items.risk.chosen]) await expect(main).toContainText(text);
+  await expect(page.getByRole("link", { name: items.more.openCancel })).toHaveAttribute("href", "https://example.com/stop");
+  await clean(page);
+  const panel = page.url();
+
+  await page.goto("/en/settings/categories");
+  await page.locator("summary", { hasText: plate }).click();
+  const saved = page.locator("details", { has: page.locator("summary", { hasText: plate }) });
+  await saved.getByRole("button", { name: words.delete }).click();
+  await expect(page.getByRole("dialog")).toContainText(words.deleteFieldBody);
+  await page.getByRole("dialog").getByRole("button", { name: words.delete }).click();
+  await expect(page.locator("summary", { hasText: plate })).toHaveCount(0);
+  await page.goto(panel);
+  await expect(main).not.toContainText("ABC 123");
+});
+
+test("dashboard cards are chosen and put back", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "cards"));
+  const words = dashboard.cards;
+  const name = `Boat ${Date.now()}`;
+
+  await page.goto("/en/items/new");
+  await page.getByLabel(items.name, { exact: true }).fill(name);
+  await page.getByLabel(items.dueDate, { exact: true }).fill(`${new Date().getFullYear() + 1}-05-02`);
+  await page.getByRole("button", { name: items.save, exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+
+  await page.goto("/en/dashboard");
+  const readiness = page.getByRole("heading", { name: dashboard.readiness.title });
+  await expect(readiness).toBeVisible();
+  await expect(page.getByRole("heading", { name: dashboard.sameDay.title })).toBeVisible();
+  await page.locator("summary", { hasText: words.choose }).click();
+  await page.getByRole("checkbox", { name: words.readiness }).uncheck();
+  await page.getByRole("button", { name: words.save }).click();
+  await expect(readiness).toHaveCount(0);
+  await clean(page);
+
+  await page.locator("summary", { hasText: words.choose }).click();
+  await page.getByRole("button", { name: words.reset }).click();
+  await expect(readiness).toBeVisible();
+});

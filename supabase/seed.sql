@@ -3,4 +3,4 @@
 insert into public.allowed_emails (address)
 select format('e2e-%s-%s@example.com', width, purpose)
 from unnest(array['desktop', 'phone']) as width,
-     unnest(array['save', 'fail', 'signout', 'return', 'screens', 'items', 'calendar', 'push', 'dashboard', 'feed', 'account', 'everywhere', 'leave', 'import', 'onboarding']) as purpose;
+     unnest(array['save', 'fail', 'signout', 'return', 'screens', 'items', 'calendar', 'push', 'dashboard', 'feed', 'account', 'everywhere', 'leave', 'import', 'onboarding', 'cards']) as purpose;

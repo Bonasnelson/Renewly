@@ -121,7 +121,13 @@
     "notice_days": "Enter a whole number of days from 0 to 365, or leave it empty.",
     "intro_ends": "Enter the date the introductory price ends.",
     "price_after": "Enter the price after it, such as 12.50.",
-    "contract_end": "Enter a real date, or leave it empty."
+    "contract_end": "Enter a real date, or leave it empty.",
+    "provider": "Use at most 80 characters.",
+    "cancel_steps": "Use at most 1000 characters.",
+    "cancel_url": "Enter a full address that starts with https://, with no spaces.",
+    "risk": "Choose a level from the list.",
+    "custom_category_id": "Choose a category from the list.",
+    "fields": "Use at most 200 characters in a field. A number takes up to 12 digits and 4 decimals."
   },
   "outcomes": {
     "keep": "Keep it",
@@ -249,5 +255,34 @@
       "rate": "Too many changes. Wait a moment, then try again.",
       "failed": "That did not work. Try again."
     }
+  },
+  "more": {
+    "title": "Provider, priority and your own fields",
+    "provider": "Provider",
+    "cancelSteps": "How to cancel",
+    "cancelUrl": "Cancellation page link",
+    "cancelUrlHint": "A full address that starts with https://",
+    "risk": "Risk level",
+    "riskAuto": "Worked out from the item",
+    "ownCategory": "Your category",
+    "noCategory": "None",
+    "fieldsHint": "Do not type an identity, passport, card or account number in these fields.",
+    "notSet": "Not set",
+    "yes": "Yes",
+    "no": "No",
+    "openCancel": "Open the cancellation page"
+  },
+  "risk": {
+    "label": "Risk: {level}",
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "overdue": "overdue",
+    "soon": "due within 30 days",
+    "noReminder": "no reminder ahead",
+    "important": "important category",
+    "chosen": "set by you",
+    "how": "How the risk level is worked out",
+    "rule": "An overdue item is high. Otherwise one point each for: due within 30 days, no reminder ahead, and an important category (personal documents, insurance, vehicle documents). No point is low, one is medium, two or more is high. A level you set wins."
   }
 }

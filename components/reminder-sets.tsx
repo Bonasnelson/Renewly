@@ -15,6 +15,7 @@ const summary = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 wra
 export function ReminderSets({ sets }: { sets: NamedSet[] | null }) {
   const t = useTranslations("settings.sets");
   const rules = useTranslations("settings.rules");
+  const custom = useTranslations("settings.custom");
   const locale = useLocale();
 
   return (
@@ -45,6 +46,7 @@ export function ReminderSets({ sets }: { sets: NamedSet[] | null }) {
         </>
       )}
       <Link href={`/${locale}/settings/rules`} className={`${button} self-start`}>{rules("link")}</Link>
+      <Link href={`/${locale}/settings/categories`} className={`${button} self-start`}>{custom("link")}</Link>
     </section>
   );
 }

@@ -84,5 +84,38 @@
     "amounts6": "Due in the next 6 months",
     "amounts12": "Due in the next 12 months"
   },
-  "reminderCount": "{count, plural, one {# reminder} other {# reminders}}"
+  "reminderCount": "{count, plural, one {# reminder} other {# reminders}}",
+  "cards": {
+    "choose": "Choose and order cards",
+    "save": "Save",
+    "reset": "Use the usual cards",
+    "failed": "Not saved. Try again.",
+    "up": "Move {card} up",
+    "down": "Move {card} down",
+    "decide": "Needs a decision",
+    "next90": "Next 90 days",
+    "coming": "Coming up",
+    "figures": "Figures",
+    "readiness": "Readiness",
+    "sameDay": "Busy days",
+    "costs": "Amounts due",
+    "categories": "Items by category",
+    "activity": "Recent activity"
+  },
+  "readiness": {
+    "title": "Readiness",
+    "score": "{ready} of {total} active items are ready: a reminder ahead, not overdue and a known cost.",
+    "none": "No active items.",
+    "lowers": "What lowers the score",
+    "more": "{count, plural, one {And # more item.} other {And # more items.}}",
+    "overdue": "overdue",
+    "noReminder": "no reminder ahead",
+    "noCost": "no cost"
+  },
+  "sameDay": {
+    "title": "Busy days",
+    "intro": "Days with three or more due dates.",
+    "none": "No coming day has three or more due dates.",
+    "count": "{count} due dates"
+  }
 }

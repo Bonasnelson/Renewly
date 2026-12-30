@@ -84,5 +84,38 @@
     "amounts6": "À échéance dans les 6 prochains mois",
     "amounts12": "À échéance dans les 12 prochains mois"
   },
-  "reminderCount": "{count, plural, one {# rappel} other {# rappels}}"
+  "reminderCount": "{count, plural, one {# rappel} other {# rappels}}",
+  "cards": {
+    "choose": "Choisir et ordonner les cartes",
+    "save": "Enregistrer",
+    "reset": "Revenir aux cartes habituelles",
+    "failed": "Non enregistré. Réessayez.",
+    "up": "Monter {card}",
+    "down": "Descendre {card}",
+    "decide": "À décider",
+    "next90": "90 prochains jours",
+    "coming": "À venir",
+    "figures": "Chiffres",
+    "readiness": "Niveau de préparation",
+    "sameDay": "Jours chargés",
+    "costs": "Montants dus",
+    "categories": "Éléments par catégorie",
+    "activity": "Activité récente"
+  },
+  "readiness": {
+    "title": "Niveau de préparation",
+    "score": "{ready} éléments actifs sur {total} sont prêts : un rappel à venir, pas en retard et un coût connu.",
+    "none": "Aucun élément actif.",
+    "lowers": "Ce qui fait baisser le score",
+    "more": "{count, plural, one {Et # autre élément.} other {Et # autres éléments.}}",
+    "overdue": "en retard",
+    "noReminder": "aucun rappel à venir",
+    "noCost": "aucun coût"
+  },
+  "sameDay": {
+    "title": "Jours chargés",
+    "intro": "Les jours qui comptent trois échéances ou plus.",
+    "none": "Aucun jour à venir ne compte trois échéances ou plus.",
+    "count": "{count} échéances"
+  }
 }

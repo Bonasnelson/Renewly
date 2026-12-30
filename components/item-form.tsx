@@ -21,6 +21,7 @@ import { currencies } from "@/lib/settings/settings";
 import { Select } from "./item-select";
 import { button, dateField, field, primary, tile } from "./item-styles";
 import { useOnline } from "./offline";
+import type { OwnCategory, OwnField } from "@/lib/items/custom";
 
 type Props = {
   locale: string;
@@ -30,11 +31,13 @@ type Props = {
   /** Absent when adding. */
   saved?: ItemDetails;
   sets: NamedSet[];
+  /** The user's categories and fields with this item's values; null when they could not be read. */
+  custom: [{ categories: OwnCategory[]; fields: OwnField[] }, Record<string, string>] | null;
 };
 
 const before = (date: string, days: number) => new Date(Date.parse(date) - days * 86_400_000).toISOString().slice(0, 10);
 
-export function ItemForm({ locale, profile, now, saved, sets }: Props) {
+export function ItemForm({ locale, profile, now, saved, sets, custom }: Props) {
   const t = useTranslations("items");
   const format = useFormatter();
   const item = saved?.item;
@@ -119,6 +122,9 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
   const cancelBy = dueDate && noticeDays ? before(dueDate, noticeDays) : dueDate;
 
   const check = "flex min-h-11 items-center gap-3";
+  const [own, values] = custom ?? [null, {} as Record<string, string>];
+  const hasMore = Boolean(item?.provider || item?.cancel_steps || item?.cancel_url || item?.risk_override || item?.custom_category_id || Object.keys(values).length);
+  const moreError = (["provider", "cancel_steps", "cancel_url", "risk", "custom_category_id", "fields"] as const).some(invalid);
   // A cost typed after the introductory price ended replaces it: sending it back would apply it again.
   const replaced = Boolean(item?.intro_ends && item.intro_ends < now.slice(0, 10)) && cost !== String(item?.cost ?? "");
   const { ends, after } = intro ?? (replaced ? { ends: "", after: "" } : { ends: item?.intro_ends ?? "", after: String(item?.price_after ?? "") });
@@ -292,6 +298,75 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
       </label>
       <p id="notes-hint" className="text-small text-muted">{t("notesHint")}</p>
       {error("notes")}
+
+      <details open={hasMore || moreError || undefined}>
+        <summary className="min-h-11 cursor-pointer py-2.5 text-h2">{t("more.title")}</summary>
+        <div className="flex flex-col gap-4 pt-2">
+          <label className="flex flex-col gap-1">
+            {t("optional", { label: t("more.provider") })}
+            <input name="provider" maxLength={80} autoComplete="off" defaultValue={item?.provider ?? ""} aria-invalid={invalid("provider")} aria-describedby="provider-error" className={field} />
+          </label>
+          {error("provider")}
+          <label className="flex flex-col gap-1">
+            {t("optional", { label: t("more.cancelSteps") })}
+            <textarea name="cancel_steps" rows={3} maxLength={1000} defaultValue={item?.cancel_steps ?? ""} aria-invalid={invalid("cancel_steps")} aria-describedby="cancel_steps-error" className={`${field} py-2`} />
+          </label>
+          {error("cancel_steps")}
+          <label className="flex flex-col gap-1">
+            {t("optional", { label: t("more.cancelUrl") })}
+            <input name="cancel_url" type="url" maxLength={300} autoComplete="off" defaultValue={item?.cancel_url ?? ""} aria-invalid={invalid("cancel_url")} aria-describedby="cancel_url-error url-hint" className={field} />
+          </label>
+          <p id="url-hint" className="text-small text-muted">{t("more.cancelUrlHint")}</p>
+          {error("cancel_url")}
+          <Select label={t("more.risk")} name="risk" defaultValue={item?.risk_override ?? ""}>
+            <option value="">{t("more.riskAuto")}</option>
+            {(["low", "medium", "high"] as const).map((level) => (
+              <option key={level} value={level}>{t(`risk.${level}`)}</option>
+            ))}
+          </Select>
+          {error("risk")}
+          {own && own.categories.length > 0 && (
+            <Select label={t("more.ownCategory")} name="custom_category_id" defaultValue={item?.custom_category_id ?? ""}>
+              <option value="">{t("more.noCategory")}</option>
+              {own.categories.map((one) => (
+                <option key={one.id} value={one.id}>{one.name}</option>
+              ))}
+            </Select>
+          )}
+          {error("custom_category_id")}
+          {own && own.fields.length > 0 && (
+            <>
+              <p id="fields-hint" className="text-small text-muted">{t("more.fieldsHint")}</p>
+              {own.fields.map((one) =>
+                one.type === "boolean" ? (
+                  <Select key={one.id} label={one.name} name={`field_${one.id}`} defaultValue={values[one.id] ?? ""}>
+                    <option value="">{t("more.notSet")}</option>
+                    <option value="true">{t("more.yes")}</option>
+                    <option value="false">{t("more.no")}</option>
+                  </Select>
+                ) : (
+                  <label key={one.id} className="flex flex-col gap-1">
+                    {t("optional", { label: one.name })}
+                    {/* A number input sends nothing for text it cannot read, which would clear the saved value. */}
+                    {one.type === "number" && <input type="hidden" name="number_field" value={one.id} />}
+                    <input
+                      name={`field_${one.id}`}
+                      type={one.type === "number" ? "text" : one.type}
+                      inputMode={one.type === "number" ? "decimal" : undefined}
+                      maxLength={200}
+                      autoComplete="off"
+                      defaultValue={values[one.id] ?? ""}
+                      aria-describedby="fields-hint"
+                      className={one.type === "date" ? dateField : field}
+                    />
+                  </label>
+                ),
+              )}
+              {error("fields")}
+            </>
+          )}
+        </div>
+      </details>
 
       <p role="alert" className="font-semibold text-warning empty:hidden">
         {!saving && !dateNotice && result?.notice && t(`errors.${result.notice}`, { min: 0, max: 0 })}
