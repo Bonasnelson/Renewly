@@ -2,7 +2,7 @@
 
 Status: approved at Gate 4, 2026-12-29. Written because Renewly is designed as if Quebec's private-sector privacy law applies (decision 9). Not legal advice. Reviewed again before launch and whenever new data or a new service is added.
 
-**Person responsible:** to be named by the owner before launch, with a title and contact address published in the privacy policy.
+**Person responsible:** to be named by the owner in phase 1, before the first privacy page goes online, with a title and contact address published in the privacy policy.
 
 ## What is collected and why
 | Data | Why | Required |

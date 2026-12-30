@@ -1,0 +1,42 @@
+# Tasks: phase 1, sign-in and foundations
+Spec (approved 2026-12-29): `docs/specs/2026-12-29-phase-1-foundations.md`. Screens: `docs/design/renewly-1.0.html`, "Phase 1" in the prototype bar. Look: `DESIGN.md`. Rules: `docs/architecture/technical-architecture.md`.
+Done when: the five acceptance criteria of the spec pass. Later phases get their own list and approval.
+
+## Board
+| ID | Title | Owner | Files (only these) | Done when | Status |
+|---|---|---|---|---|---|
+| 1 | Project base: Next.js, TypeScript, Tailwind with `DESIGN.md` tokens, self-hosted font, `/en` and `/fr`, one message file per screen, Vitest | coder-1 | `package.json`, config files, `proxy.ts`, `app/[locale]/layout.tsx`, `messages/`, `tests/unit/`, `.env.example` | `npm run lint`, `npx tsc --noEmit`, `npm test` (fails if a text is missing in one language), `npm run build` pass | done |
+| 2 | Setup guide: Google Cloud, two Supabase projects (email, phone and anonymous sign-up off), Vercel in Montreal | coder-2 | `docs/setup.md` | Every name in `.env.example` explained; no real value | done |
+| 3 | Step A: sign-in on the live address (Google button with a one-time value, popup and full page tried) and the privacy page | coder-1 | `app/[locale]/page.tsx`, `app/[locale]/privacy/`, `app/auth/`, `lib/supabase/`, their message files, `package.json` | Owner signs in on phone and computer; a forged or reused token is refused. If Google refuses the address, stop | review: code accepted, live test needs accounts |
+| 4 | Database: `profiles`, `allowed_emails`, `save_profile`, sign-up hook, profile trigger, row rules, rights | coder-2 | `supabase/` | Database tests: two users separated, rights list as expected, unlisted address refused whatever its capitals, bad timezone refused | review: accepted on reading, tests not run |
+| 5 | App shell: menu (Items, Settings), themes, empty Items page, manifest, icons, service worker that stores nothing, security headers | coder-1 | `app/[locale]/(app)/layout.tsx`, `.../items/`, `public/`, `next.config.*`, their message files | Build passes; installs with name and icon; fits 390 and 1440 px, both themes | todo |
+| 6 | Guard: private pages, return address, sign-in messages, no caching of signed-in pages | coder-1 | `proxy.ts`, `app/[locale]/page.tsx`, `app/auth/`, `lib/auth/` | Tests: outside return address ignored; signed out goes to sign-in and back; each message of the prototype shows; first sign-in (`profiles.saved_at` empty) calls `save_profile` with the browser language and timezone | todo |
+| 7 | Settings and sign out | coder-2 | `app/[locale]/(app)/settings/`, its message files | Saved on one device, seen on another; failed save keeps input; after sign out, Back shows no private page | todo |
+| 8 | End-to-end and accessibility tests | coder-1 | `tests/e2e/`, `playwright.config.ts`, `package.json` | Spec criteria covered in the temporary database; automatic accessibility check passes; both widths and themes | todo |
+| 9 | Automatic checks and release gate, sign-up check script, one rollback tried | coder-2 | `.github/workflows/`, `scripts/`, `package.json` | A deliberately failing check blocks the release; email sign-up is refused in both projects | todo |
+
+## Order
+1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
+
+## Rules for coders
+Coder 1 and coder 2 both work in this folder. The lead gives out the tasks, checks the work and updates this board.
+- One task, only its files. No commit, push or merge. No package outside the stack of the architecture document (with Vitest, pgTAP and `@axe-core/playwright`). Pin exact current versions, checked with `npm view`.
+- Test first for logic. Made-up data only; no real address, key or contact in any file.
+- Report in 10 lines at most: status, files changed, check run and result, open issues. After one failed attempt at a blocker, stop and report.
+
+## Needed from the owner
+- Add-form test: skipped by the owner on 2026-12-29 (decision 13).
+- Before task 3: Google Cloud, Supabase and Vercel accounts; privacy title and public address.
+- Before task 4: Docker Desktop, to run database tests here. Without it they run only on GitHub, and each run needs your yes to push.
+
+## To prove on the live test
+- The full-page button works with the one-time value.
+- The sign-up hook also runs for a Google token sign-up: try an unlisted account.
+- Google picture address: remove it if Supabase allows (privacy assessment row 11); until then the privacy page must not say it is not stored.
+
+## Likely surprises
+- Sign-in page left open for long: fresh one-time value and a retry message (task 3, 6).
+- Sign-in or Save pressed twice: one result (task 6, 7).
+- Unknown browser timezone: `America/Toronto` (task 4).
+- Listed address typed with capitals: accepted (task 4).
+- Address removed from the list after the account exists: it can still sign in; the guide says how to remove the account (task 2).

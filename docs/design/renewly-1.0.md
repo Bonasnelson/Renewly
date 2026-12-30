@@ -42,7 +42,7 @@ Passport, chosen 2026-12-29 over Countdown (large numbers of days left) and Year
 | Any save | Button disabled, "Saving" | | "No connection. Nothing was saved." with Try again; changed elsewhere: "This item changed. Look again before saving" | |
 
 ## In the prototype, and later
-Clickable now: dashboard, items, add and edit form (also in French), item panel, calendar month and agenda, Analytics, push setup, notifications, part of Settings. Designed in their own phase, with the same cycle: landing and sign-in errors (1), full Settings (1 to 3), week view (4), onboarding and account deletion (6).
+Clickable now: dashboard, items, add and edit form (also in French), item panel, calendar month and agenda, Analytics, push setup, notifications, part of Settings. Phase 1 screens (sign-in with its errors, privacy, empty Items, its Settings) are under "Phase 1" in the prototype bar. Designed in their own phase, with the same cycle: full Settings (1 to 3), week view (4), onboarding and account deletion (6).
 
 ## Wireframe: dashboard
 ```

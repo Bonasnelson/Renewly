@@ -1,0 +1,132 @@
+# Setting up the accounts
+
+For the owner. Creates the three free accounts Renewly needs: Supabase (database and sign-in), Vercel (website) and Google Cloud (the Google sign-in button).
+
+Steps were checked against the providers' documentation on 2026-12-29, not tried in the dashboards. **(unverified)** marks what the documentation did not state; screen labels may differ a little.
+
+**Never put a key, password or real address in this repository.** It is public. Keep passwords in a password manager.
+
+## Variables
+
+The names are in `.env.example`. Copy it to `.env.local` for your computer (Git ignores that file) and enter the same names in Vercel.
+
+| Name | What it is | Where to find it | Secret? |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Address of a Supabase project | Supabase, **Connect** button, or **Settings > API Keys** | No, the browser receives it |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key, starts with `sb_publishable_` | Same place | No, the browser receives it. Database rules protect the data |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Identifies Renewly to Google | Google Cloud, **Clients** (step 3) | No, the browser receives it |
+| `PRIVACY_CONTACT_EMAIL` | Contact address shown on the privacy page | An address you choose | No, visitors can read it |
+
+Renewly never needs the key that starts with `sb_secret_`, or the old `service_role` key. Do not copy either one anywhere.
+
+## Order
+
+1. Supabase, two projects
+2. Vercel project, which gives the live address
+3. Google Cloud
+4. Connect Google to Supabase
+5. Variables
+
+Step 2 needs the application code to be on GitHub first.
+
+## 1. Supabase: two projects
+
+Create two projects at <https://supabase.com/dashboard>: one **live**, one **test** (used on your computer and for previews). The free plan's allowance is used up by these two.
+
+For each project:
+
+1. Choose the region **Canada (Central)**, `ca-central-1`. It [cannot be changed later](https://supabase.com/docs/guides/platform/regions).
+2. Save the database password in your password manager.
+
+Then, on the [providers page](https://supabase.com/dashboard/project/_/auth/providers) of **each** project ([settings reference](https://supabase.com/docs/guides/auth/general-configuration)):
+
+1. **Email:** turn it off and save. It is [on by default](https://supabase.com/docs/guides/auth/passwords). (The label of the switch is unverified.)
+2. **Phone:** make sure it is off. (unverified)
+3. **Allow anonymous sign-ins:** off.
+4. **Allow new users to sign up:** off. See step 6 for when to turn it on.
+
+Free projects are [paused after about a week of low activity](https://supabase.com/docs/guides/platform/free-project-pausing). Restart a paused one from the dashboard.
+
+## 2. Vercel
+
+1. At <https://vercel.com>, create a project from the GitHub repository. Keep the framework preset **Next.js**. (The menu path is unverified.) The project name becomes part of the address, so choose it now.
+2. **Settings > Functions > Function Regions:** choose [`yul1`](https://vercel.com/docs/regions) (Montreal) instead of the default `iad1`, then redeploy. The free plan allows one region ([reference](https://vercel.com/docs/functions/configuring-functions/region)); that it can be Montreal is unverified.
+3. Write down the live address, `https://<project-name>-<account>.vercel.app` or the shorter one Vercel shows under **Domains**.
+4. Previews need one fixed address, because Google accepts exact addresses only. Choose one branch, for example `preview`. Its address stays the same between pushes: `https://<project-name>-git-preview-<account>.vercel.app` ([reference](https://vercel.com/docs/deployments/generated-urls)). Copy the real one from Vercel, as long names are shortened.
+
+## 3. Google Cloud
+
+Create a project at <https://console.cloud.google.com>, then:
+
+1. [**Branding**](https://console.developers.google.com/auth/branding) ([help](https://support.google.com/cloud/answer/15549049)): application name `Renewly`, support email, home page (the live address), privacy policy (the live address followed by `/en/privacy`), authorized domain. The privacy link is required before publishing to everyone.
+2. [**Audience**](https://console.developers.google.com/auth/audience) ([help](https://support.google.com/cloud/answer/15549945)): user type **External**. Leave the status on **Testing** until the privacy page is online, and add your own address under **Test users** (unverified whether Google needs it for these scopes). Then select **Publish app**.
+3. [**Data Access**](https://console.developers.google.com/auth/scopes): only `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile`. Anything more can require a review by Google.
+4. [**Clients**](https://console.developers.google.com/auth/clients) ([help](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)): **Create client**, type **Web application**. One client serves both Supabase projects.
+
+**Authorized JavaScript origins** (no path, no final slash):
+
+- the live address
+- the preview address
+- `http://localhost`
+- `http://localhost:3000`
+
+**Authorized redirect URIs** (for the full-page version of the button):
+
+- the live address followed by `/auth/google`
+- the preview address followed by `/auth/google`
+- `http://localhost:3000/auth/google`
+
+Google has not been confirmed to accept a free `vercel.app` address. **If it refuses, stop.** Buying a domain has to be decided first (decision 8 in `docs/decisions.md`).
+
+## 4. Connect Google to Supabase
+
+In **both** Supabase projects, open the [Google provider](https://supabase.com/dashboard/project/_/auth/providers?provider=Google) ([guide](https://supabase.com/docs/guides/auth/social-login/auth-google)):
+
+1. Turn it on.
+2. **Client IDs:** paste the client ID from step 3.
+3. **Client Secret:** leave empty, because Renewly checks Google's token and does not use the redirect through Supabase. If the form will not save without it, paste the secret into that field and nowhere else. (unverified)
+4. **Skip nonce check:** leave off. It protects against a reused sign-in.
+
+## 5. Variables
+
+**On your computer:** in `.env.local`, use the **test** project's address and key.
+
+**On Vercel**, under **Settings > Environment Variables** ([reference](https://vercel.com/docs/environment-variables)):
+
+| Environment | Supabase address and key | Client ID and contact address |
+|---|---|---|
+| Production | live project | same everywhere |
+| Preview | test project | same everywhere |
+| Development | test project | same everywhere |
+
+Redeploy after any change.
+
+## 6. Who may create an account
+
+### Until the sign-up hook is built
+
+Any Google account can create an account while **Allow new users to sign up** is on. Turn it on only while you sign in for the first time, then turn it off again. Existing accounts can still sign in.
+
+### Switching the hook on (task 4)
+
+The database work of task 4 creates the address list (`allowed_emails`) and the function that refuses other addresses. After it has been applied to a project:
+
+1. Add your address to the list (below).
+2. Open **Authentication > Hooks** ([page](https://supabase.com/dashboard/project/_/auth/hooks)), choose **Before User Created**, type **Postgres Function**, and select the function `public.refuse_unlisted_email`. This hook is [included in the free plan](https://supabase.com/docs/guides/auth/auth-hooks).
+3. Turn **Allow new users to sign up** on.
+4. Try an account that is **not** listed. It must be refused. If it gets in, turn sign-ups off and delete that account.
+
+**At launch,** when anyone may register, switch this hook off in **Authentication > Hooks**. Emptying the list is not enough: an empty list refuses everyone.
+
+### Adding a listed address
+
+In the Supabase table editor, open `allowed_emails` and insert a row with the address, for example `person@example.com`. Capital letters do not matter once task 4 is in place. Never put the list in the repository.
+
+### Removing someone
+
+**Removing an address from the list does not block an account that already exists.** It can still sign in. To remove access:
+
+1. Delete the address from `allowed_emails` first, so the account cannot be created again.
+2. Open [**Authentication > Users**](https://supabase.com/dashboard/project/_/auth/users) and delete the user. This cannot be undone.
+
+A device that is already signed in keeps working until its current access token expires ([reference](https://supabase.com/docs/guides/auth/managing-user-data)). If the person used both projects, do this in each.

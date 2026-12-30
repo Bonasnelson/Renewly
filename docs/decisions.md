@@ -107,3 +107,12 @@
 - Alternatives: treat them like other items, which fills the dashboard with false alarms.
 - Consequences: one rule more in reminders, the calendar and Analytics.
 - Evidence: `docs/requirements/PRD.md`
+
+## 13. No add-form test before phase 1
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: decision 11 planned to show the add form to 3 to 5 people before phase 1.
+- Decision: skip that test and start coding. The rest of decision 11 stands.
+- Alternatives: test first, which delays the start.
+- Consequences: problems with the add form show up later, when it is costlier to change.
+- Evidence: `docs/planning/implementation-roadmap.md`
