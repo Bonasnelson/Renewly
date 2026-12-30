@@ -71,6 +71,8 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 64 | Security review of the email sign-in server side (part of plan task F) | coder-1 | `lib/auth/email.ts`, `app/auth/`, `tests/unit/email-auth.test.ts` | Findings by severity; real ones fixed with a test; action names and states unchanged | done: 7919bee; one High open with the owner (password field on the confirm page) |
 | 65 | Password settings and rate-limit answer left over from the review | coder-1 | `supabase/config.toml`, `docs/setup.md`, `lib/auth/email.ts`, its test | Settings named as in Supabase source; rate limit answers "wait" | done: unit tests and types pass; settings not tried on a real project |
 | 66 | Email sign-in tested against a real database in CI | coder-1 | `tests/auth/`, `.github/workflows/checks.yml` | Confirmation, same answer for known and unknown, second sign-up, reset | written; never run against Supabase, first run is in CI after a push |
+| 67 | Password set on the confirm page (server), delete unconfirmed accounts after 7 days, rate-limit guide | coder-1 | `lib/auth/email.ts`, `app/auth/email/`, `supabase/migrations/` (new), `messages/*/privacy.json`, `docs/setup.md`, their tests | Tests pass; privacy text matches the migration | doing |
+| 68 | Password field on the confirm screen | coder-2 | `components/auth/`, `messages/*/auth.json`, its e2e | Both languages; tests and e2e pass | doing |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
