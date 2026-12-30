@@ -11,7 +11,7 @@ export function Bars({ bars, columns }: { bars: Bar[]; columns?: boolean }) {
         const share = { "--share": most ? bar.value / most : 0 } as React.CSSProperties;
         const body = (
           <>
-            <span className="text-small">{bar.label}</span>
+            <span className={`text-small ${columns ? "min-[1100px]:min-h-[2lh]" : ""}`}>{bar.label}</span>
             <span aria-hidden className={`block h-3 ${columns ? "min-[1100px]:flex min-[1100px]:h-32 min-[1100px]:w-full min-[1100px]:items-end" : ""}`}>
               <span
                 style={share}

@@ -46,6 +46,7 @@
   "byCategory": "Items by category",
   "activity": "Recent activity",
   "noActivity": "No activity yet.",
+  "activityLine": "{name}: {event}",
   "events": {
     "created": "Added",
     "edited": "Details changed",

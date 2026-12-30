@@ -378,7 +378,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
             <li key={`${event.item_id}-${event.id}`} className="border-t border-border first:mt-2">
               <Link href={`/${locale}/items/${event.item_id}`} className="flex min-h-11 flex-wrap items-center justify-between gap-2 hover:bg-background">
                 <span className="wrap-anywhere">
-                  {figures.items.find((item) => item.id === event.item_id)?.name}: {t(`events.${event.type}`)}
+                  {t("activityLine", { name: figures.items.find((item) => item.id === event.item_id)?.name ?? "", event: t(`events.${event.type}`) })}
                 </span>
                 <span className="text-small text-muted">{format.dateTime(new Date(event.at), { dateStyle: "medium", timeZone: timezone })}</span>
               </Link>

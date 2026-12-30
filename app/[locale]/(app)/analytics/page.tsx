@@ -273,7 +273,7 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
                   {dates.map((each) => (
                     <li key={`${each.item_id}-${each.date}`}>
                       <Link href={`/${locale}/items/${each.item_id}`} className="flex min-h-11 items-center gap-2 text-small hover:bg-background">
-                        <span className="font-semibold tabular-nums">{day(each.date)}</span>
+                        <span className="whitespace-nowrap font-semibold tabular-nums">{day(each.date)}</span>
                         <span className="wrap-anywhere">
                           {name(each.item_id)}
                           {each.expected && `, ${t("expected")}`}

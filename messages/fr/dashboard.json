@@ -46,6 +46,7 @@
   "byCategory": "Éléments par catégorie",
   "activity": "Activité récente",
   "noActivity": "Aucune activité pour l’instant.",
+  "activityLine": "{name} : {event}",
   "events": {
     "created": "Ajouté",
     "edited": "Détails modifiés",
