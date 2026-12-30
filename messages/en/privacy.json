@@ -17,7 +17,7 @@
   },
   "where": {
     "title": "Where it goes",
-    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. Google handles sign-in outside Quebec and never receives your items. Encrypted backups are stored by GitHub outside Quebec, without the key that opens them."
+    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. Google handles sign-in outside Quebec; signing in sends Google none of your items. Encrypted backups are stored by GitHub outside Quebec, without the key that opens them."
   },
   "push": {
     "title": "Messages on your devices",
