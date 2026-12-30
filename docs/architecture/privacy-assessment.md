@@ -46,6 +46,7 @@ The law asks for a written agreement for transfers. Before launch: read and file
 | Owner or intruder opens an attached file | Same protection as the database; the policy says they can | Medium |
 | Harmful file attached | No scanner: never opened or converted, only its sender can fetch it, saved and not displayed, the screen says it is not scanned | Low |
 | Attached file lost | No backup of files; the screen says to keep the original | Medium |
+| File name kept in a log: a download link carries it to Supabase | The link lasts one minute; the log is kept for the time Supabase sets | Low |
 | Backups keep deleted data | Encrypted, gone within 30 days, stated in the policy. A restore deletes those accounts again | Low |
 | Google account lost | No access and no export: we cannot prove who is asking. Stated in the policy, with advice to export | Medium |
 
