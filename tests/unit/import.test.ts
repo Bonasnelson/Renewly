@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { csv } from "@/lib/export/csv";
-import { duplicateKey, itemColumns, parseImport } from "@/lib/import/items";
+import { duplicateKey, itemColumns, parseImport, pickRows } from "@/lib/import/items";
 
 const sets = { short: [3], long: [30, 7], documents: [180] };
 const read = (text: string, existing: string[] = []) =>
@@ -61,5 +61,31 @@ describe("CSV import", () => {
     expect(read(`name,category,due_date\n${"A,other,2027-01-01\n".repeat(501)}`)).toEqual({ error: "rows" });
     expect(parseImport(new Uint8Array([0x6e, 0xe9]), { existing: new Set(), sets })).toEqual({ error: "encoding" });
     expect(parseImport(new Uint8Array(1_000_001), { existing: new Set(), sets })).toEqual({ error: "size" });
+  });
+});
+
+describe("the rows chosen to be saved", () => {
+  const file = () => rows("name,category,due_date\nA,other,2027-01-01\nB,boats,2027-01-02\nC,other,2027-01-03\n");
+  const one = "11111111-1111-4111-8111-111111111111";
+  const two = "22222222-2222-4222-8222-222222222222";
+
+  it("takes the chosen lines under the ids the report gave them", () => {
+    expect(pickRows(file(), [{ line: 4, id: two }, { line: 2, id: one }])).toMatchObject([
+      { p_id: two, p_name: "C" },
+      { p_id: one, p_name: "A" },
+    ]);
+  });
+
+  it.each([
+    ["no line", []],
+    ["not a list", { line: 2, id: one }],
+    ["a refused line", [{ line: 3, id: one }]],
+    ["a line that is not there", [{ line: 9, id: one }]],
+    ["an id that is not one", [{ line: 2, id: "x" }]],
+    ["the same line twice", [{ line: 2, id: one }, { line: 2, id: two }]],
+    ["the same id twice", [{ line: 2, id: one }, { line: 4, id: one }]],
+    ["nothing", null],
+  ])("refuses %s", (_, chosen) => {
+    expect(pickRows(file(), chosen)).toBeNull();
   });
 });

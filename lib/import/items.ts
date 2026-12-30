@@ -1,5 +1,6 @@
 // Reads a CSV file of items. Each row passes the same checks as the add form; nothing is saved here.
 import { type Field, type ItemInput, type ReminderSets, parseItem, suggestedDays, suggestedType, categories } from "@/lib/items/items";
+import { isId } from "@/lib/items/store";
 import { currencies } from "@/lib/settings/settings";
 
 export const itemColumns = [
@@ -118,4 +119,24 @@ export function parseImport(
       return { line, item, duplicate };
     }),
   };
+}
+
+/**
+ * The rows the user chose to save, as import_items takes them, under the ids the report gave them,
+ * so that a second press adds nothing. Null when the choice, sent by the browser, does not fit the file.
+ */
+export function pickRows(rows: Row[], chosen: unknown): (ItemInput & { p_id: string })[] | null {
+  if (!Array.isArray(chosen) || !chosen.length) return null;
+  const ready = new Map(rows.flatMap((row) => ("item" in row ? [[row.line, row.item] as const] : [])));
+  const ids = new Set<string>();
+  const picked: (ItemInput & { p_id: string })[] = [];
+  for (const choice of chosen) {
+    const { line, id } = (choice ?? {}) as { line?: unknown; id?: unknown };
+    const item = ready.get(line as number);
+    if (!item || !isId(id) || ids.has(id)) return null;
+    ready.delete(line as number);
+    ids.add(id);
+    picked.push({ p_id: id, ...item });
+  }
+  return picked;
 }

@@ -130,6 +130,12 @@ export function answerItems(user, method, path, body, query) {
 
   if (name === "item_events") return [200, [...(mine?.events ?? [])].reverse()];
   if (method !== "POST") return;
+  if (name === "rpc/import_items") {
+    // The ids already there add nothing, as in the database.
+    const added = body.p_items.filter((entry) => !items.some((item) => item.id === entry.p_id));
+    for (const entry of added) items.push({ id: entry.p_id, version: 1, ...fields(entry), currency: entry.p_currency ?? "CAD", reminders: reminders(entry), events: [] });
+    return [200, added.length];
+  }
   if (name === "rpc/add_item") {
     // The same id again adds nothing, as in the database.
     if (!mine) {
