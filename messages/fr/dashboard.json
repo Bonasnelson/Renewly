@@ -53,7 +53,7 @@
     "cost_changed": "Coût modifié",
     "renewed": "Renouvelé",
     "cancelled": "Annulé",
-    "no_action": "Aucune action nécessaire",
+    "no_action": "Aucune action requise",
     "auto_renewed": "Renouvelé automatiquement",
     "corrected": "Corrigé",
     "archived": "Archivé",
@@ -98,7 +98,7 @@
     "figures": "Chiffres",
     "readiness": "Niveau de préparation",
     "sameDay": "Jours chargés",
-    "costs": "Montants dus",
+    "costs": "Montants à payer",
     "categories": "Éléments par catégorie",
     "activity": "Activité récente"
   },

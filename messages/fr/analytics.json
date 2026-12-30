@@ -17,7 +17,7 @@
     "12m": "12 derniers mois"
   },
   "onTimeOf": "{onTime} dates sur {counted} traitées à temps",
-  "apart": "{count, plural, =0 {Aucune date automatique n’est écartée.} one {# date automatique sans décision n’est pas comptée.} other {# dates automatiques sans décision ne sont pas comptées.}}",
+  "apart": "{count, plural, =0 {Aucune date à renouvellement automatique n’est écartée.} one {# date à renouvellement automatique sans décision n’est pas comptée.} other {# dates à renouvellement automatique sans décision ne sont pas comptées.}}",
   "byMonth": "Par mois",
   "byCategory": "Par catégorie",
   "timingTitle": "Quand les dates ont été traitées",
@@ -35,7 +35,7 @@
   "decisions": {
     "renewed": "Renouvelé ou payé",
     "cancelled": "Annulé",
-    "no_action": "Aucune action nécessaire",
+    "no_action": "Aucune action requise",
     "open": "Pas encore décidé"
   },
   "ahead": "Les 12 prochains mois",

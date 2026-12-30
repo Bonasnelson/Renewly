@@ -1,6 +1,6 @@
 {
   "title": "Calendrier",
-  "today": "Aujourd'hui",
+  "today": "Aujourd’hui",
   "previous": "Précédent",
   "next": "Suivant",
   "view": "Affichage",
@@ -15,11 +15,11 @@
   "newDate": "Déplacer ce rappel au",
   "move": "Déplacer",
   "back": "Retour",
-  "openItem": "Ouvrir l'élément",
+  "openItem": "Ouvrir l’élément",
   "moved": "Rappel déplacé au {date}.",
   "undo": "Annuler",
   "problems": {
-    "gone": "Ce rappel n'existe plus. Rechargez la page.",
+    "gone": "Ce rappel n’existe plus. Rechargez la page.",
     "state": "Ce rappel ne peut plus être déplacé.",
     "reminderPast": "Non déplacé. Choisissez un moment à venir.",
     "reminderLate": "Non déplacé. Un élément qui se renouvelle seul ne peut pas avoir de rappel après son échéance.",

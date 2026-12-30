@@ -75,7 +75,7 @@
   "monthly": "Tous les mois",
   "yearly": "Tous les ans",
   "custom": "Autre intervalle",
-  "every": "Tous les",
+  "every": "Intervalle",
   "unit": "Unité",
   "units": {
     "day": "jours",

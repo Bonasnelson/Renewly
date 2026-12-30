@@ -43,7 +43,7 @@
     "title": "Calendrier des résiliations",
     "about": "Les éléments actifs avec un préavis, la date limite la plus proche en premier.",
     "empty": "Aucun élément actif n’a de préavis.",
-    "cancelBy": "Résilier avant le {date}",
+    "cancelBy": "Résilier au plus tard le {date}",
     "passed": "La date limite de résiliation, le {date}, est passée",
     "notice": "{days, plural, one {# jour de préavis} other {# jours de préavis}}",
     "link": "Page de résiliation"

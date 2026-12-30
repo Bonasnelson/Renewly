@@ -13,7 +13,7 @@
   "category": "Nouvelle catégorie",
   "days": "Nombre de jours",
   "daysHint": "Un nombre négatif avance la date.",
-  "set": "Modèle de rappels",
+  "set": "Série de rappels",
   "typed": "Saisi ici",
   "reminderDays": "Jours avant",
   "reminderDaysHint": "Jusqu’à 10 nombres, par exemple 30, 7. Ils remplacent les rappels des éléments.",
