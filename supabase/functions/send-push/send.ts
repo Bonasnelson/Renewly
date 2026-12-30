@@ -29,18 +29,21 @@ function allowed(endpoint: string) {
   }
 }
 
+// Without a name, every message says the same, so that it gives nothing away on a locked screen.
+const hidden = { en: "A date needs your attention", fr: "Une date demande votre attention" };
+
 const texts = {
   en: {
-    reminder: (name: string | null) => (name ? `Reminder: ${name}` : "You have a reminder"),
-    due_today: (name: string | null) => (name ? `${name} is due today` : "Something is due today"),
-    overdue: (name: string | null) => (name ? `${name} is overdue` : "Something is overdue"),
+    reminder: (name: string | null) => (name ? `Reminder: ${name}` : hidden.en),
+    due_today: (name: string | null) => (name ? `${name} is due today` : hidden.en),
+    overdue: (name: string | null) => (name ? `${name} is overdue` : hidden.en),
     test: () => "Test message. Notifications work.",
   },
   fr: {
-    reminder: (name: string | null) => (name ? `Rappel : ${name}` : "Vous avez un rappel"),
+    reminder: (name: string | null) => (name ? `Rappel : ${name}` : hidden.fr),
     due_today: (name: string | null) =>
-      name ? `${name} arrive à échéance aujourd’hui` : "Une échéance arrive aujourd’hui",
-    overdue: (name: string | null) => (name ? `${name} est en retard` : "Un élément est en retard"),
+      name ? `${name} arrive à échéance aujourd’hui` : hidden.fr,
+    overdue: (name: string | null) => (name ? `${name} est en retard` : hidden.fr),
     test: () => "Message d’essai. Les notifications fonctionnent.",
   },
 };

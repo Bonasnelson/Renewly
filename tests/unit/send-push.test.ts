@@ -35,9 +35,14 @@ describe("sending one push message", () => {
   it("says nothing about the item unless its name was handed over", async () => {
     const { result, payload, posted } = await run();
     expect(result).toBe("sent");
-    expect(payload).toEqual({ title: "Renewly", body: "You have a reminder", url: "/en/items/item-1", tag: "tag-1" });
+    expect(payload).toEqual({ title: "Renewly", body: "A date needs your attention", url: "/en/items/item-1", tag: "tag-1" });
     expect(posted[0][1].redirect).toBe("manual");
     expect(posted[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it.each(["reminder", "due_today", "overdue"] as const)("uses the same words for a %s without a name", async (kind) => {
+    expect((await run({ kind })).payload.body).toBe("A date needs your attention");
+    expect((await run({ kind, language: "fr" })).payload.body).toBe("Une date demande votre attention");
   });
 
   it("uses the user's language and the name", async () => {
