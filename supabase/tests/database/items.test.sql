@@ -278,9 +278,11 @@ select results_eq(
   'restoring brings the reminders still ahead back'
 );
 
--- Self-renewing items move on when read
+-- Self-renewing items move on when read. The first date is three months back, inside the year that
+-- is replayed date by date (limits.test.sql covers what is older).
 select public.add_item(p_id => '00000000-0000-0000-0000-000000000103', p_name => 'Streaming',
-  p_category => 'subscriptions', p_due_type => 'billing', p_due_date => '2020-01-31',
+  p_category => 'subscriptions', p_due_type => 'billing',
+  p_due_date => (date_trunc('month', now() at time zone 'America/Toronto') - interval '3 months')::date,
   p_recurrence_unit => 'month', p_recurrence_interval => 1, p_auto_renew => true);
 select public.add_item(p_id => '00000000-0000-0000-0000-000000000104', p_name => 'Passport',
   p_category => 'personal_documents', p_due_type => 'expiration', p_due_date => '2020-01-31');
@@ -288,9 +290,10 @@ select is(public.renew_due_items(), 1, 'only the self-renewing item moves');
 select results_eq(
   $$ select due_date, decided_by_user, resolved_on from public.occurrences
      where item_id = '00000000-0000-0000-0000-000000000103' order by due_date limit 3 $$,
-  $$ values ('2020-01-31'::date, false, '2020-02-01'::date),
-            ('2020-02-29'::date, false, '2020-03-01'::date),
-            ('2020-03-31'::date, false, '2020-04-01'::date) $$,
+  $$ select day::date, false, day::date + 1
+     from (select date_trunc('month', now() at time zone 'America/Toronto') - make_interval(months => ago) as day
+       from (values (3), (2), (1)) as m(ago)) as d
+     order by 1 $$,
   'each date nobody decided on is kept in the history'
 );
 select results_eq(
