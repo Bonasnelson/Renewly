@@ -67,6 +67,8 @@ test("a file is attached, downloaded and deleted, and goes with its item or acco
   // The stored file itself, not only its row: the signed link needs no row.
   const stored = async (from: string) => (await page.request.get(from, { maxRedirects: 0 })).headers().location;
   const status = async (link: string) => (await page.request.get(link)).status();
+  // Storage says a file is gone in the body; its HTTP status is 400, not 404.
+  const reason = async (link: string) => (await (await page.request.get(link)).json()).statusCode;
   const manual = await stored(address!);
   expect(await status(manual)).toBe(200);
   await page.getByRole("button", { name: en.delete, exact: true }).click();
@@ -74,7 +76,7 @@ test("a file is attached, downloaded and deleted, and goes with its item or acco
   await dialog.getByRole("button", { name: en.delete }).click();
   await expect(page).toHaveURL(/\/en\/items$/);
   expect((await page.request.get(address!)).status()).toBe(404);
-  expect(await status(manual)).toBe(404);
+  expect(await reason(manual)).toBe("404");
 
   // So does deleting several at once.
   await addItem(`${name} second`);
@@ -89,7 +91,7 @@ test("a file is attached, downloaded and deleted, and goes with its item or acco
   await expect(dialog).toContainText(bulk.deleteBody);
   await dialog.getByRole("button", { name: bulk.actions.delete }).click();
   await expect(page.getByRole("link", { name: new RegExp(`${name} second`) })).toHaveCount(0);
-  expect(await status(second)).toBe(404);
+  expect(await reason(second)).toBe("404");
 
   // And deleting the account.
   await addItem(`${name} third`);

@@ -10,7 +10,7 @@ export function answerDocuments(user, method, path, body, query, objects) {
   if (method === "GET" && path.startsWith(signed)) {
     const found = objects.get(path.slice(signed.length));
     const name = encodeURIComponent(query.get("download") ?? "file");
-    if (!found) return [404, { message: "gone" }];
+    if (!found) return [400, { statusCode: "404", error: "not_found", message: "Object not found" }];
     return [200, found, { "content-type": "application/octet-stream", "content-disposition": `attachment; filename*=UTF-8''${name}` }];
   }
   if (!user) return;
