@@ -292,7 +292,8 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
      ('20270112000000_dashboard_card_names', exists (select from pg_constraint where conname = 'profiles_dashboard_cards_check' and strpos(pg_get_constraintdef(oid), 'A-Z') > 0)),
      ('20270113000000_attachments', to_regclass('public.documents') is not null),
      ('20270114000000_sign_out_log_limit', exists (select from pg_proc where oid = to_regprocedure('public.sign_out_everywhere()') and strpos(prosrc, 'interval') > 0)),
-     ('20270115000000_reminder_moves', to_regprocedure('private.free_moved_reminders()') is not null)
+     ('20270115000000_reminder_moves', to_regprocedure('private.free_moved_reminders()') is not null),
+     ('20270116000000_undo_keeps_terms', to_regprocedure('private.restore_terms()') is not null)
    ) as markers (file, ran)
    order by file;
    ```
@@ -318,6 +319,7 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
    | `20270113` | Attached files: a private storage bucket, two tables, two new scheduled jobs | New tables only. Changes no row |
    | `20270114` | Signing out everywhere is logged once a minute at most | A function only |
    | `20270115` | A moved reminder comes back for a new date; a sent one is not repeated | Two triggers and a function. Changes no row |
+   | `20270116` | Undo brings back an introductory price and a pending cancellation | One column and two triggers. Changes no row |
 
    No file deletes a row, a table or a column. Value checks and functions that are dropped are created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
 
@@ -341,7 +343,7 @@ None of this has been tried on a real project.
 For the owner, in this order. A step is done when its check holds.
 
 1. **Database password.** In Supabase, reset the live project's database password, in the project's database settings (label unverified). Do the same in the test project if its password was ever written anywhere but your password manager. Save the new one there. The app does not use it. **Check:** `https://<your site>/api/health` still answers with `"status":"ok"`. Step 6 proves the new password.
-2. **Database files.** "Release 1.1 and 2.0" above, steps 1 to 3. They run `20270113` to `20270115`, and in the test project every older file it lacks. **Check:** the query of step 3 shows no `MISSING`.
+2. **Database files.** "Release 1.1 and 2.0" above, steps 1 to 3. They run `20270113` to `20270116`, and in the test project every older file it lacks. **Check:** the query of step 3 shows no `MISSING`.
 3. **Push function.** Step 5 there. **Check:** the command ends without an error, and `select name from vault.secrets;` lists `send_push_url` and `send_push_secret` (if not: section 9, step 6).
 4. **Variables in Vercel** (section 5). Set `PRIVACY_CONTACT_EMAIL`. Keep `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (section 9, step 4). If Vercel's Supabase integration is connected, disconnect it, and remove every variable that is not in the table under "Variables". Disconnecting may also remove variables it added (unverified), so look at the five again before you redeploy. **Check:** after the redeploy, `/en/privacy` shows the contact address, sign-in works and Settings offers notifications.
 5. **Checks.** "Release 1.1 and 2.0", steps 4, 6 and 7. On a phone, turn on notifications in Settings and send a test. **Check:** six jobs are listed, `/api/health` answers `{"status":"ok","storage":"ok"}`, the message arrives and the three file checks hold.
