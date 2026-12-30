@@ -6,6 +6,7 @@ import { deleteReminderSet, saveReminderSet } from "@/app/[locale]/(app)/setting
 import type { NamedSet } from "@/lib/items/items";
 import type { SetProblem } from "@/lib/items/store";
 import { button, field, tile } from "./item-styles";
+import { useOnline } from "./offline";
 
 const summary = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 wrap-anywhere";
 
@@ -51,6 +52,7 @@ function SetForm({ set }: { set?: NamedSet }) {
   const [problem, setProblem] = useState<SetProblem | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, startTransition] = useTransition();
+  const online = useOnline();
 
   const run = (call: () => Promise<SetProblem | null>, after?: () => void) =>
     startTransition(async () => {
@@ -96,9 +98,9 @@ function SetForm({ set }: { set?: NamedSet }) {
       <p role="alert" className="font-semibold text-warning empty:hidden">{!busy && problem && t(`errors.${problem}`)}</p>
       <p role="status" className="empty:hidden">{!busy && saved && t("saved")}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={button}>{t("save")}</button>
+        <button type="submit" disabled={busy || !online} className={button}>{t("save")}</button>
         {set && (
-          <button type="button" disabled={busy} className={`${button} border-warning text-warning`} onClick={() => run(() => deleteReminderSet(set.id))}>
+          <button type="button" disabled={busy || !online} className={`${button} border-warning text-warning`} onClick={() => run(() => deleteReminderSet(set.id))}>
             {t("delete")}
           </button>
         )}

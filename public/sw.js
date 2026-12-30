@@ -1,7 +1,19 @@
-// Makes the app installable and shows pushed reminders. It stores nothing and answers no request,
-// so a signed-in page is never cached.
-self.addEventListener("install", () => self.skipWaiting());
+// Makes the app installable, shows pushed reminders, and answers a page that cannot load with the
+// offline page. No signed-in page is cached: the three files kept here hold nobody's data.
+// They are fetched at install only, so change the cache name when one of them changes.
+const cacheName = "offline-1";
+const offline = ["/offline.html", "/offline.css", "/offline.js"];
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(offline)));
+});
 self.addEventListener("activate", () => self.clients.claim());
+self.addEventListener("fetch", (event) => {
+  const { origin, pathname } = new URL(event.request.url);
+  const navigation = event.request.mode === "navigate";
+  if (!navigation && !(origin === self.location.origin && offline.includes(pathname))) return;
+  event.respondWith(fetch(event.request).catch(() => caches.match(navigation ? "/offline.html" : pathname)));
+});
 
 self.addEventListener("push", (event) => {
   let message = {};

@@ -4,6 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { deleteAccount } from "@/app/[locale]/(app)/settings/actions";
+import { forgetCopy } from "@/lib/offline/copy";
 import { leavePush } from "@/lib/push/browser";
 import { confirms } from "@/lib/settings/settings";
 import { button, field, tile } from "./item-styles";
@@ -16,6 +17,7 @@ export function DeleteAccount({ locale }: { locale: string }) {
   const [wrong, setWrong] = useState(false);
   const [failed, remove, removing] = useActionState(async (_: boolean, typed: string) => {
     try {
+      forgetCopy();
       await leavePush();
       await deleteAccount(locale, typed);
       return true;

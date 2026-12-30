@@ -9,5 +9,6 @@
     "calendar": "Calendar",
     "analytics": "Analytics",
     "settings": "Settings"
-  }
+  },
+  "offline": "You are offline. Nothing can be saved."
 }

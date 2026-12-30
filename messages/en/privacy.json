@@ -29,7 +29,7 @@
   },
   "keep": {
     "title": "How long",
-    "body": "Your data is kept until you delete your account. Notifications are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again."
+    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again."
   },
   "rights": {
     "title": "Your rights",

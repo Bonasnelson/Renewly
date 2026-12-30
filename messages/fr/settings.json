@@ -158,5 +158,12 @@
       "rate": "Trop de modifications à la fois. Réessayez plus tard.",
       "failed": "Rien n’a été enregistré. Réessayez."
     }
+  },
+  "offline": {
+    "title": "Hors ligne",
+    "keep": "Garder une copie sur cet appareil",
+    "hint": "Les noms, les dates et les coûts de vos éléments, sans vos notes, pour les lire hors ligne. Toute personne qui utilise cet appareil peut les lire. La déconnexion supprime la copie.",
+    "saved": "Copie enregistrée le {date}.",
+    "failed": "La copie n’a pas pu être enregistrée. Réessayez."
   }
 }

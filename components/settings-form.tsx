@@ -13,7 +13,9 @@ import {
   type SaveResult,
   type Theme,
 } from "@/lib/settings/settings";
+import { forgetCopy } from "@/lib/offline/copy";
 import { leavePush } from "@/lib/push/browser";
+import { useOnline } from "./offline";
 import { SignOutEverywhere } from "./sign-out-everywhere";
 
 type Props = {
@@ -67,6 +69,7 @@ export function Select({ label, invalid, ...props }: React.ComponentProps<"selec
 export function SettingsForm({ locale, email, profile, justSaved }: Props) {
   const t = useTranslations("settings");
   const form = useRef<HTMLFormElement>(null);
+  const online = useOnline();
   // Hides an old message as soon as a choice changes.
   const [edited, setEdited] = useState(false);
 
@@ -83,6 +86,7 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
   );
   const [signOutResult, leave, leaving] = useActionState(async () => {
     try {
+      forgetCopy();
       return await signOut(locale, await leavePush());
     } catch (error) {
       unstable_rethrow(error);
@@ -165,7 +169,7 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
           </label>
         ))}
 
-        <button type="submit" disabled={saving} className={`${button} border-text bg-text text-background`}>
+        <button type="submit" disabled={saving || !online} className={`${button} border-text bg-text text-background`}>
           {saving ? t("saving") : t("save")}
         </button>
         <p role="status" className="empty:hidden">

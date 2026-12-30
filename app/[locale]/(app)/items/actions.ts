@@ -126,3 +126,9 @@ export async function changeReminder(locale: string, itemId: string, data: FormD
   revalidatePath("/[locale]/items", "layout");
   return problem ? { problem } : {};
 }
+
+/** For the copy on this device. Null when it cannot be read. */
+export async function offlineItems() {
+  const client = await createClient();
+  return client ? store.readOfflineItems(client).catch(() => null) : null;
+}

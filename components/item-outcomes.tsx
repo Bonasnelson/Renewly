@@ -6,6 +6,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { recordOutcome, type OutcomeState } from "@/app/[locale]/(app)/items/actions";
 import type { Item, Outcome } from "@/lib/items/store";
 import { button, dateField, field, primary } from "./item-styles";
+import { useOnline } from "./offline";
 
 const dialogStyle = "m-auto w-[min(460px,calc(100%-28px))] rounded-lg bg-surface p-6 text-text shadow-lg backdrop:bg-black/50";
 
@@ -39,6 +40,7 @@ export function ItemOutcomes({ locale, item, suggested, pending, today }: Props)
   const t = useTranslations("items");
   const format = useFormatter();
   const [result, run, busy] = useOutcome(locale, item.id);
+  const online = useOnline();
   const [open, setOpen] = useState<"renewed" | "cancelled" | "no_action" | "resume" | "reactivate" | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -64,7 +66,7 @@ export function ItemOutcomes({ locale, item, suggested, pending, today }: Props)
           ? t(`states.${open}`)
           : open && t(`outcomes.${open}`);
   const direct = (outcome: Outcome) => (
-    <button type="button" disabled={busy} className={button} onClick={() => startTransition(() => run([outcome, item.version]))}>
+    <button type="button" disabled={busy || !online} className={button} onClick={() => startTransition(() => run([outcome, item.version]))}>
       {t(`states.${outcome as "pause" | "pending" | "withdraw"}`)}
     </button>
   );
@@ -163,7 +165,7 @@ export function ItemOutcomes({ locale, item, suggested, pending, today }: Props)
               <button type="button" className={button} onClick={() => dialog.current?.close()}>
                 {t("dialogBack")}
               </button>
-              <button type="submit" disabled={busy} className={primary}>
+              <button type="submit" disabled={busy || !online} className={primary}>
                 {busy ? t("saving") : t("outcomes.confirm")}
               </button>
             </div>
@@ -172,7 +174,7 @@ export function ItemOutcomes({ locale, item, suggested, pending, today }: Props)
       </dialog>
 
       {result?.version !== undefined && (result.outcome === "renewed" || result.outcome === "cancelled" || result.outcome === "no_action") && (
-        <UndoBar key={result.version} message={t(`outcomes.done.${result.outcome}`)} busy={busy} undo={() => startTransition(() => run(["correct", result.version!]))} />
+        <UndoBar key={result.version} message={t(`outcomes.done.${result.outcome}`)} busy={busy || !online} undo={() => startTransition(() => run(["correct", result.version!]))} />
       )}
       {!open && problem && ["correct", "pause", "pending", "withdraw"].includes(result!.outcome) && (
         <p role="alert" className="font-semibold text-warning">
@@ -216,9 +218,10 @@ function UndoBar({ message, busy, undo }: { message: string; busy: boolean; undo
 export function CorrectButton({ locale, id, version }: { locale: string; id: string; version: number }) {
   const t = useTranslations("items");
   const [result, run, busy] = useOutcome(locale, id);
+  const online = useOnline();
   return (
     <>
-      <button type="button" disabled={busy} className={button} onClick={() => startTransition(() => run(["correct", version]))}>
+      <button type="button" disabled={busy || !online} className={button} onClick={() => startTransition(() => run(["correct", version]))}>
         {t("outcomes.correct")}
       </button>
       <span role="alert" className="font-semibold text-warning empty:hidden">

@@ -20,6 +20,7 @@ import type { ItemDetails, Profile } from "@/lib/items/store";
 import { currencies } from "@/lib/settings/settings";
 import { Select } from "./item-select";
 import { button, dateField, field, primary, tile } from "./item-styles";
+import { useOnline } from "./offline";
 
 type Props = {
   locale: string;
@@ -38,6 +39,7 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
   const format = useFormatter();
   const item = saved?.item;
   const form = useRef<HTMLFormElement>(null);
+  const online = useOnline();
   // Made once, so a second press of Save is the same item to the database.
   const newId = useRef<string>(undefined);
 
@@ -277,7 +279,7 @@ export function ItemForm({ locale, profile, now, saved, sets }: Props) {
       </p>
       <div className="flex flex-wrap justify-end gap-2">
         <Link href={item ? `/${locale}/items/${item.id}` : `/${locale}/items`} className={button}>{t("cancel")}</Link>
-        <button type="submit" disabled={!ready || saving} className={primary}>{saving ? t("saving") : t("save")}</button>
+        <button type="submit" disabled={!ready || saving || !online} className={primary}>{saving ? t("saving") : t("save")}</button>
       </div>
     </form>
   );

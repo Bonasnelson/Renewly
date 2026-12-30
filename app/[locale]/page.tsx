@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GoogleSignIn } from "@/components/google-sign-in";
+import { ForgetCopy } from "@/components/offline";
 import { PublicHeader } from "@/components/public-header";
 import { homePath } from "@/lib/auth/landing";
 import { returnPath } from "@/lib/auth/return-path";
@@ -43,6 +44,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto grid max-w-[960px] gap-4 p-4 pb-12">
+      <ForgetCopy />
       <PublicHeader locale={locale} />
       <main className="grid items-start gap-4 min-[700px]:grid-cols-2">
         <section className="rounded-lg bg-surface p-5">

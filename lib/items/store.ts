@@ -232,6 +232,14 @@ export async function readNamedSets(client: SupabaseClient): Promise<NamedSet[]>
   return data.map(({ id, name, days, remind_at }) => ({ id, name, days, time: remind_at?.slice(0, 5) ?? null }));
 }
 
+/** What the copy on this device holds: the active items, never their notes. */
+export async function readOfflineItems(client: SupabaseClient) {
+  await renewDue(client);
+  const { data, error } = await client.from("item_list").select("name, due_date, cost, currency").eq("state", "active").order("due_date");
+  if (error) throw error;
+  return data.map(({ name, due_date, cost, currency }) => ({ name, due_date, cost, currency }));
+}
+
 export type SetProblem = "name" | "days" | "taken" | "limit" | "gone" | "rate" | "failed";
 
 const setProblems: Record<string, SetProblem> = { RN010: "limit", "23505": "taken", P0002: "gone", RN004: "rate" };

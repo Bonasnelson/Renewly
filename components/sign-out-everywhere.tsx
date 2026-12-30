@@ -4,6 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useRef } from "react";
 import { signOutEverywhere } from "@/app/[locale]/(app)/settings/actions";
+import { forgetCopy } from "@/lib/offline/copy";
 import { leavePush } from "@/lib/push/browser";
 import { button } from "./item-styles";
 
@@ -12,6 +13,7 @@ export function SignOutEverywhere({ locale }: { locale: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [result, leave, leaving] = useActionState(async () => {
     try {
+      forgetCopy();
       await leavePush();
       return await signOutEverywhere(locale);
     } catch (error) {

@@ -158,5 +158,12 @@
       "rate": "Too many changes at once. Try again later.",
       "failed": "Nothing was saved. Try again."
     }
+  },
+  "offline": {
+    "title": "Offline",
+    "keep": "Keep a copy on this device",
+    "hint": "Names, dates and costs of your items, not your notes, so you can read them offline. Anyone who uses this device can read them. Signing out removes the copy.",
+    "saved": "Copy saved {date}.",
+    "failed": "The copy could not be saved. Try again."
   }
 }

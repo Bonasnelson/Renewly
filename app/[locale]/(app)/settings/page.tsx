@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CalendarLink } from "@/components/calendar-link";
 import { DeleteAccount } from "@/components/delete-account";
 import { button, tile } from "@/components/item-styles";
+import { KeepCopy } from "@/components/offline";
 import { PushDevices } from "@/components/push-devices";
 import { ReminderSets } from "@/components/reminder-sets";
 import { SettingsForm } from "@/components/settings-form";
@@ -94,6 +95,9 @@ export default async function SettingsPage({ params, searchParams }: Props) {
           ))}
         </div>
       </section>
+      <div className="mt-4">
+        <KeepCopy />
+      </div>
       <div className="mt-4">
         <DeleteAccount locale={locale} />
       </div>

@@ -9,5 +9,6 @@
     "calendar": "Calendrier",
     "analytics": "Analyses",
     "settings": "Paramètres"
-  }
+  },
+  "offline": "Vous êtes hors ligne. Rien ne peut être enregistré."
 }
