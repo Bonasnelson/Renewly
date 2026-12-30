@@ -25,5 +25,13 @@
     "reminderLate": "Not moved. An item that renews by itself cannot have a reminder after its due date.",
     "rate": "Not moved. Too many changes in an hour; try again later.",
     "failed": "Not moved. Try again."
+  },
+  "timeline": {
+    "open": "Timeline",
+    "title": "Timeline",
+    "intro": "Due dates and contract ends over the next 12 months.",
+    "back": "Back to the calendar",
+    "overdue": "Overdue",
+    "empty": "No date in the next 12 months."
   }
 }

@@ -25,5 +25,13 @@
     "reminderLate": "Non déplacé. Un élément qui se renouvelle seul ne peut pas avoir de rappel après son échéance.",
     "rate": "Non déplacé. Trop de changements en une heure; réessayez plus tard.",
     "failed": "Non déplacé. Réessayez."
+  },
+  "timeline": {
+    "open": "Chronologie",
+    "title": "Chronologie",
+    "intro": "Les échéances et les fins de contrat des 12 prochains mois.",
+    "back": "Retour au calendrier",
+    "overdue": "En retard",
+    "empty": "Aucune date dans les 12 prochains mois."
   }
 }
