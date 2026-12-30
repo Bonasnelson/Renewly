@@ -200,11 +200,38 @@ jobs:
 
 GitHub emails you when the job fails. Once a month, download the newest backup to your computer.
 
+### The six-hourly job
+
+In the same private repository, add `.github/workflows/six-hourly.yml`. It copies out the ids of deleted accounts, so that a restore misses at most six hours of them even if the old database is gone, and it fails when the reminder job is late. It uses the same `DB_URL` secret. This file has not been run yet.
+
+```yaml
+name: Six-hourly
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  copy-and-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: psql -X -t -A -v ON_ERROR_STOP=1 -c 'select user_id from public.deletions' "$DB_URL" > deletions.txt
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+      # Random ids only, no personal data.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deletions
+          path: deletions.txt
+          retention-days: 30
+      - run: curl -fsS https://renewly-chi.vercel.app/api/health
+```
+
 ### Restore
 
 1. Create a new Supabase project (sections 1, 3 and 4). Do **not** run the migrations in it.
 2. Check out the code that was live when the backup was made.
-3. Accounts deleted after that backup must not come back. If the old database can still be read, save the list first: `psql -X -t -A -c 'select user_id from public.deletions' '<old address>' > deletions.txt`. It holds random ids only.
+3. Accounts deleted after that backup must not come back. If the old database cannot be read, use `deletions.txt` from the newest six-hourly run. If it can, save a fresh list first: `psql -X -t -A -c 'select user_id from public.deletions' '<old address>' > deletions.txt`. It holds random ids only.
 4. In Git Bash, with `psql` 17 and `gpg` installed: `DB_URL='<session pooler address>' DELETIONS=deletions.txt bash scripts/restore.sh <backup file>`. Everything is applied, or nothing. Leave `DELETIONS` out only if there is no list: then restore the newest backup, and delete by hand any account you know was deleted after it.
 
 ### After a restore
