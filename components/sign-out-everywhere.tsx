@@ -22,7 +22,7 @@ export function SignOutEverywhere({ locale }: { locale: string }) {
 
   return (
     <div className="mt-2 flex flex-col gap-2">
-      <button type="button" disabled={leaving} className={`${button} border-control`} onClick={() => dialog.current?.showModal()}>
+      <button type="button" disabled={leaving} className={`${button} self-start border-control`} onClick={() => dialog.current?.showModal()}>
         {leaving ? t("working") : t("open")}
       </button>
       <p role="alert" className="font-semibold text-warning empty:hidden">
