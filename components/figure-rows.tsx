@@ -9,28 +9,32 @@ export function FigureRows({ locale, items, reminders }: { locale: string; items
   const format = useFormatter();
   return (
     <ul>
-      {items.map((item) => (
-        <li key={item.id} className="border-t border-border first:mt-2">
-          <Link href={`/${locale}/items/${item.id}`} className="grid min-h-13.5 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-1 hover:bg-background">
-            <span className="wrap-anywhere">
-              {item.name}
-              <span className="block text-small text-muted">
-                {t(`items.categories.${item.category}`)}
-                {reminders && `, ${t("dashboard.reminderCount", { count: item.pending_reminders })}`}
+      {items.map((item) => {
+        // The amount of the date beside it, which after an introductory price is not today's price.
+        const amount = item.due_cost === undefined ? item.cost : item.due_cost;
+        return (
+          <li key={item.id} className="border-t border-border first:mt-2">
+            <Link href={`/${locale}/items/${item.id}`} className="grid min-h-13.5 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-1 hover:bg-background">
+              <span className="wrap-anywhere">
+                {item.name}
+                <span className="block text-small text-muted">
+                  {t(`items.categories.${item.category}`)}
+                  {reminders && `, ${t("dashboard.reminderCount", { count: item.pending_reminders })}`}
+                </span>
               </span>
-            </span>
-            <span className="tabular-nums">{item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency })}</span>
-            <span className="min-w-24 text-right font-semibold tabular-nums">
-              {item.due_date && format.dateTime(new Date(item.due_date), { dateStyle: "medium", timeZone: "UTC" })}
-              <span className={`block text-small font-normal ${item.status === "overdue" ? "text-warning" : "text-muted"}`}>
-                {item.status && item.days_left !== null
-                  ? `${t(`dashboard.status.${item.status}`)}, ${item.days_left === 0 ? t("items.today") : item.days_left < 0 ? t("items.late", { days: -item.days_left }) : t("items.inDays", { days: item.days_left })}`
-                  : item.state !== "active" && t(`dashboard.status.${item.state}`)}
+              <span className="tabular-nums">{amount !== null && format.number(amount, { style: "currency", currency: item.currency })}</span>
+              <span className="min-w-24 text-right font-semibold tabular-nums">
+                {item.due_date && format.dateTime(new Date(item.due_date), { dateStyle: "medium", timeZone: "UTC" })}
+                <span className={`block text-small font-normal ${item.status === "overdue" ? "text-warning" : "text-muted"}`}>
+                  {item.status && item.days_left !== null
+                    ? `${t(`dashboard.status.${item.status}`)}, ${item.days_left === 0 ? t("items.today") : item.days_left < 0 ? t("items.late", { days: -item.days_left }) : t("items.inDays", { days: item.days_left })}`
+                    : item.state !== "active" && t(`dashboard.status.${item.state}`)}
+                </span>
               </span>
-            </span>
-          </Link>
-        </li>
-      ))}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

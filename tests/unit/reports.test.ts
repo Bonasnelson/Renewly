@@ -116,3 +116,21 @@ describe("parseReport", () => {
     expect(reportYears(data, "2026-06-10")).toEqual([2027, 2026, 2025]);
   });
 });
+
+it("an open date after the introductory price ends is listed at the price after it", () => {
+  const intro: ReportData = {
+    items: [item("i", { cost: 10, intro_ends: "2026-07-31", price_after: 20 })],
+    occurrences: [
+      date("i1", "i", "2026-06-15", "renewed", { cost: 10, currency: "CAD" }),
+      date("i2", "i", "2026-08-15"),
+    ],
+    reminders: [],
+    price_changes: [],
+    payments: [],
+  };
+  expect(reportRows(intro, "annual", 2026, "2026-06-20").map((row) => row.amount)).toEqual([10, 20]);
+  expect(reportRows(intro, "obligations", 2026, "2026-06-20").map((row) => row.amount)).toEqual([20]);
+  // The last day of the introductory price is still at it.
+  const onTheDay: ReportData = { ...intro, occurrences: [date("i3", "i", "2026-07-31")] };
+  expect(reportRows(onTheDay, "annual", 2026, "2026-06-20").map((row) => row.amount)).toEqual([10]);
+});

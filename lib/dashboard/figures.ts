@@ -20,6 +20,8 @@ export type FigureItem = {
   days_left: number | null;
   pending_reminders: number;
   cancelled: boolean;
+  /** What the open date costs, when it differs in time from today's price. See `withDueCosts`. */
+  due_cost?: number | null;
 };
 export type FigureDate = Required<ForecastDate> & { expected: boolean; kept: boolean };
 export type Figures = { today: string; items: FigureItem[]; dates: FigureDate[] };
@@ -43,7 +45,17 @@ export async function readFigures(client: SupabaseClient): Promise<Figures> {
   if (renewed.error) throw renewed.error;
   const { data, error } = await client.rpc("figures");
   if (error) throw error;
-  return data as Figures;
+  return withDueCosts(data as Figures);
+}
+
+/** Puts the open date's own amount on its item: after an introductory price it is not the item's. */
+export function withDueCosts<I extends { id: string }, D extends { item_id: string; cost?: number | null; expected: boolean; kept: boolean }>(figures: {
+  today: string;
+  items: I[];
+  dates: D[];
+}) {
+  const open = new Map(figures.dates.filter((date) => !date.expected && !date.kept).map((date) => [date.item_id, date.cost]));
+  return { ...figures, items: figures.items.map((item): I & { due_cost?: number | null } => ({ ...item, due_cost: open.get(item.id) })) };
 }
 
 export async function readKeptUp(client: SupabaseClient, from: string, to: string): Promise<Handled[]> {

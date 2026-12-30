@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { monthlySpending, parsePayment, priceHistory } from "@/lib/items/money";
+import { withDueCosts } from "@/lib/dashboard/figures";
 
 const change = (id: number, cost: number | null, currency = "CAD") => ({ id, cost, currency, changed_on: "2027-01-01" });
 
@@ -80,4 +81,22 @@ test("by month: what was due beside what was paid, one currency, newest month fi
 test("by month: a date with no price is counted apart, never as zero", () => {
   const free = [{ id: "a", cost: null, currency: "CAD", state: "active" }];
   expect(monthlySpending(free, [occurrence("a", "2027-03-05", null), occurrence("a", "2027-02-05", "renewed")], [], "CAD")).toEqual({ months: [], unknown: 2 });
+});
+
+test("by month: an open date after the introductory price ends is due at the price after it", () => {
+  const figures = {
+    today: "2027-01-05",
+    // 10 until the end of January, 20 after it; the open date is in February.
+    items: [{ id: "a", cost: 10, currency: "CAD", state: "active" }, { id: "b", cost: 7, currency: "CAD", state: "active" }],
+    dates: [
+      { item_id: "a", date: "2027-02-15", cost: 20, currency: "CAD", expected: false, kept: false },
+      { item_id: "a", date: "2027-03-15", cost: 99, currency: "CAD", expected: true, kept: false },
+      { item_id: "b", date: "2027-02-01", cost: 3, currency: "CAD", expected: false, kept: true },
+    ],
+  };
+  const found = monthlySpending(withDueCosts(figures).items, [occurrence("a", "2027-02-15", null), occurrence("b", "2027-04-01", null)], [], "CAD");
+  expect(found.months).toEqual([
+    { month: "2027-04", due: 7, paid: null },
+    { month: "2027-02", due: 20, paid: null },
+  ]);
 });

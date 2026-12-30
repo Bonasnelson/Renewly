@@ -20,13 +20,13 @@ export function priceHistory(changes: PriceChange[]) {
     .reverse();
 }
 
-type Priced = { id: string; cost: number | null; currency: string; state: string };
+type Priced = { id: string; cost: number | null; due_cost?: number | null; currency: string; state: string };
 type Occurrence = { item_id: string; due_date: string; outcome: string | null; cost: number | null; currency: string | null };
 type Paid = { item_id: string; amount: number; currency: string; paid_on: string };
 
 /**
  * What was due each month beside what the user says they paid, for the items given, in one currency.
- * A closed date keeps the price it had; an open one takes the item's. Null where nothing is known.
+ * A closed date keeps the price it had; an open one takes its own. Null where nothing is known.
  */
 export function monthlySpending(items: Priced[], occurrences: Occurrence[], payments: Paid[], currency: string) {
   const byId = new Map(items.map((item) => [item.id, item]));
@@ -41,7 +41,7 @@ export function monthlySpending(items: Priced[], occurrences: Occurrence[], paym
   for (const each of occurrences) {
     const item = byId.get(each.item_id);
     if (!item || each.outcome === "cancelled" || each.outcome === "no_action" || (!each.outcome && item.state !== "active")) continue;
-    const cost = each.outcome ? each.cost : item.cost;
+    const cost = each.outcome ? each.cost : item.due_cost === undefined ? item.cost : item.due_cost;
     if (cost === null) unknown += 1;
     else if ((each.outcome ? each.currency : item.currency) === currency) {
       const month = of(each.due_date);

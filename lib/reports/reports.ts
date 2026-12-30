@@ -16,6 +16,8 @@ export type ReportData = {
     paused_at: string | null;
     ended_at: string | null;
     archived_at: string | null;
+    intro_ends?: string | null;
+    price_after?: number | null;
   }[];
   occurrences: {
     id: string;
@@ -63,7 +65,8 @@ export function reportRows(data: ReportData, kind: ReportKind, year: number, tod
       itemId: item.id,
       name: item.name,
       date: day,
-      amount: amount ?? occurrence.cost ?? item.cost,
+      // An open date after the introductory price ends is due at the price after it.
+      amount: amount ?? occurrence.cost ?? (!occurrence.outcome && item.intro_ends && occurrence.due_date > item.intro_ends ? (item.price_after ?? null) : item.cost),
       currency: currency ?? occurrence.currency ?? item.currency,
       note,
     });
