@@ -40,3 +40,6 @@ tmp/
 next-env.d.ts
 *.tsbuildinfo
 .vercel/
+
+# Supabase CLI state
+supabase/.temp/
