@@ -149,6 +149,21 @@ export function answerItems(user, method, path, body, query) {
 
   if (name === "item_events") return [200, [...(mine?.events ?? [])].reverse()];
   if (method !== "POST") return;
+  if (name === "rpc/bulk_change") {
+    const picked = body.p_items.map((one) => items.find((item) => item.id === one.id));
+    // All or nothing, as in the database.
+    if (picked.some((item) => !item)) return [400, { code: "P0002", message: "gone" }];
+    if (picked.some((item, at) => item.version !== body.p_items[at].version)) return [400, { code: "RN001", message: "changed" }];
+    for (const item of picked) {
+      item.version += 1;
+      if (body.p_action === "category") item.category = body.p_value;
+      if (body.p_action === "reminders") item.reminders = reminders({ p_due_date: item.due_date, p_reminders: body.p_value });
+      if (body.p_action === "move_dates") item.due_date = new Date(Date.parse(item.due_date) + body.p_value * day).toISOString().slice(0, 10);
+      if (body.p_action === "archive") item.archived = true;
+      if (body.p_action === "delete") items.splice(items.indexOf(item), 1);
+    }
+    return [200, picked.length];
+  }
   if (name === "rpc/import_items") {
     // The ids already there add nothing, as in the database.
     const added = body.p_items.filter((entry) => !items.some((item) => item.id === entry.p_id));

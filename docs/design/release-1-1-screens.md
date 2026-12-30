@@ -13,11 +13,12 @@ Spec: `docs/specs/2026-12-30-release-1.1.md`, packages B to E. Look and tokens: 
 - File errors (size, encoding, columns, 500 rows) name what to do next. A second press adds nothing.
 
 ## Bulk changes (D), in the items list
-Not built yet: it follows the item states and reminder sets, which change the same list.
+- On the list page only, not in the narrow list beside an open item. Changing the filter or the page clears the ticks.
 - A tick box per row and "select all shown", at most 100. A bar says how many are selected.
 - Actions: change category, set reminders (typed or a named set), move due dates by N days, archive, delete.
 - Delete and archive ask first and name the number. All or nothing; a refusal says that nothing changed.
-- On a phone the bar stays at the bottom, and tick boxes keep a 44 px target.
+- On a phone the bar stays above the bottom menu, and tick boxes keep a 44 px target.
+- After a refusal the ticks stay, so the change can be tried again. Offline, nothing can be sent.
 
 ## Day view (E), in the calendar
 - A third choice beside month and week or list, showing one day. Empty days say "Nothing in this period."
@@ -25,4 +26,4 @@ Not built yet: it follows the item states and reminder sets, which change the sa
 
 ## States and checks
 - Every screen: loading, empty, error and success, in English and French, keyboard reachable.
-- Checked in the browser at phone width: day view. Not yet looked at: desktop width.
+- Checked in the browser at phone width: day view and bulk changes. At desktop width: bulk changes. Not yet looked at: day view at desktop width.

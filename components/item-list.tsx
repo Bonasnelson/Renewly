@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { categories, daysBetween, dueTypes, filterQuery, pageSize, sorts, statuses, todayIn, type Filters } from "@/lib/items/items";
-import { listItems, readProfile } from "@/lib/items/store";
+import { listItems, readNamedSets, readProfile } from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
 import { button, field, primary, tile } from "./item-styles";
+import { BulkList } from "./item-bulk";
 import { LoadFailed } from "./item-load-failed";
 import { Select } from "./item-select";
 
@@ -16,8 +17,40 @@ export async function ItemList({ locale, filters, selected }: { locale: string; 
   if (!read) return <LoadFailed href={`/${locale}/items${filterQuery(filters)}`} />;
   const [{ items, total }, { timezone }] = read;
   const today = todayIn(timezone);
+  // Ticking is for the list page, not for the narrow list beside an open item.
+  const sets = selected === undefined ? await readNamedSets(client!).catch(() => []) : [];
   const filtered = Boolean(filters.q || filters.category || filters.type || filters.status);
   const page = (number: number) => `/${locale}/items${filterQuery({ ...filters, page: number })}`;
+
+  const rows = items.map((item) => {
+    const days = daysBetween(today, item.due_date);
+    const link = (
+      <Link
+        href={`/${locale}/items/${item.id}${filterQuery(filters)}`}
+        aria-current={item.id === selected ? "true" : undefined}
+        className="grid min-h-13.5 min-w-0 grow grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-1 hover:bg-background aria-[current=true]:bg-background"
+      >
+        <span className="wrap-anywhere">
+          {item.name}
+          <span className="block text-small text-muted">
+            {t(`categories.${item.category}`)}
+            {item.state !== "active" && `, ${t(item.state).toLowerCase()}`}
+            {item.cancel_requested_at && `, ${t("cancelPending").toLowerCase()}`}
+          </span>
+        </span>
+        <span>{item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency })}</span>
+        <span className="min-w-24 text-right font-semibold">
+          {format.dateTime(new Date(item.due_date), { dateStyle: "medium", timeZone: "UTC" })}
+          {item.state === "active" && (
+            <span className={`block text-small font-normal ${item.status === "overdue" ? "text-warning" : "text-muted"}`}>
+              {days === 0 ? t("today") : days < 0 ? t("late", { days: -days }) : t("inDays", { days })}
+            </span>
+          )}
+        </span>
+      </Link>
+    );
+    return { id: item.id, version: item.version, name: item.name, link };
+  });
 
   return (
     <>
@@ -62,38 +95,15 @@ export async function ItemList({ locale, filters, selected }: { locale: string; 
             </Link>
           </div>
         )}
-        <ul>
-          {items.map((item) => {
-            const days = daysBetween(today, item.due_date);
-            return (
-              <li key={item.id} className="border-t border-border first:mt-2">
-                <Link
-                  href={`/${locale}/items/${item.id}${filterQuery(filters)}`}
-                  aria-current={item.id === selected ? "true" : undefined}
-                  className="grid min-h-13.5 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-1 hover:bg-background aria-[current=true]:bg-background"
-                >
-                  <span className="wrap-anywhere">
-                    {item.name}
-                    <span className="block text-small text-muted">
-                      {t(`categories.${item.category}`)}
-                      {item.state !== "active" && `, ${t(item.state).toLowerCase()}`}
-                      {item.cancel_requested_at && `, ${t("cancelPending").toLowerCase()}`}
-                    </span>
-                  </span>
-                  <span>{item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency })}</span>
-                  <span className="min-w-24 text-right font-semibold">
-                    {format.dateTime(new Date(item.due_date), { dateStyle: "medium", timeZone: "UTC" })}
-                    {item.state === "active" && (
-                      <span className={`block text-small font-normal ${item.status === "overdue" ? "text-warning" : "text-muted"}`}>
-                        {days === 0 ? t("today") : days < 0 ? t("late", { days: -days }) : t("inDays", { days })}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        {selected === undefined ? (
+          <BulkList locale={locale} rows={rows} sets={sets} />
+        ) : (
+          <ul>
+            {rows.map((row) => (
+              <li key={row.id} className="flex border-t border-border first:mt-2">{row.link}</li>
+            ))}
+          </ul>
+        )}
         {total > pageSize && (
           <p className="mt-3 flex justify-between gap-2">
             {filters.page > 1 ? <Link href={page(filters.page - 1)} className={button}>{t("previous")}</Link> : <span />}

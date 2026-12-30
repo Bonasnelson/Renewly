@@ -1,0 +1,42 @@
+{
+  "selectAll": "Select all shown",
+  "select": "Select {name}",
+  "selected": "{count, plural, one {# selected} other {# selected}}",
+  "action": "What to change",
+  "actions": {
+    "category": "Change category",
+    "reminders": "Set reminders",
+    "move_dates": "Move due dates",
+    "archive": "Archive",
+    "delete": "Delete"
+  },
+  "category": "New category",
+  "days": "Days to move",
+  "daysHint": "A number below zero moves the date earlier.",
+  "set": "Reminder set",
+  "typed": "Typed here",
+  "reminderDays": "Days before",
+  "reminderDaysHint": "Up to 10 numbers, for example 30, 7. They replace the reminders the items have.",
+  "apply": "Apply",
+  "deleteTitle": "{count, plural, one {Delete # item?} other {Delete # items?}}",
+  "deleteBody": "Their history and reminders are removed too. This cannot be undone.",
+  "archiveTitle": "{count, plural, one {Archive # item?} other {Archive # items?}}",
+  "archiveBody": "Their reminders stop. You can restore an item later.",
+  "keep": "Cancel",
+  "done": "{count, plural, one {Done for # item.} other {Done for # items.}}",
+  "nothing": "Nothing changed.",
+  "errors": {
+    "days": "Enter a whole number of days from -3650 to 3650, not zero.",
+    "reminders": "Enter 1 to 10 different numbers of days, from 1 to 3650.",
+    "gone": "One of these items no longer exists.",
+    "changed": "One of these items was changed elsewhere. The list is up to date now.",
+    "state": "One of these items cannot take this change. A date can only be moved on an active item.",
+    "rate": "Too many changes in a short time. Try again in a while.",
+    "reminderCount": "An item would have more than 10 reminders.",
+    "reminderPast": "A reminder would fall in the past.",
+    "reminderLate": "A reminder would fall after the due date of a self-renewing item.",
+    "activeLimit": "The limit of active items is reached.",
+    "totalLimit": "The limit of items is reached.",
+    "failed": "That did not work. Try again."
+  }
+}

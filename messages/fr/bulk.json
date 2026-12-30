@@ -1,0 +1,42 @@
+{
+  "selectAll": "Sélectionner tous les éléments affichés",
+  "select": "Sélectionner {name}",
+  "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+  "action": "Quoi modifier",
+  "actions": {
+    "category": "Changer la catégorie",
+    "reminders": "Définir les rappels",
+    "move_dates": "Déplacer les échéances",
+    "archive": "Archiver",
+    "delete": "Supprimer"
+  },
+  "category": "Nouvelle catégorie",
+  "days": "Nombre de jours",
+  "daysHint": "Un nombre négatif avance la date.",
+  "set": "Modèle de rappels",
+  "typed": "Saisi ici",
+  "reminderDays": "Jours avant",
+  "reminderDaysHint": "Jusqu’à 10 nombres, par exemple 30, 7. Ils remplacent les rappels des éléments.",
+  "apply": "Appliquer",
+  "deleteTitle": "{count, plural, one {Supprimer # élément ?} other {Supprimer # éléments ?}}",
+  "deleteBody": "Leur historique et leurs rappels sont aussi supprimés. Cette action est irréversible.",
+  "archiveTitle": "{count, plural, one {Archiver # élément ?} other {Archiver # éléments ?}}",
+  "archiveBody": "Leurs rappels s’arrêtent. Vous pourrez restaurer un élément plus tard.",
+  "keep": "Annuler",
+  "done": "{count, plural, one {Fait pour # élément.} other {Fait pour # éléments.}}",
+  "nothing": "Rien n’a été modifié.",
+  "errors": {
+    "days": "Saisissez un nombre entier de jours entre -3650 et 3650, autre que zéro.",
+    "reminders": "Saisissez de 1 à 10 nombres de jours différents, entre 1 et 3650.",
+    "gone": "L’un de ces éléments n’existe plus.",
+    "changed": "L’un de ces éléments a été modifié ailleurs. La liste est maintenant à jour.",
+    "state": "L’un de ces éléments ne peut pas recevoir ce changement. Seule l’échéance d’un élément actif peut être déplacée.",
+    "rate": "Trop de modifications en peu de temps. Réessayez un peu plus tard.",
+    "reminderCount": "Un élément aurait plus de 10 rappels.",
+    "reminderPast": "Un rappel tomberait dans le passé.",
+    "reminderLate": "Un rappel tomberait après l’échéance d’un élément à renouvellement automatique.",
+    "activeLimit": "La limite d’éléments actifs est atteinte.",
+    "totalLimit": "La limite d’éléments est atteinte.",
+    "failed": "Cela n’a pas fonctionné. Réessayez."
+  }
+}
