@@ -5,6 +5,9 @@ export default defineConfig({
   testDir: "tests/e2e",
   outputDir: ".tmp/e2e",
   fullyParallel: true,
+  // Each worker is a browser beside the app's own server. Playwright's default of half the processors
+  // starves a laptop until a form takes longer to answer than a check waits.
+  workers: process.env.CI ? undefined : "25%",
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   // Locally the installed Edge; CI installs Playwright's Chromium.
