@@ -62,3 +62,52 @@ test("unreadable settings fail the check", async () => {
   const problems = await check(async () => Response.json({ message: "Invalid API key" }, { status: 401 }));
   assert.ok(problems.length > 0);
 });
+
+// With email sign-in set up (docs/setup.md, section 10): run as `check-signup.mjs --email`.
+const ready = { external: { ...closed.external, email: true }, mailer_autoconfirm: false };
+const bot = [400, { error_code: "captcha_failed" }];
+const guarded = { email: bot, phone: bot, anonymous: bot };
+const checkEmail = (fetcher) =>
+  checkSignUp("https://project.example", "sb_publishable_fake", fetcher, { email: true });
+
+test("with email: passes when addresses are confirmed and the bot check refuses every sign-up", async () => {
+  assert.deepEqual(await checkEmail(project(ready, guarded)), []);
+});
+
+test("with email: finds email sign-in still off", async () => {
+  const problems = await checkEmail(project({ ...ready, external: closed.external }, guarded));
+  assert.deepEqual(problems, ["settings: email sign-in is off"]);
+});
+
+test("with email: an address must have to be confirmed", async () => {
+  for (const value of [true, undefined]) {
+    const problems = await checkEmail(project({ ...ready, mailer_autoconfirm: value }, guarded));
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /confirm/i);
+  }
+});
+
+test("with email: finds the bot check off, without a password that could make an account", async () => {
+  const stub = project(ready, { ...guarded, email: [422, { error_code: "weak_password" }] });
+  let password;
+  const problems = await checkEmail((url, options) => {
+    const sent = JSON.parse(options.body ?? "{}");
+    if (sent.email) password = sent.password;
+    return stub(url, options);
+  });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /CAPTCHA/);
+  // Supabase never accepts fewer than 6 characters, whatever the project's setting.
+  assert.ok(password.length < 6);
+});
+
+test("with email: phone sign-in left on is still found", async () => {
+  const problems = await checkEmail(
+    project({ ...ready, external: { ...ready.external, phone: true } }, guarded),
+  );
+  assert.deepEqual(problems, ["settings: phone sign-in is on"]);
+});
+
+test("without email: a bot check in front does not hide a closed project", async () => {
+  assert.deepEqual(await check(project(closed, guarded)), []);
+});

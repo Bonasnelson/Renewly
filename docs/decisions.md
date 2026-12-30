@@ -11,7 +11,7 @@
 
 ## 2. Google sign-in and no email, at $0 without a domain
 
-- Date: 2026-12-29. Status: Accepted by the user
+- Date: 2026-12-29. Status: Replaced by decision 15 on 2026-12-30 (was accepted by the user)
 - Context: the owner wants $0 and no domain. Supabase's built-in email only reaches the project team, at 2 emails an hour. Brevo replaces free Gmail senders and warns of spam.
 - Decision: Google is the only sign-in. Reminders are shown in the app and in a private calendar feed (browser push added by decision 6).
 - Alternatives: buy a domain before launch (reliable email, yearly cost); send from a Gmail account (low limits, may be locked).
@@ -125,3 +125,12 @@
 - Alternatives: no subscription feed, only single downloads, which drops the automatic updates.
 - Consequences: anyone who can read the host's logs could read a person's feed until it is replaced.
 - Evidence: `app/feed/[file]/route.ts`
+
+## 15. Email and password sign-in beside Google, sent through Gmail, at $0 without a domain
+
+- Date: 2026-12-30. Status: Accepted by the user. Replaces decision 2.
+- Context: people without a Google account could not join. The owner still wants $0 and no domain.
+- Decision: Google sign-in stays, and people may also sign up with an email address and a password that Supabase stores hashed. An address must be confirmed. The two account messages (confirm, reset) are sent by Supabase through a Gmail account made only for Renewly. The email forms are behind Cloudflare Turnstile. Reminders are still not sent by email.
+- Alternatives: stay with Google only; buy a domain and use a mail service (reliable delivery, yearly cost).
+- Consequences: at most 30 account messages an hour for everyone together; Gmail allows about 500 a day, may lock the account or stop app passwords, and messages may land in spam. A sent copy of each message stays in that mailbox. Cloudflare receives browser data on the email forms. Reconsider when a domain is bought or if messages do not arrive.
+- Evidence: the sources in `docs/specs/2026-12-30-email-password-sign-in.md`.

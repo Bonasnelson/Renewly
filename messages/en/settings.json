@@ -23,7 +23,7 @@
   "retry": "Try again",
   "loading": "Loading settings",
   "account": "Account",
-  "signedInAs": "Signed in as {email} with Google",
+  "signedInAs": "Signed in as {email}",
   "signOut": "Sign out",
   "signingOut": "Signing out",
   "signOutFailed": "You are still signed in. Try again.",

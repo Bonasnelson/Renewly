@@ -151,7 +151,7 @@ GitHub runs the checks of `.github/workflows/checks.yml` on every push: lint, ty
 
 ### Check that sign-up is closed
 
-Run `node --env-file=.env.local scripts/check-signup.mjs` once for each project, the second time with a file that holds the live address and publishable key. It tries to sign up by email, phone and anonymously, and reports any account it managed to create. Once email sign-in is on (section 10), its two email lines fail although nothing is wrong, until the script is updated.
+Run `node --env-file=.env.local scripts/check-signup.mjs` once for each project, the second time with a file that holds the live address and publishable key. It tries to sign up by email, phone and anonymously, and reports any account it managed to create. Once email sign-in is set up (section 10), add `--email` to the command: it then expects email sign-in on, **Confirm email** on and the CAPTCHA refusing a sign-up without its token.
 
 ## 8. Backups
 
@@ -295,7 +295,7 @@ Gmail allows about 500 messages a day, may lock an account it finds suspicious, 
 10. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the site key in Vercel for **Production**, **Preview** and **Development**, and in `.env.local`.
 11. Release the version with the email forms (or redeploy: the key is read at build time). Check that the widget shows on the sign-up, sign-in and forgot-password screens. Supabase ignores its answer while CAPTCHA is off.
 12. Only now, [**Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection): **Enable CAPTCHA protection**, choose **Cloudflare Turnstile**, paste the **Secret key**, **Save**. Turning it on before step 11 stops every password sign-in. It does not affect Google sign-in. The secret key goes nowhere else.
-13. **Check** with a real address on a phone: sign up, open the link, confirm, sign in, sign out, reset the password, sign in again. Then sign in with Google. If password sign-in fails with the widget on screen, turn CAPTCHA off and report it.
+13. **Check** with a real address on a phone: sign up, open the link, confirm, sign in, sign out, reset the password, sign in again. Then sign in with Google. If password sign-in fails with the widget on screen, turn CAPTCHA off and report it. Then run `node --env-file=.env.local scripts/check-signup.mjs --email` (section 7).
 
 A version released without the site key, to any project that has CAPTCHA on, cannot sign in by password. Switch CAPTCHA off first when you go back to an older release.
 

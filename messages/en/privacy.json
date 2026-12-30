@@ -9,7 +9,7 @@
   },
   "what": {
     "title": "What we collect",
-    "body": "From Google: your name, email and account number, and a picture address that we do not use. From you: your settings, the reminder sets you name, your items with their dates, and, if you type them, cost, description and notes, the provider’s name, how and where to cancel, and your own categories, extra fields, reminder rules and checklists. Also the payments you record. From using Renewly: your reminders, notifications, what you did with each date, each change of an item’s cost, what your rules did, and your account activity (sign-ins, signing out everywhere, calendar links made or removed, devices added or removed with their names, data downloads). Items can reveal private matters, so do not type identity numbers in them. The services that host Renewly record your internet address and browser for security, for a short time. Cookies are used only to sign you in and keep your choices."
+    "body": "If you sign in with Google: your name, email and account number, and a picture address that we do not use. If you use email and a password: your email and account number, and your password, which Supabase stores only as a one-way hash. Renewly does not keep or log the password itself. From you: your settings, the reminder sets you name, your items with their dates, and, if you type them, cost, description and notes, the provider’s name, how and where to cancel, and your own categories, extra fields, reminder rules and checklists. Also the payments you record. From using Renewly: your reminders, notifications, what you did with each date, each change of an item’s cost, what your rules did, and your account activity (sign-ins, signing out everywhere, calendar links made or removed, devices added or removed with their names, data downloads). Items can reveal private matters, so do not type identity numbers in them. The services that host Renewly record your internet address and browser for security, for a short time. Renewly’s own cookies are used only to sign you in and keep your choices."
   },
   "why": {
     "title": "Why",
@@ -17,7 +17,11 @@
   },
   "where": {
     "title": "Where it goes",
-    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. Google handles sign-in outside Quebec; signing in sends Google none of your items. Encrypted backups are stored by GitHub outside Quebec, without the key that opens them."
+    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. If you sign in with Google, Google handles that outside Quebec; signing in sends Google none of your items. Encrypted backups are stored by GitHub outside Quebec, without the key that opens them. They include your account and, if you have a password, its hash."
+  },
+  "email": {
+    "title": "Email and password",
+    "body": "Messages that confirm your address or reset your password are sent through a Gmail account made for Renewly, so Google receives your address and the message, outside Canada. A copy of each message stays in that mailbox, even after you delete your account. The pages with an email form (sign-up, sign-in, forgotten password) use Cloudflare Turnstile to keep bots out. Cloudflare, a US company, receives information from your browser, such as your internet address, the browser’s name and version, details of its secure connection (TLS) and which site asks for the check. It uses this only to detect and block bots and to improve that detection, and may process it outside Canada."
   },
   "push": {
     "title": "Messages on your devices",
@@ -29,15 +33,15 @@
   },
   "keep": {
     "title": "How long",
-    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications, account activity and the record of what your rules did are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again."
+    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications, account activity and the record of what your rules did are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again. An account whose address is never confirmed stays until you ask us to delete it, at the address above."
   },
   "rights": {
     "title": "Your rights",
     "body": "In Settings you can download your data and delete your account. Edit an item to correct it. For any other request, write to the address above. The owner of Renewly can technically read what is stored."
   },
-  "google": {
-    "title": "Your Google account",
-    "body": "If you lose it, Renewly cannot give you access again, because we could not check who is asking. Download your data from time to time."
+  "access": {
+    "title": "If you lose access",
+    "body": "If you lose your way in (your Google account, or both your password and your mailbox), Renewly cannot give you access again, because we could not check who is asking. Download your data from time to time."
   },
   "files": {
     "title": "Attached files",

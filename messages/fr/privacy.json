@@ -9,7 +9,7 @@
   },
   "what": {
     "title": "Ce que nous recueillons",
-    "body": "De Google : votre nom, votre courriel, votre numéro de compte et l’adresse d’une image que nous n’utilisons pas. De vous : vos paramètres, les séries de rappels que vous nommez, vos éléments et leurs dates et, si vous les saisissez, le coût, la description et les notes, le nom du fournisseur, comment et où résilier, ainsi que vos propres catégories, champs supplémentaires, règles de rappel et listes de vérification. Aussi les paiements que vous notez. De votre utilisation : vos rappels, vos notifications, ce que vous avez fait à chaque date, chaque changement de coût d’un élément, ce que vos règles ont fait et l’activité de votre compte (connexions, déconnexion de partout, liens de calendrier créés ou retirés, appareils ajoutés ou retirés avec leur nom, téléchargements de vos données). Les éléments peuvent révéler des renseignements privés : n’y inscrivez pas de numéros d’identité. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité. Les témoins (cookies) servent uniquement à la connexion et à vos choix."
+    "body": "Si vous vous connectez avec Google : votre nom, votre courriel, votre numéro de compte et l’adresse d’une image que nous n’utilisons pas. Si vous utilisez un courriel et un mot de passe : votre courriel et votre numéro de compte, ainsi que votre mot de passe, dont Supabase ne conserve qu’une empreinte à sens unique. Renewly ne conserve pas le mot de passe lui-même et ne l’inscrit dans aucun journal. De vous : vos paramètres, les séries de rappels que vous nommez, vos éléments et leurs dates et, si vous les saisissez, le coût, la description et les notes, le nom du fournisseur, comment et où résilier, ainsi que vos propres catégories, champs supplémentaires, règles de rappel et listes de vérification. Aussi les paiements que vous notez. De votre utilisation : vos rappels, vos notifications, ce que vous avez fait à chaque date, chaque changement de coût d’un élément, ce que vos règles ont fait et l’activité de votre compte (connexions, déconnexion de partout, liens de calendrier créés ou retirés, appareils ajoutés ou retirés avec leur nom, téléchargements de vos données). Les éléments peuvent révéler des renseignements privés : n’y inscrivez pas de numéros d’identité. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité. Les témoins (cookies) de Renewly servent uniquement à la connexion et à vos choix."
   },
   "why": {
     "title": "Pourquoi",
@@ -17,7 +17,11 @@
   },
   "where": {
     "title": "Où vont les données",
-    "body": "Conservées au Canada par Supabase. Pages servies de Montréal par Vercel. Ces deux entreprises sont américaines. Google gère la connexion hors Québec ; la connexion ne lui transmet aucun de vos éléments. Des sauvegardes chiffrées sont conservées par GitHub hors Québec, sans la clé qui les ouvre."
+    "body": "Conservées au Canada par Supabase. Pages servies de Montréal par Vercel. Ces deux entreprises sont américaines. Si vous vous connectez avec Google, Google gère cette connexion hors Québec ; elle ne lui transmet aucun de vos éléments. Des sauvegardes chiffrées sont conservées par GitHub hors Québec, sans la clé qui les ouvre. Elles contiennent votre compte et, si vous avez un mot de passe, son empreinte."
+  },
+  "email": {
+    "title": "Courriel et mot de passe",
+    "body": "Les messages qui confirment votre adresse ou réinitialisent votre mot de passe passent par un compte Gmail créé pour Renewly : Google reçoit donc votre adresse et le message, hors Canada. Une copie de chaque message reste dans cette boîte, même après la suppression de votre compte. Les pages qui ont un formulaire avec courriel (inscription, connexion, mot de passe oublié) utilisent Cloudflare Turnstile pour bloquer les robots. Cloudflare, une entreprise américaine, reçoit des renseignements de votre navigateur, comme votre adresse Internet, le nom et la version du navigateur, des détails de sa connexion sécurisée (TLS) et le site qui demande la vérification. Elle ne s’en sert que pour détecter et bloquer les robots et pour améliorer cette détection, et peut les traiter hors Canada."
   },
   "push": {
     "title": "Messages sur vos appareils",
@@ -29,15 +33,15 @@
   },
   "keep": {
     "title": "Durée de conservation",
-    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Une copie que vous choisissez de garder sur votre appareil reste dans ce navigateur jusqu’à ce que vous la désactiviez ou vous déconnectiez. Les notifications, l’activité du compte et le relevé de ce que vos règles ont fait sont supprimés après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau."
+    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Une copie que vous choisissez de garder sur votre appareil reste dans ce navigateur jusqu’à ce que vous la désactiviez ou vous déconnectiez. Les notifications, l’activité du compte et le relevé de ce que vos règles ont fait sont supprimés après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau. Un compte dont l’adresse n’est jamais confirmée reste en place jusqu’à ce que vous nous demandiez de le supprimer, à l’adresse ci-dessus."
   },
   "rights": {
     "title": "Vos droits",
     "body": "Dans les paramètres, vous pouvez télécharger vos données et supprimer votre compte. Modifiez un élément pour le corriger. Pour toute autre demande, écrivez à l’adresse ci-dessus. Le propriétaire de Renewly peut techniquement lire les données."
   },
-  "google": {
-    "title": "Votre compte Google",
-    "body": "Si vous le perdez, Renewly ne pourra pas vous redonner accès, faute de pouvoir vérifier qui le demande. Téléchargez vos données de temps à autre."
+  "access": {
+    "title": "Si vous perdez l’accès",
+    "body": "Si vous perdez votre moyen de connexion (votre compte Google, ou à la fois votre mot de passe et votre boîte de courriel), Renewly ne pourra pas vous redonner accès, faute de pouvoir vérifier qui le demande. Téléchargez vos données de temps à autre."
   },
   "files": {
     "title": "Fichiers joints",

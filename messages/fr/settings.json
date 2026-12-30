@@ -23,7 +23,7 @@
   "retry": "Réessayer",
   "loading": "Chargement des paramètres",
   "account": "Compte",
-  "signedInAs": "Connecté avec Google : {email}",
+  "signedInAs": "Connecté : {email}",
   "signOut": "Se déconnecter",
   "signingOut": "Déconnexion",
   "signOutFailed": "Vous êtes toujours connecté. Réessayez.",
