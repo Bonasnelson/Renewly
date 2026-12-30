@@ -61,8 +61,8 @@ select results_eq($$ select dashboard_cards from public.profiles $$,
 select throws_ok($$ select public.save_dashboard_cards(array['<b>']) $$, '23514', null,
   'a card is only a name');
 select lives_ok(
-  $ select public.save_dashboard_cards(array['decide', 'next90', 'coming', 'figures', 'readiness',
-       'sameDay', 'costs', 'categories', 'activity']) $,
+  $$ select public.save_dashboard_cards(array['decide', 'next90', 'coming', 'figures', 'readiness',
+       'sameDay', 'costs', 'categories', 'activity']) $$,
   'every card of the dashboard is accepted');
 
 -- The limits
