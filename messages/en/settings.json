@@ -100,5 +100,12 @@
     "working": "Working",
     "failed": "That did not work. Try again.",
     "loadFailed": "Your calendar link could not be loaded."
+  },
+  "data": {
+    "title": "Your data",
+    "intro": "Download what Renewly holds about you. The CSV files open in a spreadsheet.",
+    "json": "Everything (JSON)",
+    "items": "Items (CSV)",
+    "dates": "Dates (CSV)"
   }
 }

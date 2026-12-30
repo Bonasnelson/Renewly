@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CalendarLink } from "@/components/calendar-link";
+import { button, tile } from "@/components/item-styles";
 import { PushDevices } from "@/components/push-devices";
 import { SettingsForm } from "@/components/settings-form";
 import { readDevices } from "@/lib/push/devices";
@@ -72,6 +73,18 @@ export default async function SettingsPage({ params, searchParams }: Props) {
           <CalendarLink madeAt={feed.data?.created_at ?? null} loadFailed={Boolean(feed.error)} timezone={profile.timezone} />
         </div>
       )}
+      {/* Also without a profile: a download must not depend on the rest of the page. */}
+      <section className={`${tile} mt-4 max-w-160`}>
+        <h2 className="text-h2">{t("data.title")}</h2>
+        <p className="mt-1 text-muted">{t("data.intro")}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {([["renewly.json", "data.json"], ["items.csv", "data.items"], ["dates.csv", "data.dates"]] as const).map(([file, label]) => (
+            <a key={file} href={`/${locale}/settings/export/${file}`} download className={button}>
+              {t(label)}
+            </a>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

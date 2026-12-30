@@ -100,5 +100,12 @@
     "working": "En cours",
     "failed": "Cela n’a pas fonctionné. Réessayez.",
     "loadFailed": "Votre lien de calendrier n’a pas pu être chargé."
+  },
+  "data": {
+    "title": "Vos données",
+    "intro": "Téléchargez ce que Renewly conserve à votre sujet. Les fichiers CSV s’ouvrent dans un tableur.",
+    "json": "Tout (JSON)",
+    "items": "Éléments (CSV)",
+    "dates": "Dates (CSV)"
   }
 }
