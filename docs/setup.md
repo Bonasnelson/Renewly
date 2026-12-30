@@ -257,3 +257,33 @@ Do this in the test project first, then in the live one. Never paste these value
 7. After ten minutes, `https://<your site>/api/health` answers `{"status":"ok"}`. Point a free monitor at it if you want to hear when the job stops.
 
 Nothing here has been run yet. A first real message to a phone is the test.
+
+## Release 1.1 and 2.0
+
+For a project that already runs the first version. No new variable or secret is needed. Do all of it in the **test** project first, then in the live one.
+
+**Order matters.** The new app needs the new database, while the first version's app keeps working on it. So the database goes first. If Vercel publishes `main` by itself, the new app may be live already: its screens fail until step 3 is done.
+
+1. **Before.** On GitHub, open the newest `checks` run for the code you release and see that "Database tests" passed. If the project holds real data, make a backup (section 8).
+2. **Know the way back.** The files have no undo script. **Instant Rollback** in Vercel returns the old app, which should work on the new database (not tried). To get the old database back, restore the backup into a new project (section 8), which loses what was entered since.
+3. **Database.** In the SQL editor, run these files of `supabase/migrations/`, each whole file, once, in this order. (Run any older file that was never run before them.) If one fails, stop and report it; do not run the next.
+
+   | File, starting with | Adds | On data that is there |
+   |---|---|---|
+   | `20270105` | Item terms and states | Locks items, dates and history for a moment. Changes no row |
+   | `20270106` | Import and bulk changes | Functions only |
+   | `20270107` | Reminder sets | New table only |
+   | `20270108` | Prices and payments, one new scheduled job | Locks items and notifications. Writes one starting price for each item with a cost |
+   | `20270109` | Risk level, own categories and fields | Locks items and profiles. Writes no row |
+   | `20270110` | Rules and checklists | New tables; replaces part of the reminder job |
+   | `20270111` | Account activity, one new scheduled job | Adds triggers on sign-ins, calendar links and push devices |
+
+   No file deletes a row, a table or a column. Two old functions and two value checks are dropped and created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
+
+4. **Check** in the SQL editor:
+   - `select jobname from cron.job where jobname like 'renewly-%';` lists four jobs, among them `renewly-intro-prices` and `renewly-forget-account-events`.
+   - `select (select count(*) from public.items where cost is not null), (select count(distinct item_id) from public.price_changes);` gives the same number twice, if run right after step 3.
+5. **Push function.** `npx supabase functions deploy send-push --project-ref <project ref>`. Its texts changed, and it now sends one message for several reminders.
+6. **App.** Release the code (section 7). Then `https://<your site>/api/health` answers `{"status":"ok"}`, an item can be added and edited, a test message from Settings reaches your phone, and **Settings > Account activity** shows your next sign-in.
+
+None of this has been tried on a real project.
