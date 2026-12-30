@@ -17,15 +17,15 @@ function store(profile: Profile | null, ...results: ({ code?: string } | null)[]
   };
 }
 
-test("first sign-in saves the browser's language and timezone, and lands in that language", async () => {
+test("first sign-in saves the browser's language and timezone, and starts onboarding in that language", async () => {
   const profiles = store(fresh);
-  expect(await landingPath(profiles, visit)).toBe("/fr/dashboard");
+  expect(await landingPath(profiles, visit)).toBe("/fr/onboarding");
   expect(profiles.saves).toEqual([["fr", "America/Halifax"]]);
 });
 
 test("a timezone the database does not know is saved as Toronto", async () => {
   const profiles = store(fresh, { code: "22023" });
-  expect(await landingPath(profiles, visit)).toBe("/fr/dashboard");
+  expect(await landingPath(profiles, visit)).toBe("/fr/onboarding");
   expect(profiles.saves).toEqual([["fr", "America/Halifax"], ["fr", "America/Toronto"]]);
 });
 
@@ -44,6 +44,10 @@ test("a later sign-in saves nothing and uses the saved language", async () => {
 test("the asked page wins, an outside address does not", async () => {
   expect(await landingPath(store(saved), { ...visit, next: "/en/settings" })).toBe("/en/settings");
   expect(await landingPath(store(saved), { ...visit, next: "//evil.example" })).toBe("/fr/dashboard");
+});
+
+test("a first sign-in starts onboarding even when a page was asked for", async () => {
+  expect(await landingPath(store(fresh), { ...visit, next: "/en/settings" })).toBe("/fr/onboarding");
 });
 
 test("when the profile cannot be read or saved, the page's language is kept", async () => {

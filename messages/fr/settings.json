@@ -129,5 +129,11 @@
     "back": "Retour",
     "working": "Suppression",
     "failed": "Votre compte n’a pas été supprimé. Réessayez."
+  },
+  "onboarding": {
+    "title": "Bienvenue dans Renewly",
+    "intro": "Vérifiez ces choix. Vous pouvez les modifier à tout moment dans les paramètres.",
+    "next": "Ajouter mon premier élément",
+    "skip": "Passer pour l’instant"
   }
 }

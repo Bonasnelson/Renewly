@@ -4,7 +4,7 @@ import { signIn, test, testUser } from "./helpers";
 
 // Every screen, in both languages. A new screen joins the list.
 const open = ["/en", "/fr", "/en?signin=listed", "/en/privacy", "/fr/privacy"];
-const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/calendar", "/fr/calendar", "/en/settings", "/fr/settings", "/en/notifications", "/fr/notifications", "/en/dashboard", "/fr/dashboard", "/en/analytics", "/fr/analytics"];
+const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/calendar", "/fr/calendar", "/en/settings", "/fr/settings", "/en/notifications", "/fr/notifications", "/en/dashboard", "/fr/dashboard", "/en/analytics", "/fr/analytics", "/en/onboarding", "/fr/onboarding"];
 
 async function visit(page: Page, path: string) {
   await page.goto(path);

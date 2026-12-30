@@ -34,7 +34,7 @@ const button =
 
 const themeText = { system: "themeSystem", light: "themeLight", dark: "themeDark" } as const;
 
-const zoneName = (zone: string) =>
+export const zoneName = (zone: string) =>
   zone === "America/St_Johns" ? "St. John’s" : zone.split("/").at(-1)!.replaceAll("_", " ");
 
 const setText = { documents: "daysDocuments", long: "daysLong", short: "daysShort" } as const;
@@ -42,7 +42,7 @@ const setText = { documents: "daysDocuments", long: "daysLong", short: "daysShor
 const field =
   "min-h-11 w-full rounded-md border-[1.5px] border-control bg-surface px-3 aria-invalid:border-warning";
 
-function Select({ label, invalid, ...props }: React.ComponentProps<"select"> & { label: string; invalid?: boolean }) {
+export function Select({ label, invalid, ...props }: React.ComponentProps<"select"> & { label: string; invalid?: boolean }) {
   return (
     <label className="flex flex-col gap-1">
       {label}

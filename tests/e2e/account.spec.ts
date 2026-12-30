@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import en from "../../messages/en/settings.json" with { type: "json" };
+import fr from "../../messages/fr/settings.json" with { type: "json" };
 import signInText from "../../messages/en/sign-in.json" with { type: "json" };
 import { signIn, test, testUser } from "./helpers";
 
@@ -76,4 +77,20 @@ test("the account is deleted only after the word is typed", async ({ page, conte
   await expect(page.getByText(signInText.deleted)).toBeVisible();
   await page.goto("/en/settings");
   await expect(page).toHaveURL(/\/en\?next=%2Fen%2Fsettings$/);
+});
+
+test("onboarding saves the choices and ends on the first item, or is skipped", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "onboarding"));
+  await page.goto("/en/onboarding");
+  await clean(page);
+  await page.getByRole("button", { name: en.onboarding.skip }).click();
+  await expect(page).toHaveURL("/en/dashboard");
+
+  await page.goto("/en/onboarding");
+  await page.getByLabel(en.currency).selectOption("USD");
+  await page.getByLabel(en.language).selectOption("fr");
+  await page.getByRole("button", { name: en.onboarding.next }).click();
+  await expect(page).toHaveURL("/fr/items/new");
+  await page.goto("/fr/settings");
+  await expect(page.getByLabel(fr.currency)).toHaveValue("USD");
 });

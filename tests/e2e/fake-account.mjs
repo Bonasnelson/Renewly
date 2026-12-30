@@ -33,5 +33,6 @@ export function answerAccount(user, method, path, forget) {
     forget(user);
     return [204];
   }
+  if (user && path === "/rest/v1/rpc/finish_onboarding") return [204];
   return undefined;
 }

@@ -129,5 +129,11 @@
     "back": "Back",
     "working": "Deleting",
     "failed": "Your account was not deleted. Try again."
+  },
+  "onboarding": {
+    "title": "Welcome to Renewly",
+    "intro": "Check these choices. You can change them in Settings at any time.",
+    "next": "Add my first item",
+    "skip": "Skip for now"
   }
 }

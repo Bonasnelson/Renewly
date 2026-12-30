@@ -15,12 +15,12 @@ export const homePath = (profile: Profile | null, locale: string) =>
 
 /** Where to go after sign-in. On the first one, the profile gets the browser's language and timezone. */
 export async function landingPath(store: ProfileStore, visit: Visit): Promise<string> {
-  let profile = await store.read();
+  const profile = await store.read();
   if (profile && !profile.saved_at) {
     let error = await store.save(visit.browserLanguage, visit.timezone || FALLBACK_ZONE);
     if (error?.code === "22023") error = await store.save(visit.browserLanguage, FALLBACK_ZONE);
     // A failed save is tried again at the next sign-in; it must not undo this one.
-    if (!error) profile = { language: visit.browserLanguage, saved_at: new Date().toISOString() };
+    if (!error) return `/${visit.browserLanguage}/onboarding`;
   }
   return returnPath(visit.next) ?? homePath(profile, visit.locale);
 }
