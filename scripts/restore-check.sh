@@ -13,26 +13,38 @@ chmod +x "$work/bin"/*
 export PATH="$work/bin:$PATH" GNUPGHOME="$work/gnupg" DB_URL=postgresql://postgres:postgres@127.0.0.1:5432/postgres
 mkdir -m 700 "$GNUPGHOME"
 
-# Counts the rows, leaving out those of one account when its id is given.
+# The key is made before the first count: the database's scheduled job adds rows now and then, so
+# nothing slow stands between the count and the backup.
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' --quick-generate-key 'ci@example.com' default default never
+gpg --armor --export > "$work/public.asc"
+
+# Every table that holds an account's data. Left out on purpose: push_devices, push_deliveries and
+# feed_links, which restore.sh empties, and app_errors and job_runs, which belong to no account.
+by_user="auth.identities public.profiles public.items public.occurrences public.reminder_rules
+  public.reminders public.item_events public.notifications public.deletions public.reminder_sets
+  public.price_changes public.payments public.user_categories public.field_definitions
+  public.field_values public.automation_rules public.rule_runs public.checklist_steps
+  public.checklist_ticks public.account_events private.changes"
+
+# Counts the rows, leaving out those of one account when its id and address are given.
 count() {
-  local gone=${1:-00000000-0000-0000-0000-000000000000}
-  psql -X -t -A -c "select (select count(*) from auth.users where id <> '$gone'),
-    (select count(*) from auth.identities where user_id <> '$gone'),
-    (select count(*) from public.profiles where user_id <> '$gone'),
-    (select count(*) from public.items where user_id <> '$gone'),
-    (select count(*) from public.occurrences where user_id <> '$gone'),
-    (select count(*) from public.item_events where user_id <> '$gone')" "$DB_URL"
+  local gone=${1:-00000000-0000-0000-0000-000000000000} email=${2:-} table sql
+  sql="select (select 'auth.users=' || count(*) from auth.users where id <> '$gone'),
+    (select 'public.allowed_emails=' || count(*) from public.allowed_emails where lower(address) <> lower('$email'))"
+  for table in $by_user; do
+    sql+=", (select '$table=' || count(*) from $table where user_id <> '$gone')"
+  done
+  psql -X -t -A -c "$sql" "$DB_URL"
 }
 # One account is given as deleted after the backup: the restore must remove it and nothing else.
 gone=$(psql -X -t -A -c 'select u.id from auth.users u
   order by (select count(*) from public.items i where i.user_id = u.id) desc, u.id limit 1' "$DB_URL")
 [ -n "$gone" ] || { echo "ERROR: no accounts to back up, so this would prove nothing."; exit 1; }
+email=$(psql -X -t -A -c "select email from auth.users where id = '$gone'" "$DB_URL")
 echo "$gone" > "$work/deletions.txt"
-before=$(count "$gone")
-[ "${before%%|*}" -gt 0 ] || { echo "ERROR: one account only, so this would prove nothing."; exit 1; }
+before=$(count "$gone" "$email")
+[ "${before%%|*}" != "auth.users=0" ] || { echo "ERROR: one account only, so this would prove nothing."; exit 1; }
 
-gpg --batch --quiet --pinentry-mode loopback --passphrase '' --quick-generate-key 'ci@example.com' default default never
-gpg --armor --export > "$work/public.asc"
 file=$(bash scripts/backup.sh "$work/public.asc" "$work")
 
 # Without the migrations and the seed, a reset leaves the database as a new project is.
