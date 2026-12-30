@@ -5,7 +5,7 @@
   "intro": "Un fichier CSV avec un élément par ligne, au plus 500 lignes et 1 Mo. Rien n’est enregistré avant votre confirmation.",
   "columns": "name, category et due_date sont obligatoires. Les dates s’écrivent AAAA-MM-JJ.",
   "categories": "category : {list}",
-  "values": "due_type : billing, renewal ou expiration. repeat_unit : day, week, month ou year. auto_renew : oui ou non.",
+  "values": "due_type : billing, renewal ou expiration. repeat_unit : day, week, month ou year. auto_renew et free_trial : oui ou non. notice_days : de 0 à 365. contract_end : une date écrite AAAA-MM-JJ.",
   "template": "Télécharger le modèle",
   "file": "Fichier CSV",
   "check": "Vérifier le fichier",
@@ -44,6 +44,9 @@
     "every": "la répétition n’est pas valide",
     "reminders": "les rappels ne sont pas valides",
     "currency": "currency n’est pas prise en charge",
-    "auto_renew": "auto_renew prend oui ou non, et oui demande une répétition"
+    "auto_renew": "auto_renew prend oui ou non, et oui demande une répétition",
+    "notice_days": "notice_days n’est pas un nombre entier de 0 à 365",
+    "contract_end": "contract_end n’est pas une date écrite AAAA-MM-JJ",
+    "free_trial": "free_trial accepte oui ou non"
   }
 }

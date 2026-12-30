@@ -6,6 +6,7 @@ import { currencies } from "@/lib/settings/settings";
 export const itemColumns = [
   "name", "category", "due_date", "due_type", "cost", "currency",
   "repeat_unit", "repeat_every", "auto_renew", "description", "notes",
+  "notice_days", "contract_end", "free_trial",
 ] as const;
 type Column = (typeof itemColumns)[number];
 
@@ -13,7 +14,7 @@ export const maxBytes = 1_000_000;
 export const maxRows = 500;
 
 export type FileError = "size" | "encoding" | "quotes" | "columns" | "empty" | "rows";
-export type RowError = Field | "currency" | "auto_renew";
+export type RowError = Field | "currency" | "auto_renew" | "free_trial";
 /** `line` is the line of the file the row starts on, as a spreadsheet numbers it. */
 export type Row = { line: number; item: ItemInput; duplicate: boolean } | { line: number; errors: RowError[] };
 
@@ -103,12 +104,16 @@ export function parseImport(
       }
       const auto = word("auto_renew");
       if (yes.includes(auto)) form.set("auto_renew", "on");
+      for (const column of ["notice_days", "contract_end"] as const) form.set(column, get(column).trim());
+      const trial = word("free_trial");
+      if (yes.includes(trial)) form.set("free_trial", "on");
 
       const { item, errors } = parseItem(form);
       const wrong: RowError[] = [...errors];
       // The form falls back to the user's currency; a file must not change an amount's currency quietly.
       if (currency && !(currencies as readonly string[]).includes(currency)) wrong.push("currency");
       if (!no.includes(auto) && !(yes.includes(auto) && unit)) wrong.push("auto_renew");
+      if (!yes.includes(trial) && !no.includes(trial)) wrong.push("free_trial");
       if (!item || wrong.length) return { line, errors: wrong };
 
       item.p_reminders = suggestedDays(item.p_category, item.p_recurrence_unit, item.p_recurrence_interval, item.p_auto_renew, sets)

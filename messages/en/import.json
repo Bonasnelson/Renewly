@@ -5,7 +5,7 @@
   "intro": "A CSV file with one item per line, up to 500 lines and 1 MB. Nothing is saved until you confirm.",
   "columns": "name, category and due_date are required. Dates are written YYYY-MM-DD.",
   "categories": "category: {list}",
-  "values": "due_type: billing, renewal or expiration. repeat_unit: day, week, month or year. auto_renew: yes or no.",
+  "values": "due_type: billing, renewal or expiration. repeat_unit: day, week, month or year. auto_renew and free_trial: yes or no. notice_days: 0 to 365. contract_end: a date written YYYY-MM-DD.",
   "template": "Download the template",
   "file": "CSV file",
   "check": "Check the file",
@@ -44,6 +44,9 @@
     "every": "the repeat is not valid",
     "reminders": "the reminders are not valid",
     "currency": "currency is not supported",
-    "auto_renew": "auto_renew takes yes or no, and yes needs a repeat"
+    "auto_renew": "auto_renew takes yes or no, and yes needs a repeat",
+    "notice_days": "notice_days is not a whole number from 0 to 365",
+    "contract_end": "contract_end is not a date written YYYY-MM-DD",
+    "free_trial": "free_trial takes yes or no"
   }
 }

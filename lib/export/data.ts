@@ -14,6 +14,9 @@ type ExportItem = {
   recurrence_unit: string | null;
   recurrence_interval: number | null;
   auto_renew: boolean;
+  notice_days: number | null;
+  contract_end: string | null;
+  free_trial: boolean;
   ended_at: string | null;
   archived_at: string | null;
 };
@@ -49,6 +52,7 @@ export function itemsCsv({ items, occurrences }: ExportData): string {
         repeat_unit: item.recurrence_unit,
         repeat_every: item.recurrence_interval,
         auto_renew: item.auto_renew ? "yes" : "no",
+        free_trial: item.free_trial ? "yes" : "no",
       };
       return [...itemColumns.map((column) => values[column]), item.ended_at, item.archived_at, item.id];
     }),

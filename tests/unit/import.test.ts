@@ -36,6 +36,15 @@ describe("CSV import", () => {
     expect(auto).toEqual({ line: 4, errors: ["auto_renew"] });
   });
 
+  it("reads the notice period, contract end and free trial", () => {
+    const [set, none, wrong] = rows(
+      "name,category,due_date,notice_days,contract_end,free_trial\nA,other,2027-01-31,30,2028-01-31,oui\nB,other,2027-01-31,,,no\nC,other,2027-01-31,400,2027-02-30,maybe\n",
+    );
+    expect(set).toMatchObject({ item: { p_terms: { notice_days: 30, contract_end: "2028-01-31", free_trial: true } } });
+    expect(none).toMatchObject({ item: { p_terms: { notice_days: null, contract_end: null, free_trial: false } } });
+    expect(wrong).toEqual({ line: 4, errors: ["notice_days", "contract_end", "free_trial"] });
+  });
+
   it("reads a repeat", () => {
     const [monthly, days] = rows("name,category,due_date,repeat_unit,repeat_every,auto_renew\nA,subscriptions,2027-01-01,month,,oui\nB,other,2027-01-01,day,3,\n");
     expect(monthly).toMatchObject({ item: { p_recurrence_unit: "month", p_recurrence_interval: 1, p_auto_renew: true } });
