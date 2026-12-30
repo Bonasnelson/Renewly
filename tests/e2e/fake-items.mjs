@@ -43,7 +43,10 @@ export function answerItems(user, method, path, body, query) {
   if (name === "item_list") {
     let found = items.map(row);
     for (const column of ["id", "state", "status", "category", "due_type"]) {
-      if (query.has(column)) found = found.filter((item) => item[column] === equals(column));
+      const wanted = query.get(column);
+      if (!wanted) continue;
+      const list = wanted.startsWith("in.") ? wanted.slice(4, -1).split(",").map((one) => one.replaceAll('"', "")) : [equals(column)];
+      found = found.filter((item) => list.includes(item[column]));
     }
     const like = query.get("name")?.match(/^ilike\.%(.*)%$/)?.[1].replace(/\\(.)/g, "$1").toLowerCase();
     if (like) found = found.filter((item) => item.name.toLowerCase().includes(like));
@@ -67,6 +70,24 @@ export function answerItems(user, method, path, body, query) {
       .filter((entry) => entry.on_date >= body.p_from && entry.on_date <= body.p_to);
     return [200, entries.sort((a, b) => a.on_date.localeCompare(b.on_date))];
   }
+  const inbox = (user.notifications ??= []);
+  if (name === "notifications") {
+    const found = query.has("read_at") ? inbox.filter((entry) => !entry.read_at) : inbox;
+    return [200, found, { "content-range": `${found.length ? `0-${found.length - 1}` : "*"}/${found.length}` }];
+  }
+  if (name === "rpc/mark_notification_read" || name === "rpc/mark_all_notifications_read") {
+    for (const entry of inbox) {
+      if (name.endsWith("all_notifications_read") || entry.id === body.p_id) entry.read_at = new Date().toISOString();
+    }
+    return [204];
+  }
+  if (name === "rpc/snooze_reminder") {
+    const snoozed = items.find((item) => item.id === body.p_item_id);
+    if (!snoozed) return [400, { code: "P0002", message: "gone" }];
+    snoozed.reminders = snoozed.reminders.filter((reminder) => reminder.source !== "snooze");
+    snoozed.reminders.push({ id: randomUUID(), status: "pending", source: "snooze", remind_on: body.p_date, remind_at: `${body.p_time ?? "09:00"}:00` });
+    return [200, (snoozed.version += 1)];
+  }
   if (name === "rpc/move_reminder") {
     const reminder = items.flatMap((item) => item.reminders).find((one) => one.id === body.p_reminder_id);
     if (!reminder) return [400, { code: "P0002", message: "gone" }];
@@ -88,6 +109,10 @@ export function answerItems(user, method, path, body, query) {
       const added = { id: body.p_id, version: 1, ...fields(body), reminders: reminders(body), events: [] };
       log(added, "created", { due_date: added.due_date });
       items.push(added);
+      // The stand-in has no delivery job: an item named "... (notice)" comes with one entry.
+      if (added.name.includes("(notice)")) {
+        (user.notifications ??= []).push({ id: randomUUID(), item_id: added.id, kind: "reminder", created_at: new Date().toISOString(), read_at: null });
+      }
     }
     return [204];
   }

@@ -1,9 +1,9 @@
 import { routing } from "@/i18n/routing";
 
 const locale = `(?:${routing.locales.join("|")})`;
-const PRIVATE = new RegExp(`^/${locale}/(?:items|calendar|settings)(?:/|$)`);
+const PRIVATE = new RegExp(`^/${locale}/(?:items|calendar|notifications|settings)(?:/|$)`);
 // Stricter than PRIVATE: no dot, colon or second slash, so nothing can lead outside Renewly.
-const RETURN = new RegExp(`^/${locale}/(?:items|calendar|settings)(?:/[\\w-]+)*(?:\\?[\\w=&%-]*)?$`);
+const RETURN = new RegExp(`^/${locale}/(?:items|calendar|notifications|settings)(?:/[\\w-]+)*(?:\\?[\\w=&%-]*)?$`);
 
 export function isPrivate(pathname: string): boolean {
   try {

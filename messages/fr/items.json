@@ -158,5 +158,29 @@
     "restored": "Restauré",
     "wasCorrected": "(corrigé)",
     "noCost": "aucun coût"
-  }
+  },
+  "snooze": {
+    "action": "Reporter",
+    "title": "Reporter : {name}",
+    "when": "Me le rappeler",
+    "options": {
+      "1": "Demain",
+      "3": "Dans 3 jours",
+      "7": "Dans une semaine",
+      "date": "À la date de mon choix"
+    },
+    "date": "Date du rappel",
+    "time": "Heure",
+    "tag": "(report)",
+    "afterDue": "C’est après l’échéance du {date}."
+  },
+  "move": {
+    "action": "Déplacer",
+    "label": "Déplacer le rappel du {date}",
+    "title": "Déplacer un rappel : {name}",
+    "scope": "Quels rappels",
+    "one": "Celui-ci seulement",
+    "all": "Celui-ci et les suivants"
+  },
+  "dialogBack": "Retour"
 }

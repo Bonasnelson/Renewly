@@ -1,0 +1,12 @@
+{
+  "title": "Notifications",
+  "menu": "Alerts",
+  "markAll": "Mark all as read",
+  "empty": "Nothing yet. Your reminders will appear here.",
+  "unread": "unread",
+  "kinds": {
+    "reminder": "Reminder: {name}",
+    "due_today": "Due today: {name}",
+    "overdue": "Overdue: {name}"
+  }
+}

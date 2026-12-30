@@ -101,3 +101,21 @@ export async function recordOutcome(
   revalidatePath("/[locale]/items", "layout");
   return { outcome, ...result };
 }
+
+export type ReminderState = { problem?: store.Problem };
+
+export async function changeReminder(locale: string, itemId: string, data: FormData): Promise<ReminderState> {
+  const text = (name: string) => String(data.get(name) ?? "");
+  const reminderId = text("reminder") || null;
+  const time = text("time") || null;
+  if (!store.isId(itemId) || (reminderId && !store.isId(reminderId)) || (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
+    return { problem: "failed" };
+  }
+  if (!isDate(text("date"))) return { problem: "reminderPast" };
+  const client = await signedIn(locale);
+  const problem = await store
+    .changeReminder(client, itemId, reminderId, text("date"), time, text("scope") === "all")
+    .catch(() => "failed" as const);
+  revalidatePath("/[locale]/items", "layout");
+  return problem ? { problem } : {};
+}

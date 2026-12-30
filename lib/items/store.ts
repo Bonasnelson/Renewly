@@ -22,7 +22,7 @@ export type Item = {
 
 export type Profile = { timezone: string; currency: string; reminderTime: string; sets: ReminderSets };
 
-export type SavedReminder = { source: "rule" | "chosen" | "snooze"; remind_on: string; remind_at: string };
+export type SavedReminder = { id: string; status: "pending" | "stopped"; source: "rule" | "chosen" | "snooze"; remind_on: string; remind_at: string };
 export type ItemDetails = { item: Item; rules: { days_before: number; remind_at: string }[]; reminders: SavedReminder[] };
 
 export type Problem =
@@ -108,7 +108,7 @@ export async function readItem(client: SupabaseClient, id: string): Promise<Item
   if (open.data) {
     const { data, error } = await client
       .from("reminders")
-      .select("source, remind_on, remind_at")
+      .select("id, status, source, remind_on, remind_at")
       .eq("occurrence_id", open.data.id)
       .in("status", ["pending", "stopped"])
       .order("remind_on")
@@ -192,4 +192,19 @@ export async function recordOutcome(
 ): Promise<{ version: number } | { problem: Problem }> {
   const { data, error } = await client.rpc(outcomeCalls[outcome], { p_id: id, p_version: version, ...next });
   return error ? { problem: problemOf(error) } : { version: data as number };
+}
+
+/** Snooze the item, or with a reminder id move that reminder. No time keeps the usual one. */
+export async function changeReminder(
+  client: SupabaseClient,
+  itemId: string,
+  reminderId: string | null,
+  date: string,
+  time: string | null,
+  allFuture: boolean,
+): Promise<Problem | null> {
+  const { error } = reminderId
+    ? await client.rpc("move_reminder", { p_reminder_id: reminderId, p_date: date, p_time: time, p_all_future: allFuture })
+    : await client.rpc("snooze_reminder", { p_item_id: itemId, p_date: date, p_time: time });
+  return error ? problemOf(error) : null;
 }

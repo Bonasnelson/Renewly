@@ -4,6 +4,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { ItemActions } from "@/components/item-actions";
 import { ItemHistory } from "@/components/item-history";
 import { ItemOutcomes } from "@/components/item-outcomes";
+import { ItemReminders } from "@/components/item-reminders";
 import { ItemList } from "@/components/item-list";
 import { LoadFailed } from "@/components/item-load-failed";
 import { button, tile } from "@/components/item-styles";
@@ -90,7 +91,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
           <h1 className="text-lead">{item.name}</h1>
           <p className="text-muted">{t(`categories.${item.category}`)}</p>
         </div>
-        <Link href={back} className={button}>{t("close")}</Link>
+        <Link href={back} className={`${button} shrink-0`}>{t("close")}</Link>
       </div>
       <div>
         <p className="flex items-center gap-3 text-h1">
@@ -109,18 +110,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
       />
       <ItemActions key={item.version} locale={locale} id={item.id} version={item.version} name={item.name} archived={item.state === "archived"} />
       {item.state === "active" && (
-        <div>
-          <h2 className="text-h2">{t("reminders")}</h2>
-          {reminders.length === 0 && <p className="text-muted">{t("noReminders")}</p>}
-          <ul>
-            {reminders.map((reminder, index) => (
-              <li key={index} className="flex min-h-11 items-center gap-3 border-t border-border">
-                <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
-                {date(reminder.remind_on, "medium")}, {reminder.remind_at.slice(0, 5)}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ItemReminders key={`reminders-${item.version}`} locale={locale} item={item} reminders={reminders} today={todayIn(profile.timezone)} />
       )}
       <ItemHistory locale={locale} item={item} events={events} timezone={profile.timezone} />
     </section>

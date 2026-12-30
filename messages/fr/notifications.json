@@ -1,0 +1,12 @@
+{
+  "title": "Notifications",
+  "menu": "Avis",
+  "markAll": "Tout marquer comme lu",
+  "empty": "Rien pour l’instant. Vos rappels apparaîtront ici.",
+  "unread": "non lu",
+  "kinds": {
+    "reminder": "Rappel : {name}",
+    "due_today": "Échéance aujourd’hui : {name}",
+    "overdue": "En retard : {name}"
+  }
+}

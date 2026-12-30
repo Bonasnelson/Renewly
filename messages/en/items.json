@@ -158,5 +158,29 @@
     "restored": "Restored",
     "wasCorrected": "(corrected)",
     "noCost": "no cost"
-  }
+  },
+  "snooze": {
+    "action": "Snooze",
+    "title": "Snooze: {name}",
+    "when": "Remind me again",
+    "options": {
+      "1": "Tomorrow",
+      "3": "In 3 days",
+      "7": "In a week",
+      "date": "On a date I choose"
+    },
+    "date": "Reminder date",
+    "time": "Time",
+    "tag": "(snooze)",
+    "afterDue": "This is after the due date, {date}."
+  },
+  "move": {
+    "action": "Move",
+    "label": "Move the reminder of {date}",
+    "title": "Move a reminder: {name}",
+    "scope": "Which reminders",
+    "one": "This one only",
+    "all": "This one and all future ones"
+  },
+  "dialogBack": "Back"
 }

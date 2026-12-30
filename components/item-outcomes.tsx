@@ -119,7 +119,7 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
             </p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button type="button" className={button} onClick={() => dialog.current?.close()}>
-                {t("back")}
+                {t("dialogBack")}
               </button>
               <button type="submit" disabled={busy} className={primary}>
                 {busy ? t("saving") : t("outcomes.confirm")}
