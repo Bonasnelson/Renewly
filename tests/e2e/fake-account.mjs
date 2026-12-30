@@ -13,6 +13,8 @@ function exportData(user) {
       archived_at: item.archived ? new Date().toISOString() : null,
     })),
     occurrences: items.map((item) => ({
+      // One open date per item, under the item's own id.
+      id: item.id,
       item_id: item.id,
       due_date: item.due_date,
       outcome: item.ended ? "cancelled" : null,
@@ -20,12 +22,20 @@ function exportData(user) {
       cost: null,
       currency: null,
     })),
+    reminders: [],
+    price_changes: [],
+    payments: [],
   };
 }
 
 export function answerAccount(user, method, path, forget) {
   if (user && path === "/rest/v1/rpc/export_data") return [200, exportData(user)];
-  if (user && path === "/rest/v1/rpc/note_export") return [200, null];
+  if (user && path === "/rest/v1/rpc/note_export") {
+    (user.account ??= []).push({ id: user.account.length + 1, kind: "export", device: null, at: new Date().toISOString() });
+    return [200, null];
+  }
+  // Newest first. The database's triggers write the other kinds; its own tests cover them.
+  if (user && path === "/rest/v1/account_events") return [200, [...(user.account ?? [])].reverse()];
   if (user && path === "/rest/v1/rpc/sign_out_everywhere") {
     user.devices = [];
     return [204];

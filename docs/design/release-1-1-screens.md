@@ -27,3 +27,8 @@ Spec: `docs/specs/2026-12-30-release-1.1.md`, packages B to E. Look and tokens: 
 ## States and checks
 - Every screen: loading, empty, error and success, in English and French, keyboard reachable.
 - Checked in the browser at phone width: day view and bulk changes. At desktop width: bulk changes. Not yet looked at: day view at desktop width.
+
+## Reports and account activity (release 2.0, package F)
+
+- Reports at /analytics/reports, reached from Analytics: report, year and a second year to compare; totals per currency, then the rows behind them, each a link to its item. Printing is the page without the menu and the form, so "save as PDF" needs no other code.
+- Account activity at /settings/activity, reached from Settings: action, device name, time in the profile's time zone; the last 200.

@@ -54,6 +54,7 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
   const t = await getTranslations("analytics");
   const dashboard = await getTranslations("dashboard");
   const items = await getTranslations("items");
+  const reports = await getTranslations("reports");
   const format = await getFormatter();
   const query = await searchParams;
   const word = (key: string) => (typeof query[key] === "string" ? query[key] : "");
@@ -145,6 +146,7 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
           </Select>
         )}
         <button type="submit" className={button}>{t("apply")}</button>
+        <Link href={`/${locale}/analytics/reports`} className={`${button} ml-auto`}>{reports("title")}</Link>
       </form>
 
       {list && (

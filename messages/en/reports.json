@@ -1,0 +1,58 @@
+{
+  "title": "Reports",
+  "report": "Report",
+  "year": "Year",
+  "compare": "Compare with",
+  "none": "No other year",
+  "show": "Show",
+  "print": "Print or save as PDF",
+  "entries": "Entries",
+  "total": "Total ({currency})",
+  "empty": "Nothing in this report for {year}.",
+  "was": "was {price}",
+  "back": "Back to analytics",
+  "kinds": {
+    "annual": "Year in review",
+    "spending": "Spending",
+    "obligations": "Still to handle",
+    "expired": "Expired",
+    "price_change": "Price changes",
+    "warranty": "Warranties",
+    "missed": "Reminders not sent",
+    "savings": "Savings"
+  },
+  "about": {
+    "annual": "Every due date of the year and what became of it.",
+    "spending": "Recorded payments, by the day paid. A renewed date with no payment counts its expected amount.",
+    "obligations": "Dates of the year that are still open. Paused and ended items are left out.",
+    "expired": "Dates that passed without being renewed or cancelled.",
+    "price_change": "Each time a price changed, with the price before.",
+    "warranty": "Warranty dates of the year.",
+    "missed": "Reminders that were not sent on their own: another message took their place, or it was too late.",
+    "savings": "What a year of each cancelled item would have cost."
+  },
+  "notes": {
+    "renewed": "Renewed",
+    "cancelled": "Cancelled",
+    "no_action": "No action",
+    "open": "Open",
+    "overdue": "Overdue",
+    "recorded": "Recorded payment",
+    "expected": "Expected amount"
+  },
+  "activity": {
+    "title": "Account activity",
+    "about": "Sign-ins and account actions of the last 12 months. No network address is kept, and nothing about a device beyond the name you gave it.",
+    "empty": "Nothing yet.",
+    "back": "Back to settings",
+    "kinds": {
+      "sign_in": "Signed in",
+      "sign_out_everywhere": "Signed out everywhere",
+      "feed_link_made": "Calendar link made",
+      "feed_link_removed": "Calendar link removed",
+      "device_added": "Notifications turned on for a device",
+      "device_removed": "Notifications turned off for a device",
+      "export": "Data exported"
+    }
+  }
+}

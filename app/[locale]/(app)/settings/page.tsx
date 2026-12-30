@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CalendarLink } from "@/components/calendar-link";
@@ -30,6 +31,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("settings");
+  const reports = await getTranslations("reports");
 
   const client = await createClient();
   const user = client && (await client.auth.getUser()).data.user;
@@ -95,6 +97,9 @@ export default async function SettingsPage({ params, searchParams }: Props) {
           ))}
         </div>
       </section>
+      <p className="mt-4">
+        <Link href={`/${locale}/settings/activity`} className={button}>{reports("activity.title")}</Link>
+      </p>
       <div className="mt-4">
         <KeepCopy />
       </div>
