@@ -12,7 +12,8 @@ Spec: `docs/specs/2026-12-30-email-password-sign-in.md` (approved 2026-12-30, wi
 - [x] A. Server side (supervisor): `lib/auth/email.ts`, `app/auth/email/actions.ts`, `app/auth/confirm/route.ts`, `tests/unit/email-auth.test.ts`. Verify: `npm test -- tests/unit/email-auth.test.ts`, `npm run typecheck`, `npm run lint`.
       Done: npm test -> all passed; typecheck and lint clean. The pages `/confirm` and `/reset-password` that the link leads to come with task D.
 - [x] B. Email templates (coder 2): `supabase/templates/`. Done: read through; links carry `token_hash`, `type` and `lang`, no external references.
-- [ ] C. Settings and owner guide (coder 2): `supabase/config.toml`, `.env.example`, `docs/setup.md`. Verify: database job in CI after a push.
+- [x] C. Settings and owner guide (coder 2): `supabase/config.toml`, `.env.example`, `docs/setup.md`. Verify: database job in CI after a push.
+      Done: read through and committed. The CI database job has not run it yet (needs a push).
 - [ ] D. Screens, texts, landing links, Turnstile widget and content security policy, EN and FR, with browser and accessibility tests. Waits for the owner's choice of look. Verify: `npm run test:e2e`.
 - [ ] E. Flows that assume Google, privacy page, decision record. Verify: `npm test`.
 - [ ] F. Security review of the whole change, then full checks.
