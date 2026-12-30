@@ -2,12 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { ItemActions } from "@/components/item-actions";
+import { ItemHistory } from "@/components/item-history";
+import { ItemOutcomes } from "@/components/item-outcomes";
 import { ItemList } from "@/components/item-list";
 import { LoadFailed } from "@/components/item-load-failed";
 import { button, tile } from "@/components/item-styles";
 import { daysBetween, filterQuery, parseFilters, todayIn } from "@/lib/items/items";
-import { readItem, readProfile } from "@/lib/items/store";
+import { readHistory, readItem, readProfile, suggestNextDate } from "@/lib/items/store";
+import type { Item } from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
+
+/** What the database needs to suggest the date after this one. */
+const itemDates = (item: Item) => ({
+  p_due_date: item.due_date,
+  p_recurrence_unit: item.recurrence_unit,
+  p_recurrence_interval: item.recurrence_interval,
+});
 
 type Props = {
   params: Promise<{ locale: string; id: string }>;
@@ -57,6 +67,12 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
   }
 
   const { item, reminders } = details;
+  const extra = await Promise.all([
+    readHistory(client, id),
+    item.state === "active" && item.recurrence_unit ? suggestNextDate(client, itemDates(item)) : null,
+  ]).catch(() => null);
+  if (!extra) return <LoadFailed href={`/${locale}/items/${id}`} />;
+  const [events, suggested] = extra;
   const days = daysBetween(todayIn(profile.timezone), item.due_date);
   const date = (value: string, style: "long" | "medium") =>
     format.dateTime(new Date(value), { dateStyle: style, timeZone: "UTC" });
@@ -85,6 +101,12 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
       </div>
       {item.description && <p>{item.description}</p>}
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
+      <ItemOutcomes
+        locale={locale}
+        item={item}
+        suggested={suggested}
+        pending={item.state === "active" ? reminders.length : 0}
+      />
       <ItemActions key={item.version} locale={locale} id={item.id} version={item.version} name={item.name} archived={item.state === "archived"} />
       {item.state === "active" && (
         <div>
@@ -100,6 +122,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
           </ul>
         </div>
       )}
+      <ItemHistory locale={locale} item={item} events={events} timezone={profile.timezone} />
     </section>
   );
 }

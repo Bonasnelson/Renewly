@@ -11,10 +11,33 @@
   "clear": "Clear filters",
   "allCategories": "All categories",
   "allTypes": "All date types",
-  "statuses": { "all": "All active", "overdue": "Overdue", "due_soon": "Due soon", "upcoming": "Upcoming", "ended": "Ended", "archived": "Archived" },
-  "sorts": { "date": "Due date", "name": "Name", "cost": "Cost" },
-  "categories": { "subscriptions": "Subscriptions", "insurance": "Insurance", "warranties": "Warranties", "personal_documents": "Personal documents", "vehicle_documents": "Vehicle documents", "memberships": "Memberships", "other": "Other" },
-  "types": { "billing": "Billing", "renewal": "Renewal", "expiration": "Expiration" },
+  "statuses": {
+    "all": "All active",
+    "overdue": "Overdue",
+    "due_soon": "Due soon",
+    "upcoming": "Upcoming",
+    "ended": "Ended",
+    "archived": "Archived"
+  },
+  "sorts": {
+    "date": "Due date",
+    "name": "Name",
+    "cost": "Cost"
+  },
+  "categories": {
+    "subscriptions": "Subscriptions",
+    "insurance": "Insurance",
+    "warranties": "Warranties",
+    "personal_documents": "Personal documents",
+    "vehicle_documents": "Vehicle documents",
+    "memberships": "Memberships",
+    "other": "Other"
+  },
+  "types": {
+    "billing": "Billing",
+    "renewal": "Renewal",
+    "expiration": "Expiration"
+  },
   "count": "{count, plural, =0 {No items} one {# item} other {# items}}",
   "empty": "No items yet. Start with one date you must not miss.",
   "noMatch": "No item matches.",
@@ -53,7 +76,12 @@
   "custom": "Another interval",
   "every": "Every",
   "unit": "Unit",
-  "units": { "day": "days", "week": "weeks", "month": "months", "year": "years" },
+  "units": {
+    "day": "days",
+    "week": "weeks",
+    "month": "months",
+    "year": "years"
+  },
   "autoRenew": "Renews by itself unless I cancel",
   "cost": "Amount each time (optional)",
   "currency": "Currency",
@@ -89,5 +117,46 @@
     "reminderLate": "This item renews by itself, so a reminder after its due date would be too late.",
     "state": "This is not possible any more. Look at the item again.",
     "failed": "Nothing was saved. Try again."
+  },
+  "outcomes": {
+    "keep": "Keep it",
+    "renewed": "Renewed",
+    "paid": "Paid",
+    "replaced": "Replaced",
+    "cancelled": "Cancelled",
+    "no_action": "No action needed",
+    "more": "More",
+    "nextDate": "Next due date",
+    "newCost": "New cost in {currency}",
+    "endInstead": "To end this item instead, go back and choose No action needed.",
+    "cancelledBody": "Renewly cancels nothing with the provider. This item ends and its reminders stop.",
+    "skipBody": "{date} is skipped. {count, plural, =0 {No reminder is waiting.} one {# reminder stops.} other {# reminders stop.}}",
+    "returns": "The item returns on {date}.",
+    "ends": "The item ends.",
+    "confirm": "Confirm",
+    "undo": "Undo",
+    "correct": "Correct this",
+    "chooseLater": "Choose a date after the current due date.",
+    "done": {
+      "renewed": "Next date saved",
+      "cancelled": "Marked as cancelled",
+      "no_action": "Date skipped"
+    }
+  },
+  "history": {
+    "title": "History",
+    "created": "Added, due {date}",
+    "edited": "Details changed",
+    "date_changed": "Due date changed from {from} to {to}",
+    "cost_changed": "Cost changed from {from} to {to}",
+    "renewed": "Renewed, was due {date}",
+    "cancelled": "Cancelled, was due {date}",
+    "no_action": "No action needed for {date}",
+    "auto_renewed": "Renewed by itself, was due {date}",
+    "corrected": "Corrected the entry for {date}",
+    "archived": "Archived",
+    "restored": "Restored",
+    "wasCorrected": "(corrected)",
+    "noCost": "no cost"
   }
 }

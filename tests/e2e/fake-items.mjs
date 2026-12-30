@@ -6,8 +6,8 @@ const day = 86_400_000;
 function row(item) {
   const today = new Date().toISOString().slice(0, 10);
   const days = (Date.parse(item.due_date) - Date.parse(today)) / day;
-  const state = item.archived ? "archived" : "active";
-  const status = item.archived ? null : days < 0 ? "overdue" : days <= 30 ? "due_soon" : "upcoming";
+  const state = item.archived ? "archived" : item.ended ? "ended" : "active";
+  const status = state !== "active" ? null : days < 0 ? "overdue" : days <= 30 ? "due_soon" : "upcoming";
   return { ...item, state, status };
 }
 
@@ -27,6 +27,9 @@ const reminders = (body) =>
     remind_at: `${reminder.time ?? "09:00"}:00`,
   }));
 
+const log = (item, type, details) =>
+  item.events.push({ id: item.events.length + 1, type, details, at: new Date().toISOString(), corrected_at: null });
+
 /** Undefined when the call is not about items. */
 export function answerItems(user, method, path, body, query) {
   if (!user || !path.startsWith("/rest/v1/")) return;
@@ -35,6 +38,8 @@ export function answerItems(user, method, path, body, query) {
   const name = path.slice("/rest/v1/".length);
 
   if (name === "rpc/renew_due_items") return [200, 0];
+  // A fixed rule of the stand-in, one year on. The real dates are the database's own tests.
+  if (name === "rpc/suggest_next_date") return [200, `${Number(body.p_due_date.slice(0, 4)) + 1}${body.p_due_date.slice(4)}`];
   if (name === "item_list") {
     let found = items.map(row);
     for (const column of ["id", "state", "status", "category", "due_type"]) {
@@ -75,13 +80,18 @@ export function answerItems(user, method, path, body, query) {
   if (name === "occurrences") return [200, mine ? [{ id: mine.id }] : []];
   if (name === "reminders") return [200, mine?.reminders ?? []];
 
+  if (name === "item_events") return [200, [...(mine?.events ?? [])].reverse()];
   if (method !== "POST") return;
   if (name === "rpc/add_item") {
     // The same id again adds nothing, as in the database.
-    if (!mine) items.push({ id: body.p_id, version: 1, ...fields(body), reminders: reminders(body) });
+    if (!mine) {
+      const added = { id: body.p_id, version: 1, ...fields(body), reminders: reminders(body), events: [] };
+      log(added, "created", { due_date: added.due_date });
+      items.push(added);
+    }
     return [204];
   }
-  if (!["rpc/edit_item", "rpc/archive_item", "rpc/restore_item", "rpc/delete_item"].includes(name)) return;
+  if (!["rpc/edit_item", "rpc/archive_item", "rpc/restore_item", "rpc/delete_item", "rpc/renew_item", "rpc/cancel_item", "rpc/correct_last_action"].includes(name)) return;
   if (!mine) return [400, { code: "P0002", message: "gone" }];
   if (mine.version !== body.p_version) return [400, { code: "RN001", message: "changed" }];
   mine.version += 1;
@@ -89,5 +99,18 @@ export function answerItems(user, method, path, body, query) {
   if (name === "rpc/archive_item") mine.archived = true;
   if (name === "rpc/restore_item") mine.archived = false;
   if (name === "rpc/delete_item") items.splice(items.indexOf(mine), 1);
-  return [204];
+  if (name === "rpc/renew_item" || name === "rpc/cancel_item") {
+    mine.before = { due_date: mine.due_date, ended: mine.ended };
+    log(mine, name === "rpc/renew_item" ? "renewed" : "cancelled", { due_date: mine.due_date });
+    if (name === "rpc/renew_item") Object.assign(mine, { due_date: body.p_next_due_date, cost: body.p_new_cost ?? mine.cost });
+    else mine.ended = true;
+  }
+  if (name === "rpc/correct_last_action") {
+    const last = mine.events.findLast((event) => ["renewed", "cancelled"].includes(event.type) && !event.corrected_at);
+    if (!last) return [400, { code: "RN006", message: "nothing to correct" }];
+    last.corrected_at = new Date().toISOString();
+    Object.assign(mine, mine.before);
+    log(mine, "corrected", { due_date: last.details.due_date });
+  }
+  return [200, mine.version];
 }

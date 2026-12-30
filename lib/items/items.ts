@@ -81,6 +81,13 @@ export type ItemInput = {
   p_reminders: Reminder[];
 };
 
+/** A typed amount, "1 234,5" included. Null when empty, undefined when it is not an amount. */
+export function parseCost(value: string): number | null | undefined {
+  const amount = value.replace(/\s/g, "").replace(",", ".");
+  if (!amount) return null;
+  return /^\d{1,10}(\.\d{1,2})?$/.test(amount) ? Number(amount) : undefined;
+}
+
 export type Field = "name" | "category" | "due_type" | "due_date" | "description" | "notes" | "cost" | "every" | "reminders";
 
 const oneOf = <T extends string>(list: readonly T[], value: string): value is T => (list as readonly string[]).includes(value);
@@ -105,8 +112,8 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
   if (length(notes) > 2000) errors.push("notes");
 
   // French writes 1 234,50.
-  const amount = text("cost").replace(/\s/g, "").replace(",", ".");
-  if (amount && !/^\d{1,10}(\.\d{1,2})?$/.test(amount)) errors.push("cost");
+  const cost = parseCost(text("cost"));
+  if (cost === undefined) errors.push("cost");
   const currency = text("currency");
 
   const repeat = text("repeat");
@@ -135,7 +142,7 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
       p_due_date: dueDate,
       p_description: description,
       p_notes: notes,
-      p_cost: amount ? Number(amount) : null,
+      p_cost: cost ?? null,
       p_currency: oneOf(currencies, currency) ? currency : null,
       p_recurrence_unit: unit,
       p_recurrence_interval: interval,

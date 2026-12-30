@@ -122,7 +122,10 @@ export async function readItem(client: SupabaseClient, id: string): Promise<Item
 export const isId = (id: unknown): id is string =>
   typeof id === "string" && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(id);
 
-export async function suggestNextDate(client: SupabaseClient, item: ItemInput): Promise<string> {
+export async function suggestNextDate(
+  client: SupabaseClient,
+  item: Pick<ItemInput, "p_due_date" | "p_recurrence_unit" | "p_recurrence_interval">,
+): Promise<string> {
   const { data, error } = await client.rpc("suggest_next_date", {
     p_due_date: item.p_due_date,
     p_recurrence_unit: item.p_recurrence_unit,
@@ -155,4 +158,38 @@ export async function changeItem(
 ): Promise<Problem | null> {
   const { error } = await client.rpc(action, { p_id: id, p_version: version });
   return error ? problemOf(error) : null;
+}
+
+export type Outcome = "renewed" | "cancelled" | "no_action" | "correct";
+
+export type ItemEvent = {
+  id: number;
+  type: "created" | "edited" | "date_changed" | "cost_changed" | "renewed" | "cancelled" | "no_action" | "auto_renewed" | "corrected" | "archived" | "restored";
+  details: { due_date?: string; from?: string | number | null; to?: string | number | null; currency?: string };
+  at: string;
+  corrected_at: string | null;
+};
+
+export async function readHistory(client: SupabaseClient, id: string): Promise<ItemEvent[]> {
+  const { data, error } = await client
+    .from("item_events")
+    .select("id, type, details, at, corrected_at")
+    .eq("item_id", id)
+    .order("id", { ascending: false });
+  if (error) throw error;
+  return data as ItemEvent[];
+}
+
+const outcomeCalls = { renewed: "renew_item", cancelled: "cancel_item", no_action: "skip_item", correct: "correct_last_action" };
+
+/** The item's new version, or why it was refused. */
+export async function recordOutcome(
+  client: SupabaseClient,
+  outcome: Outcome,
+  id: string,
+  version: number,
+  next?: { p_next_due_date: string; p_new_cost: number | null },
+): Promise<{ version: number } | { problem: Problem }> {
+  const { data, error } = await client.rpc(outcomeCalls[outcome], { p_id: id, p_version: version, ...next });
+  return error ? { problem: problemOf(error) } : { version: data as number };
 }

@@ -11,10 +11,33 @@
   "clear": "Effacer les filtres",
   "allCategories": "Toutes les catégories",
   "allTypes": "Tous les types de date",
-  "statuses": { "all": "Tous les actifs", "overdue": "En retard", "due_soon": "Bientôt dus", "upcoming": "À venir", "ended": "Terminés", "archived": "Archivés" },
-  "sorts": { "date": "Échéance", "name": "Nom", "cost": "Coût" },
-  "categories": { "subscriptions": "Abonnements", "insurance": "Assurances", "warranties": "Garanties", "personal_documents": "Documents personnels", "vehicle_documents": "Documents du véhicule", "memberships": "Adhésions", "other": "Autre" },
-  "types": { "billing": "Facturation", "renewal": "Renouvellement", "expiration": "Expiration" },
+  "statuses": {
+    "all": "Tous les actifs",
+    "overdue": "En retard",
+    "due_soon": "Bientôt dus",
+    "upcoming": "À venir",
+    "ended": "Terminés",
+    "archived": "Archivés"
+  },
+  "sorts": {
+    "date": "Échéance",
+    "name": "Nom",
+    "cost": "Coût"
+  },
+  "categories": {
+    "subscriptions": "Abonnements",
+    "insurance": "Assurances",
+    "warranties": "Garanties",
+    "personal_documents": "Documents personnels",
+    "vehicle_documents": "Documents du véhicule",
+    "memberships": "Adhésions",
+    "other": "Autre"
+  },
+  "types": {
+    "billing": "Facturation",
+    "renewal": "Renouvellement",
+    "expiration": "Expiration"
+  },
   "count": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
   "empty": "Aucun élément pour l’instant. Commencez par une date à ne pas manquer.",
   "noMatch": "Aucun élément ne correspond.",
@@ -53,7 +76,12 @@
   "custom": "Autre intervalle",
   "every": "Tous les",
   "unit": "Unité",
-  "units": { "day": "jours", "week": "semaines", "month": "mois", "year": "ans" },
+  "units": {
+    "day": "jours",
+    "week": "semaines",
+    "month": "mois",
+    "year": "ans"
+  },
   "autoRenew": "Se renouvelle automatiquement, sauf annulation",
   "cost": "Montant à chaque échéance (facultatif)",
   "currency": "Devise",
@@ -89,5 +117,46 @@
     "reminderLate": "L’élément se renouvelle automatiquement : un rappel après l’échéance arriverait trop tard.",
     "state": "Ce n’est plus possible. Vérifiez l’élément.",
     "failed": "Rien n’a été enregistré. Réessayez."
+  },
+  "outcomes": {
+    "keep": "Je le garde",
+    "renewed": "Renouvelé",
+    "paid": "Payé",
+    "replaced": "Remplacé",
+    "cancelled": "Annulé",
+    "no_action": "Aucune action requise",
+    "more": "Plus",
+    "nextDate": "Prochaine échéance",
+    "newCost": "Nouveau coût en {currency}",
+    "endInstead": "Pour plutôt terminer cet élément, revenez et choisissez Aucune action requise.",
+    "cancelledBody": "Renewly n’annule rien auprès du fournisseur. L’élément se termine et ses rappels s’arrêtent.",
+    "skipBody": "L’échéance du {date} est ignorée. {count, plural, =0 {Aucun rappel en attente.} one {# rappel s’arrête.} other {# rappels s’arrêtent.}}",
+    "returns": "L’élément revient le {date}.",
+    "ends": "L’élément se termine.",
+    "confirm": "Confirmer",
+    "undo": "Annuler l’action",
+    "correct": "Corriger",
+    "chooseLater": "Choisissez une date après l’échéance actuelle.",
+    "done": {
+      "renewed": "Prochaine date enregistrée",
+      "cancelled": "Marqué comme annulé",
+      "no_action": "Échéance ignorée"
+    }
+  },
+  "history": {
+    "title": "Historique",
+    "created": "Ajouté, échéance le {date}",
+    "edited": "Détails modifiés",
+    "date_changed": "Échéance déplacée du {from} au {to}",
+    "cost_changed": "Coût modifié de {from} à {to}",
+    "renewed": "Renouvelé, échéance du {date}",
+    "cancelled": "Annulé, échéance du {date}",
+    "no_action": "Aucune action requise pour le {date}",
+    "auto_renewed": "Renouvelé automatiquement, échéance du {date}",
+    "corrected": "Entrée corrigée pour le {date}",
+    "archived": "Archivé",
+    "restored": "Restauré",
+    "wasCorrected": "(corrigé)",
+    "noCost": "aucun coût"
   }
 }

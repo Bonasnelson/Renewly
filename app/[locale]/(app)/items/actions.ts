@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
-import { isDate, parseItem, todayIn, type Field } from "@/lib/items/items";
+import { isDate, parseCost, parseItem, todayIn, type Field } from "@/lib/items/items";
 import * as store from "@/lib/items/store";
 import { createClient } from "@/lib/supabase/server";
 
@@ -70,4 +70,34 @@ export async function changeItem(
   revalidatePath("/[locale]/items", "layout");
   if (problem) return problem;
   redirect(action === "delete_item" ? `/${known(locale)}/items` : `/${known(locale)}/items/${id}`);
+}
+
+export type OutcomeState = {
+  outcome: store.Outcome;
+  version?: number;
+  problem?: store.Problem | "nextDate" | "cost";
+};
+
+export async function recordOutcome(
+  locale: string,
+  id: string,
+  version: number,
+  outcome: store.Outcome,
+  data?: FormData,
+): Promise<OutcomeState> {
+  if (!["renewed", "cancelled", "no_action", "correct"].includes(outcome) || !store.isId(id) || !Number.isInteger(version)) {
+    return { outcome, problem: "failed" };
+  }
+  let next: { p_next_due_date: string; p_new_cost: number | null } | undefined;
+  if (outcome === "renewed") {
+    const date = String(data?.get("next_date") ?? "");
+    const cost = parseCost(String(data?.get("cost") ?? ""));
+    if (!isDate(date)) return { outcome, problem: "nextDate" };
+    if (cost === undefined) return { outcome, problem: "cost" };
+    next = { p_next_due_date: date, p_new_cost: cost };
+  }
+  const client = await signedIn(locale);
+  const result = await store.recordOutcome(client, outcome, id, version, next).catch(() => ({ problem: "failed" as const }));
+  revalidatePath("/[locale]/items", "layout");
+  return { outcome, ...result };
 }

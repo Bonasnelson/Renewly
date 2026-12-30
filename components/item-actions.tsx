@@ -5,7 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useActionState, useRef } from "react";
 import { changeItem } from "@/app/[locale]/(app)/items/actions";
-import { button, primary } from "./item-styles";
+import { button } from "./item-styles";
 
 type Props = { locale: string; id: string; version: number; name: string; archived: boolean };
 
@@ -27,7 +27,7 @@ export function ItemActions({ locale, id, version, name, archived }: Props) {
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <Link href={`/${locale}/items/${id}/edit`} className={primary}>
+        <Link href={`/${locale}/items/${id}/edit`} className={button}>
           {t("edit")}
         </Link>
         <form action={run.bind(null, archived ? "restore_item" : "archive_item")}>

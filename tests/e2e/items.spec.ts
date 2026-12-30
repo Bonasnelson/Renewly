@@ -3,6 +3,7 @@ import en from "../../messages/en/items.json" with { type: "json" };
 import { signIn, test, testUser } from "./helpers";
 
 test("an item is added, found, changed, archived, restored and deleted", async ({ page, context }, info) => {
+  test.slow();
   await signIn(context, await testUser(info, "items"));
   // Unique, so a repeated run against a database that keeps its rows still finds one.
   const name = `Lease 50% ${Date.now()}`;
@@ -43,6 +44,22 @@ test("an item is added, found, changed, archived, restored and deleted", async (
   await field(en.name).fill(`${name} changed`);
   await save.click();
   await expect(page.getByRole("heading", { level: 1, name: `${name} changed` })).toBeVisible();
+
+  // Renewed, undone from the bar, cancelled, then corrected from the history.
+  const main = page.getByRole("button", { name: en.outcomes.paid, exact: true });
+  await main.click();
+  await field(en.outcomes.nextDate).fill(`${next + 1}-03-15`);
+  await page.getByRole("button", { name: en.outcomes.confirm }).click();
+  await expect(page.getByText(`March 15, ${next + 1}`).first()).toBeVisible();
+  await page.getByRole("button", { name: en.outcomes.undo }).click();
+  await expect(page.getByText(`March 15, ${next}`).first()).toBeVisible();
+  await page.getByText(en.outcomes.more, { exact: true }).click();
+  await page.getByRole("button", { name: en.outcomes.cancelled, exact: true }).click();
+  await expect(page.getByText(en.outcomes.cancelledBody)).toBeVisible();
+  await page.getByRole("button", { name: en.outcomes.confirm }).click();
+  await expect(main).toHaveCount(0);
+  await page.getByRole("button", { name: en.outcomes.correct }).click();
+  await expect(main).toBeVisible();
 
   await page.getByRole("button", { name: en.archive }).click();
   await expect(page.getByRole("button", { name: en.restore })).toBeVisible();
