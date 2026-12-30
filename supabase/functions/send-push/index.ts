@@ -1,6 +1,6 @@
 // Sends the queued push messages. The database job calls it; nothing else may.
 import webpush from "npm:web-push@4.0.0";
-import { sameSecret, send, type Delivery } from "./send.ts";
+import { sameSecret, sendAll, type Delivery } from "./send.ts";
 
 Deno.serve(async (request) => {
   const given = request.headers.get("x-send-push-secret");
@@ -37,11 +37,6 @@ Deno.serve(async (request) => {
     );
 
   const deliveries: Delivery[] = await rpc("claim_push_deliveries", { p_limit: 50 });
-  await Promise.all(
-    deliveries.map(async (delivery) => {
-      const result = await send(delivery, build, fetch);
-      await rpc("record_push_delivery", { p_id: delivery.delivery_id, p_result: result });
-    }),
-  );
+  await sendAll(deliveries, build, fetch, (id, result) => rpc("record_push_delivery", { p_id: id, p_result: result }));
   return Response.json({ handled: deliveries.length });
 });

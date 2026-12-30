@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sameSecret, send, type Delivery, type PushRequest } from "@/supabase/functions/send-push/send";
+import { sameSecret, send, sendAll, type Delivery, type PushRequest } from "@/supabase/functions/send-push/send";
 
 const delivery: Delivery = {
   delivery_id: "d1",
@@ -102,5 +102,48 @@ describe("the function's secret", () => {
     expect(await sameSecret(null, "abc")).toBe(false);
     expect(await sameSecret("", "")).toBe(false);
     expect(await sameSecret("abc", undefined)).toBe(false);
+  });
+});
+
+async function runAll(rows: Partial<Delivery>[], answer = 201) {
+  const payloads: unknown[] = [];
+  const records: [string, string][] = [];
+  await sendAll(
+    rows.map((row, i) => ({ ...delivery, delivery_id: `d${i + 1}`, tag: `tag-${i + 1}`, ...row })),
+    (row, text): PushRequest => {
+      payloads.push(JSON.parse(text));
+      return { method: "POST", headers: {}, body: null };
+    },
+    async () => ({ status: answer }),
+    async (id, result) => {
+      records.push([id, result]);
+    },
+  );
+  return { payloads, records: records.sort() };
+}
+
+describe("sending a run", () => {
+  it("makes one push of three reminders due together, and records each", async () => {
+    const { payloads, records } = await runAll([{ item_name: "Lease" }, { kind: "overdue" }, { kind: "due_today" }]);
+    expect(payloads).toEqual([
+      { title: "Renewly", body: "3 reminders need your attention", url: "/en/notifications", tag: "tag-1" },
+    ]);
+    expect(records).toEqual([["d1", "sent"], ["d2", "sent"], ["d3", "sent"]]);
+  });
+
+  it("says the number in French", async () => {
+    const { payloads } = await runAll([{ language: "fr" }, { language: "fr" }]);
+    expect(payloads).toMatchObject([{ body: "2 rappels demandent votre attention", url: "/fr/notifications" }]);
+  });
+
+  it("keeps devices and test messages apart", async () => {
+    const other = "https://fcm.googleapis.com/fcm/send/other";
+    const { payloads } = await runAll([{}, { endpoint: other }, { kind: "test", item_id: null }]);
+    expect(payloads).toMatchObject([{ url: "/en/items/item-1" }, { url: "/en/items/item-1" }, { url: "/en/settings" }]);
+  });
+
+  it("marks every delivery of a failed push to be tried again", async () => {
+    const { records } = await runAll([{}, {}], 500);
+    expect(records).toEqual([["d1", "retry"], ["d2", "retry"]]);
   });
 });

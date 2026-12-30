@@ -34,12 +34,14 @@ const hidden = { en: "A date needs your attention", fr: "Une date demande votre 
 
 const texts = {
   en: {
+    many: (count: number) => `${count} reminders need your attention`,
     reminder: (name: string | null) => (name ? `Reminder: ${name}` : hidden.en),
     due_today: (name: string | null) => (name ? `${name} is due today` : hidden.en),
     overdue: (name: string | null) => (name ? `${name} is overdue` : hidden.en),
     test: () => "Test message. Notifications work.",
   },
   fr: {
+    many: (count: number) => `${count} rappels demandent votre attention`,
     reminder: (name: string | null) => (name ? `Rappel : ${name}` : hidden.fr),
     due_today: (name: string | null) =>
       name ? `${name} arrive à échéance aujourd’hui` : hidden.fr,
@@ -52,14 +54,21 @@ export async function send(
   delivery: Delivery,
   build: (delivery: Delivery, payload: string) => PushRequest,
   post: (url: string, init: RequestInit) => Promise<{ status: number }>,
+  /** More than one: the message says how many and opens the notification centre. */
+  count = 1,
 ): Promise<Result> {
   // Such a device can never be sent to, so it is removed like a dead one.
   if (!allowed(delivery.endpoint)) return "gone";
   const language = delivery.language === "fr" ? "fr" : "en";
   const payload = JSON.stringify({
     title: "Renewly",
-    body: texts[language][delivery.kind](delivery.item_name),
-    url: delivery.item_id ? `/${language}/items/${delivery.item_id}` : `/${language}/settings`,
+    body: count > 1 ? texts[language].many(count) : texts[language][delivery.kind](delivery.item_name),
+    url:
+      count > 1
+        ? `/${language}/notifications`
+        : delivery.item_id
+          ? `/${language}/items/${delivery.item_id}`
+          : `/${language}/settings`,
     tag: delivery.tag,
   });
   try {
@@ -73,6 +82,27 @@ export async function send(
   } catch {
     return "retry";
   }
+}
+
+/** One push for each device, however many of its reminders are due in this run. Each delivery is
+ * still recorded on its own. A test message is never grouped. */
+export async function sendAll(
+  deliveries: Delivery[],
+  build: (delivery: Delivery, payload: string) => PushRequest,
+  post: (url: string, init: RequestInit) => Promise<{ status: number }>,
+  record: (deliveryId: string, result: Result) => Promise<unknown>,
+) {
+  const groups = new Map<string, Delivery[]>();
+  for (const delivery of deliveries) {
+    const key = delivery.kind === "test" ? delivery.delivery_id : delivery.endpoint;
+    groups.set(key, [...(groups.get(key) ?? []), delivery]);
+  }
+  await Promise.all(
+    [...groups.values()].map(async (group) => {
+      const result = await send(group[0], build, post, group.length);
+      await Promise.all(group.map((delivery) => record(delivery.delivery_id, result)));
+    }),
+  );
 }
 
 /** Compares digests, so that the time taken says nothing about the secret. */

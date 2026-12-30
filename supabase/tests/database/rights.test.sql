@@ -36,6 +36,7 @@ prepare expected_table_rights as
     ('authenticated', 'public.notifications', 'SELECT'),
     ('authenticated', 'public.push_devices', 'SELECT'),
     ('authenticated', 'public.feed_links', 'SELECT'),
+    ('authenticated', 'public.reminder_sets', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
@@ -57,6 +58,8 @@ prepare expected_function_rights as
     ('authenticated', 'public.reactivate_item(uuid, integer, date)'),
     ('authenticated', 'public.import_items(jsonb)'),
     ('authenticated', 'public.bulk_change(text, jsonb, jsonb)'),
+    ('authenticated', 'public.save_reminder_set(uuid, text, integer[], time without time zone)'),
+    ('authenticated', 'public.delete_reminder_set(uuid)'),
     ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
     ('authenticated', 'public.renew_due_items()'),
     ('authenticated', 'public.snooze_reminder(uuid, date, time without time zone)'),
