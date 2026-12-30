@@ -1,0 +1,58 @@
+import { expect } from "@playwright/test";
+import en from "../../messages/en/items.json" with { type: "json" };
+import { signIn, test, testUser } from "./helpers";
+
+test("an item is added, found, changed, archived, restored and deleted", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "items"));
+  // Unique, so a repeated run against a database that keeps its rows still finds one.
+  const name = `Lease 50% ${Date.now()}`;
+  const next = new Date().getFullYear() + 1;
+  const field = (label: string) => page.getByLabel(label, { exact: true });
+  const save = page.getByRole("button", { name: en.save });
+
+  await page.goto("/en/items");
+  await page.getByRole("link", { name: en.add, exact: true }).first().click();
+  await field(en.cost).fill("12,5x");
+  await field(en.name).fill(name);
+  await save.click();
+  // Refused, and what was typed is still there.
+  await expect(page.getByText(en.errors.due_date)).toBeVisible();
+  await expect(page.getByText(en.errors.cost)).toBeVisible();
+  await expect(field(en.name)).toHaveValue(name);
+
+  await field(en.cost).fill("12.50");
+  await field(en.dueDate).fill("2020-03-15");
+  await save.click();
+  await expect(page.getByText(en.errors.past)).toBeVisible();
+  await field(en.dueDate).fill(`${next}-03-15`);
+  await save.dblclick();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByText(`March 15, ${next}`).first()).toBeVisible();
+
+  await page.goto("/en/items");
+  await field(en.search).fill("no such thing");
+  await page.getByRole("button", { name: en.apply, exact: true }).click();
+  await expect(page.getByText(en.noMatch)).toBeVisible();
+  await field(en.search).fill("50%");
+  await page.getByRole("button", { name: en.apply, exact: true }).click();
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(1);
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+
+  await page.getByRole("link", { name: en.edit, exact: true }).click();
+  await expect(field(en.name)).toHaveValue(name);
+  await field(en.name).fill(`${name} changed`);
+  await save.click();
+  await expect(page.getByRole("heading", { level: 1, name: `${name} changed` })).toBeVisible();
+
+  await page.getByRole("button", { name: en.archive }).click();
+  await expect(page.getByRole("button", { name: en.restore })).toBeVisible();
+  await page.getByRole("button", { name: en.restore }).click();
+  await expect(page.getByRole("button", { name: en.archive })).toBeVisible();
+
+  await page.getByRole("button", { name: en.delete }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(`${name} changed`);
+  await dialog.getByRole("button", { name: en.delete }).click();
+  await expect(page).toHaveURL(/\/en\/items$/);
+  await expect(page.getByText(`${name} changed`)).toHaveCount(0);
+});

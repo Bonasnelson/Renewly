@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { categories, daysBetween, dueTypes, filterQuery, pageSize, sorts, statuses, todayIn, type Filters } from "@/lib/items/items";
+import { listItems, readProfile } from "@/lib/items/store";
+import { createClient } from "@/lib/supabase/server";
+import { button, field, primary, tile } from "./item-styles";
+import { LoadFailed } from "./item-load-failed";
+import { Select } from "./item-select";
+
+/** The filters and one page of rows. The filters live in the address. */
+export async function ItemList({ locale, filters, selected }: { locale: string; filters: Filters; selected?: string }) {
+  const t = await getTranslations("items");
+  const format = await getFormatter();
+  const client = await createClient();
+  const read = client && (await Promise.all([listItems(client, filters), readProfile(client)]).catch(() => null));
+  if (!read) return <LoadFailed href={`/${locale}/items${filterQuery(filters)}`} />;
+  const [{ items, total }, { timezone }] = read;
+  const today = todayIn(timezone);
+  const filtered = Boolean(filters.q || filters.category || filters.type || filters.status);
+  const page = (number: number) => `/${locale}/items${filterQuery({ ...filters, page: number })}`;
+
+  return (
+    <>
+      <form action={`/${locale}/items`} className="mb-4 flex flex-wrap items-end gap-2">
+        <label className="flex grow basis-52 flex-col gap-1">
+          {t("search")}
+          <input type="search" name="q" defaultValue={filters.q} maxLength={120} className={field} />
+        </label>
+        <Select label={t("category")} name="category" defaultValue={filters.category}>
+          <option value="">{t("allCategories")}</option>
+          {categories.map((value) => (
+            <option key={value} value={value}>{t(`categories.${value}`)}</option>
+          ))}
+        </Select>
+        <Select label={t("dueType")} name="type" defaultValue={filters.type}>
+          <option value="">{t("allTypes")}</option>
+          {dueTypes.map((value) => (
+            <option key={value} value={value}>{t(`types.${value}`)}</option>
+          ))}
+        </Select>
+        <Select label={t("status")} name="status" defaultValue={filters.status}>
+          <option value="">{t("statuses.all")}</option>
+          {statuses.map((value) => (
+            <option key={value} value={value}>{t(`statuses.${value}`)}</option>
+          ))}
+        </Select>
+        <Select label={t("sort")} name="sort" defaultValue={filters.sort}>
+          {sorts.map((value) => (
+            <option key={value} value={value}>{t(`sorts.${value}`)}</option>
+          ))}
+        </Select>
+        <button type="submit" className={button}>{t("apply")}</button>
+      </form>
+
+      <section className={tile}>
+        <p className="text-muted">{t("count", { count: total })}</p>
+        {items.length === 0 && (
+          <div className="mt-2 flex flex-col items-start gap-3">
+            <p>{t(filtered ? "noMatch" : "empty")}</p>
+            <Link href={filtered ? `/${locale}/items` : `/${locale}/items/new`} className={filtered ? button : primary}>
+              {t(filtered ? "clear" : "add")}
+            </Link>
+          </div>
+        )}
+        <ul>
+          {items.map((item) => {
+            const days = daysBetween(today, item.due_date);
+            return (
+              <li key={item.id} className="border-t border-border first:mt-2">
+                <Link
+                  href={`/${locale}/items/${item.id}${filterQuery(filters)}`}
+                  aria-current={item.id === selected ? "true" : undefined}
+                  className="grid min-h-13.5 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-1 hover:bg-background aria-[current=true]:bg-background"
+                >
+                  <span className="wrap-anywhere">
+                    {item.name}
+                    <span className="block text-small text-muted">
+                      {t(`categories.${item.category}`)}
+                      {item.state !== "active" && `, ${t(item.state).toLowerCase()}`}
+                    </span>
+                  </span>
+                  <span>{item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency })}</span>
+                  <span className="min-w-24 text-right font-semibold">
+                    {format.dateTime(new Date(item.due_date), { dateStyle: "medium", timeZone: "UTC" })}
+                    {item.state === "active" && (
+                      <span className={`block text-small font-normal ${item.status === "overdue" ? "text-warning" : "text-muted"}`}>
+                        {days === 0 ? t("today") : days < 0 ? t("late", { days: -days }) : t("inDays", { days })}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {total > pageSize && (
+          <p className="mt-3 flex justify-between gap-2">
+            {filters.page > 1 ? <Link href={page(filters.page - 1)} className={button}>{t("previous")}</Link> : <span />}
+            {filters.page * pageSize < total && <Link href={page(filters.page + 1)} className={button}>{t("next")}</Link>}
+          </p>
+        )}
+      </section>
+    </>
+  );
+}

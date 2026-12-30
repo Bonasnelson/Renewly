@@ -1,0 +1,240 @@
+"use client";
+
+import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { saveItem, type FormState } from "@/app/[locale]/(app)/items/actions";
+import {
+  categories,
+  dueTypes,
+  intervalRange,
+  suggestedDays,
+  suggestedType,
+  units,
+  type Category,
+  type Unit,
+} from "@/lib/items/items";
+import type { ItemDetails, Profile } from "@/lib/items/store";
+import { currencies } from "@/lib/settings/settings";
+import { Select } from "./item-select";
+import { button, dateField, field, primary, tile } from "./item-styles";
+
+type Props = {
+  locale: string;
+  profile: Profile;
+  /** "YYYY-MM-DD HH:MM" in the user's timezone. */
+  now: string;
+  /** Absent when adding. */
+  saved?: ItemDetails;
+};
+
+const before = (date: string, days: number) => new Date(Date.parse(date) - days * 86_400_000).toISOString().slice(0, 10);
+
+export function ItemForm({ locale, profile, now, saved }: Props) {
+  const t = useTranslations("items");
+  const format = useFormatter();
+  const item = saved?.item;
+  const form = useRef<HTMLFormElement>(null);
+  // Made once, so a second press of Save is the same item to the database.
+  const newId = useRef<string>(undefined);
+
+  const savedRepeat = !item?.recurrence_unit
+    ? ""
+    : item.recurrence_interval === 1 && (item.recurrence_unit === "month" || item.recurrence_unit === "year")
+      ? item.recurrence_unit
+      : "custom";
+  const [category, setCategory] = useState<Category>(item?.category ?? "subscriptions");
+  const [dueType, setDueType] = useState(item?.due_type);
+  const [dueDate, setDueDate] = useState(item?.due_date ?? "");
+  const [repeat, setRepeat] = useState<string>(savedRepeat);
+  const [every, setEvery] = useState(String(item?.recurrence_interval ?? 3));
+  const [unit, setUnit] = useState<Unit>(item?.recurrence_unit ?? "month");
+  const [autoRenew, setAutoRenew] = useState(item?.auto_renew ?? false);
+  const [anchor, setAnchor] = useState("");
+
+  const [result, save, saving] = useActionState(
+    async (_: (FormState & { date: string }) | null, data: FormData) => {
+      const date = String(data.get("due_date"));
+      try {
+        const id = item?.id ?? (newId.current ??= crypto.randomUUID());
+        const state = await saveItem(locale, id, item?.version ?? null, data);
+        if (state.nextDate) {
+          setDueDate(state.nextDate.date);
+          setAnchor(`${state.nextDate.date}/${state.nextDate.anchorDay}`);
+        }
+        return { ...state, date };
+      } catch (error) {
+        unstable_rethrow(error); // redirects
+        return { errors: [], notice: "failed" as const, date };
+      }
+    },
+    null,
+  );
+
+  useEffect(() => {
+    const wrong = form.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+    wrong?.focus();
+  }, [result]);
+
+  const invalid = (name: string) => result?.errors.includes(name as never) || undefined;
+  const dateNotice = result?.notice === "past" || result?.notice === "nextDate";
+  const error = (name: (typeof result & object)["errors"][number]) =>
+    invalid(name) && (
+      <p id={`${name}-error`} className="text-small font-semibold text-warning">
+        {t(`errors.${name}`, { min: intervalRange[unit][0], max: intervalRange[unit][1] })}
+      </p>
+    );
+
+  const interval = repeat === "custom" ? Number(every) : repeat ? 1 : null;
+  const repeatUnit = repeat === "custom" ? unit : repeat === "month" || repeat === "year" ? repeat : null;
+  const auto = repeatUnit !== null && autoRenew;
+
+  // Saved reminders stay ticked until what the suggestions depend on changes.
+  const signature = [category, repeatUnit, interval, auto].join();
+  const unchanged =
+    item && signature === [item.category, item.recurrence_unit, item.recurrence_interval, item.auto_renew].join();
+  const rules = (saved?.rules ?? []).map((rule) => ({ days: rule.days_before, time: rule.remind_at.slice(0, 5) }));
+  const suggestions = suggestedDays(category, repeatUnit, interval, auto, profile.sets)
+    .filter((days) => !rules.some((rule) => rule.days === days))
+    .map((days) => ({ days, time: "" }));
+  const offered = [...rules, ...suggestions].sort((a, b) => b.days - a.days);
+  const chosen = (saved?.reminders ?? []).filter((reminder) => reminder.source === "chosen");
+
+  const check = "flex min-h-11 items-center gap-3";
+
+  return (
+    <form
+      ref={form}
+      method="post"
+      noValidate
+      className={`${tile} flex max-w-160 flex-col gap-4`}
+      // Not `action`: React would reset the form, losing what was typed after a refusal.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => save(data));
+      }}
+    >
+      <input type="hidden" name="saved_date" value={item?.due_date ?? ""} />
+      <input type="hidden" name="accepted_date" value={result?.notice === "past" ? result.date : ""} />
+      <input type="hidden" name="anchor" value={anchor} />
+
+      <label className="flex flex-col gap-1">
+        {t("name")}
+        <input name="name" maxLength={120} autoComplete="off" defaultValue={item?.name} aria-invalid={invalid("name")} aria-describedby="name-error" className={field} />
+      </label>
+      {error("name")}
+
+      <Select label={t("category")} name="category" value={category} onChange={(event) => setCategory(event.target.value as Category)}>
+        {categories.map((value) => (
+          <option key={value} value={value}>{t(`categories.${value}`)}</option>
+        ))}
+      </Select>
+
+      <div className="grid gap-4 min-[500px]:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          {t("dueDate")}
+          <input type="date" name="due_date" min="1900-01-01" max="2199-12-31" value={dueDate} onChange={(event) => setDueDate(event.target.value)} aria-invalid={invalid("due_date") || dateNotice || undefined} aria-describedby="due_date-error date-notice" className={dateField} />
+        </label>
+        <Select label={t("dueType")} name="due_type" value={dueType ?? suggestedType(category)} onChange={(event) => setDueType(event.target.value as typeof dueType)}>
+          {dueTypes.map((value) => (
+            <option key={value} value={value}>{t(`types.${value}`)}</option>
+          ))}
+        </Select>
+      </div>
+      {error("due_date")}
+      <p id="date-notice" role="alert" className="font-semibold text-warning empty:hidden">
+        {!saving && dateNotice && t(`errors.${result.notice!}`, { min: 0, max: 0 })}
+      </p>
+
+      <Select label={t("repeats")} name="repeat" value={repeat} onChange={(event) => setRepeat(event.target.value)}>
+        <option value="">{t("never")}</option>
+        <option value="month">{t("monthly")}</option>
+        <option value="year">{t("yearly")}</option>
+        <option value="custom">{t("custom")}</option>
+      </Select>
+      {repeat === "custom" && (
+        <div className="grid grid-cols-2 gap-4">
+          <label className="flex flex-col gap-1">
+            {t("every")}
+            <input type="number" name="every" inputMode="numeric" value={every} onChange={(event) => setEvery(event.target.value)} aria-invalid={invalid("every")} aria-describedby="every-error" className={field} />
+          </label>
+          <Select label={t("unit")} name="unit" value={unit} onChange={(event) => setUnit(event.target.value as Unit)}>
+            {units.map((value) => (
+              <option key={value} value={value}>{t(`units.${value}`)}</option>
+            ))}
+          </Select>
+        </div>
+      )}
+      {error("every")}
+      {repeat && (
+        <label className={check}>
+          <input type="checkbox" name="auto_renew" checked={autoRenew} onChange={(event) => setAutoRenew(event.target.checked)} className="size-5 accent-accent" />
+          {t("autoRenew")}
+        </label>
+      )}
+
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-end gap-4">
+        <label className="flex flex-col gap-1">
+          {t("cost")}
+          <input name="cost" inputMode="decimal" autoComplete="off" defaultValue={item?.cost ?? ""} aria-invalid={invalid("cost")} aria-describedby="cost-error" className={field} />
+        </label>
+        <Select label={t("currency")} name="currency" defaultValue={item?.currency ?? profile.currency}>
+          {currencies.map((value) => (
+            <option key={value} value={value}>{value}</option>
+          ))}
+        </Select>
+      </div>
+      {error("cost")}
+
+      <fieldset aria-describedby="reminders-error">
+        <legend className="text-h2">{t("reminders")}</legend>
+        {!dueDate && <p className="text-muted">{t("suggestPick")}</p>}
+        <div key={signature}>
+          {dueDate &&
+            offered.map(({ days, time }) => (
+              <label key={`${days}@${time}`} className={check}>
+                <input type="checkbox" name="reminder" value={time ? `b:${days}@${time}` : `b:${days}`} defaultChecked={!unchanged || time !== ""} className="size-5 accent-accent" />
+                <span>
+                  {t("daysBefore", { days })}
+                  {`${before(dueDate, days)} ${time || profile.reminderTime}` <= now && <span className="text-muted">, {t("passed")}</span>}
+                </span>
+              </label>
+            ))}
+        </div>
+        {chosen.map(({ remind_on, remind_at }) => (
+          <label key={remind_on + remind_at} className={check}>
+            <input type="checkbox" name="reminder" value={`d:${remind_on}@${remind_at.slice(0, 5)}`} defaultChecked className="size-5 accent-accent" />
+            {t("onDate", { date: format.dateTime(new Date(remind_on), { dateStyle: "medium", timeZone: "UTC" }) })}, {remind_at.slice(0, 5)}
+          </label>
+        ))}
+        <label className="mt-2 flex flex-col gap-1">
+          {t("extraDate")}
+          <input type="date" name="extra_date" min={now.slice(0, 10)} className={dateField} />
+        </label>
+      </fieldset>
+      {error("reminders")}
+
+      <label className="flex flex-col gap-1">
+        {t("optional", { label: t("description") })}
+        <input name="description" maxLength={300} defaultValue={item?.description} aria-invalid={invalid("description")} className={field} />
+      </label>
+      {error("description")}
+      <label className="flex flex-col gap-1">
+        {t("optional", { label: t("notes") })}
+        <textarea name="notes" rows={3} maxLength={2000} defaultValue={item?.notes} aria-invalid={invalid("notes")} aria-describedby="notes-hint" className={`${field} py-2`} />
+      </label>
+      <p id="notes-hint" className="text-small text-muted">{t("notesHint")}</p>
+      {error("notes")}
+
+      <p role="alert" className="font-semibold text-warning empty:hidden">
+        {!saving && !dateNotice && result?.notice && t(`errors.${result.notice}`, { min: 0, max: 0 })}
+      </p>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link href={item ? `/${locale}/items/${item.id}` : `/${locale}/items`} className={button}>{t("cancel")}</Link>
+        <button type="submit" disabled={saving} className={primary}>{saving ? t("saving") : t("save")}</button>
+      </div>
+    </form>
+  );
+}

@@ -2,6 +2,7 @@
 // It checks no rights; the database's own tests do that.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { answerItems } from "./fake-items.mjs";
 
 const users = new Map(); // by email
 const sessions = new Map(); // by access token
@@ -25,7 +26,7 @@ function session(user) {
 
 const publicUser = ({ id, email }) => ({ id, email, aud: "authenticated" });
 
-function answer(method, path, body, token) {
+function answer(method, path, body, token, query) {
   const user = sessions.get(token);
   if (path === "/health") return [200, {}];
 
@@ -71,25 +72,27 @@ function answer(method, path, body, token) {
     Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
     return [204];
   }
-  return [404, { message: `not faked: ${method} ${path}` }];
+  return answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
 }
 
 createServer((request, response) => {
   let text = "";
   request.on("data", (chunk) => (text += chunk));
   request.on("end", () => {
-    let status, value;
+    let status, value, headers;
     try {
-      [status, value] = answer(
+      const url = new URL(request.url, "http://fake");
+      [status, value, headers] = answer(
         request.method,
-        new URL(request.url, "http://fake").pathname,
+        url.pathname,
         text ? JSON.parse(text) : {},
         request.headers.authorization?.replace("Bearer ", ""),
+        url.searchParams,
       );
     } catch (error) {
       [status, value] = [500, { message: String(error) }];
     }
-    response.writeHead(status, { "content-type": "application/json" });
+    response.writeHead(status, { "content-type": "application/json", ...headers });
     response.end(value === undefined ? "" : JSON.stringify(value));
   });
 }).listen(54998, "127.0.0.1");

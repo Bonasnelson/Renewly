@@ -1,0 +1,73 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
+import { isDate, parseItem, todayIn, type Field } from "@/lib/items/items";
+import * as store from "@/lib/items/store";
+import { createClient } from "@/lib/supabase/server";
+
+export type FormState = {
+  errors: Field[];
+  notice?: "past" | "nextDate" | store.Problem;
+  /** The date to put in the field, and the day of the month the series keeps. */
+  nextDate?: { date: string; anchorDay: number };
+};
+
+// Arguments come from the browser.
+const known = (locale: string) => (hasLocale(routing.locales, locale) ? locale : routing.defaultLocale);
+
+async function signedIn(locale: string) {
+  const client = await createClient();
+  const user = client && (await client.auth.getUser()).data.user;
+  if (!client || !user) redirect(`/${known(locale)}`);
+  return client;
+}
+
+/** Returns only when nothing was saved. */
+export async function saveItem(locale: string, id: string, version: number | null, data: FormData): Promise<FormState> {
+  const { item, errors } = parseItem(data);
+  if (!item) return { errors };
+  if (!store.isId(id) || !(version === null || Number.isInteger(version))) return { errors: [], notice: "failed" };
+  const client = await signedIn(locale);
+
+  try {
+    // A past date is asked about once, when it is new or changed.
+    if (item.p_due_date !== data.get("saved_date") && item.p_due_date !== data.get("accepted_date")) {
+      const { timezone } = await store.readProfile(client);
+      if (item.p_due_date < todayIn(timezone)) {
+        if (!item.p_auto_renew) return { errors: [], notice: "past" };
+        const date = await store.suggestNextDate(client, item);
+        return { errors: [], notice: "nextDate", nextDate: { date, anchorDay: Number(item.p_due_date.slice(8)) } };
+      }
+    }
+    // The anchor only counts while the suggested date is still the one saved.
+    const [anchorDate, anchorDay] = String(data.get("anchor") ?? "").split("/");
+    const anchored = isDate(anchorDate) && anchorDate === item.p_due_date;
+    const problem = await store.saveItem(client, id, version, item, anchored ? Number(anchorDay) : null);
+    if (problem) return { errors: [], notice: problem };
+  } catch {
+    return { errors: [], notice: "failed" };
+  }
+  revalidatePath("/[locale]/items", "layout");
+  redirect(`/${known(locale)}/items/${id}`);
+}
+
+/** Returns only when nothing changed. */
+export async function changeItem(
+  locale: string,
+  action: "archive_item" | "restore_item" | "delete_item",
+  id: string,
+  version: number,
+): Promise<store.Problem> {
+  if (!["archive_item", "restore_item", "delete_item"].includes(action) || !store.isId(id) || !Number.isInteger(version)) {
+    return "failed";
+  }
+  const client = await signedIn(locale);
+  const problem = await store.changeItem(client, action, id, version).catch(() => "failed" as const);
+  // Also after a refusal: the page then shows what changed elsewhere.
+  revalidatePath("/[locale]/items", "layout");
+  if (problem) return problem;
+  redirect(action === "delete_item" ? `/${known(locale)}/items` : `/${known(locale)}/items/${id}`);
+}

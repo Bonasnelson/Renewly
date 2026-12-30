@@ -4,7 +4,7 @@ import { signIn, test, testUser } from "./helpers";
 
 // Every screen, in both languages. A new screen joins the list.
 const open = ["/en", "/fr", "/en?signin=listed", "/en/privacy", "/fr/privacy"];
-const closed = ["/en/items", "/fr/items", "/en/settings", "/fr/settings"];
+const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/settings", "/fr/settings"];
 
 async function visit(page: Page, path: string) {
   await page.goto(path);
@@ -61,8 +61,20 @@ test("public screens: keyboard", async ({ page }) => {
 });
 
 test("signed-in screens: accessibility, width and keyboard", async ({ page, context }, info) => {
+  test.setTimeout(150_000); // Many screens, each in two themes.
   await signIn(context, await testUser(info, "screens"));
   for (const path of closed) {
+    await check(page, path);
+    await checkKeyboard(page, path);
+  }
+  // One item, so its own screens and a filled list are checked too.
+  await page.goto("/en/items/new");
+  await page.getByLabel("Name", { exact: true }).fill("Screen check lease");
+  await page.getByLabel("Due date", { exact: true }).fill(`${new Date().getFullYear() + 1}-03-15`);
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(page).toHaveURL(/\/en\/items\/[0-9a-f-]{36}$/);
+  const item = new URL(page.url()).pathname;
+  for (const path of ["/en/items", item, `${item}/edit`, item.replace("/en/", "/fr/")]) {
     await check(page, path);
     await checkKeyboard(page, path);
   }
