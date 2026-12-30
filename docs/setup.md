@@ -17,6 +17,7 @@ The names are in `.env.example`. Copy it to `.env.local` for your computer (Git 
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Identifies Renewly to Google | Google Cloud, **Clients** (step 3) | No, the browser receives it |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Lets a browser accept Renewly's messages; push is hidden while it is empty | The same value as the `VAPID_PUBLIC_KEY` secret (section 9 below) | No, the browser receives it |
 | `PRIVACY_CONTACT_EMAIL` | Contact address shown on the privacy page | An address you choose | No, visitors can read it |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Shows the bot check on the email forms; no widget while it is empty | Cloudflare, Turnstile (section 10) | No, the browser receives it |
 
 Renewly never needs the key that starts with `sb_secret_`, or the old `service_role` key. Do not copy either one anywhere.
 
@@ -41,7 +42,7 @@ For each project:
 
 Then, on the [providers page](https://supabase.com/dashboard/project/_/auth/providers) of **each** project ([settings reference](https://supabase.com/docs/guides/auth/general-configuration)):
 
-1. **Email:** turn it off and save. It is [on by default](https://supabase.com/docs/guides/auth/passwords). (The label of the switch is unverified.)
+1. **Email:** turn it off and save, until you reach section 10. It is [on by default](https://supabase.com/docs/guides/auth/passwords). (The label of the switch is unverified.)
 2. **Phone:** make sure it is off. (unverified)
 3. **Allow anonymous sign-ins:** off.
 4. **Allow new users to sign up:** off. See step 6 for when to turn it on.
@@ -150,7 +151,7 @@ GitHub runs the checks of `.github/workflows/checks.yml` on every push: lint, ty
 
 ### Check that sign-up is closed
 
-Run `node --env-file=.env.local scripts/check-signup.mjs` once for each project, the second time with a file that holds the live address and publishable key. It tries to sign up by email, phone and anonymously, and reports any account it managed to create.
+Run `node --env-file=.env.local scripts/check-signup.mjs` once for each project, the second time with a file that holds the live address and publishable key. It tries to sign up by email, phone and anonymously, and reports any account it managed to create. Once email sign-in is on (section 10), its two email lines fail although nothing is wrong, until the script is updated.
 
 ## 8. Backups
 
@@ -237,7 +238,7 @@ jobs:
 
 ### After a restore
 
-1. Set up the sign-up hook and the sign-up setting again (section 6), and the variables in Vercel (section 5).
+1. Set up the sign-up hook and the sign-up setting again (section 6), email sign-in (section 10), and the variables in Vercel (section 5).
 2. Sign in and look at your items.
 3. Set the two Vault secrets for push messages again.
 4. Tell users what was lost since the backup, and to switch notifications on again: the restore removes all push devices and calendar links, and does not send reminders whose time has passed. Calendar links have to be made again in Settings.
@@ -261,6 +262,46 @@ Do this in the test project first, then in the live one. Never paste these value
 7. After ten minutes, `https://<your site>/api/health` answers `{"status":"ok"}`. Point a free monitor at it if you want to hear when the job stops.
 
 Nothing here has been run yet. A first real message to a phone is the test.
+
+## 10. Email and password sign-in
+
+Do every step in the **test** project first, then in the **live** one. Keep this order: Google sign-in works all the way through, and password sign-in never breaks in between. Labels were checked in the documentation on 2026-12-30, not tried in the dashboards.
+
+### The mail account, once
+
+1. Create a Gmail account used only for Renewly. Turn on [2-Step Verification](https://support.google.com/accounts/answer/185839).
+2. Create an [app password](https://support.google.com/mail/answer/185833) at <https://myaccount.google.com/apppasswords>, one for each Supabase project. Save it in your password manager. Changing the account's password cancels all app passwords.
+
+Gmail allows about 500 messages a day, may lock an account it finds suspicious, and messages may land in spam.
+
+### Supabase, before the app has the email forms
+
+3. [**SMTP settings**](https://supabase.com/dashboard/project/_/auth/smtp) ([guide](https://supabase.com/docs/guides/auth/auth-smtp)): turn custom SMTP on. Host `smtp.gmail.com`, port `587` ([Google](https://developers.google.com/workspace/gmail/imap/imap-smtp)), user name and sender address the new Gmail address, password the app password, sender name `Renewly`.
+4. [**Email Templates**](https://supabase.com/dashboard/project/_/auth/templates). A new free project cannot change them before step 3. Replace each message and subject:
+
+   | Template | Subject | Paste the whole file |
+   |---|---|---|
+   | Confirm sign up | `Renewly: confirm your address · confirmez votre adresse` | `supabase/templates/confirmation.html` |
+   | Reset password | `Renewly: reset your password · réinitialisez votre mot de passe` | `supabase/templates/recovery.html` |
+
+5. [**URL Configuration**](https://supabase.com/dashboard/project/_/auth/url-configuration): **Site URL** is the address the links in the messages open. Live project: the live address. Test project: the preview address. No final slash. The app asks for no other redirect address, so **Redirect URLs** needs no entry.
+6. [**Providers**](https://supabase.com/dashboard/project/_/auth/providers), **Email**: set the minimum password length to `10`, and turn **Confirm email** on **in the same save** as the Email switch, or before it. Email on without confirmation would let anyone create an account on someone else's address. (The label of the length field is unverified.)
+7. [**Rate Limits**](https://supabase.com/dashboard/project/_/auth/rate-limits): with custom SMTP the limit is 30 messages an hour, for all users together. Leave it, and leave the minimum interval per user.
+8. Keep **Bot and Abuse Protection** off for now.
+
+### Turnstile, then the release, then CAPTCHA
+
+9. In Cloudflare, **Turnstile** > **Add widget** ([guide](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/)): name `Renewly`, mode **Managed**. Under **Hostname management** add the live and preview host names, and `localhost` if you use the forms on your computer. Copy the site key and the secret key.
+10. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the site key in Vercel for **Production**, **Preview** and **Development**, and in `.env.local`.
+11. Release the version with the email forms (or redeploy: the key is read at build time). Check that the widget shows on the sign-up, sign-in and forgot-password screens. Supabase ignores its answer while CAPTCHA is off.
+12. Only now, [**Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection): **Enable CAPTCHA protection**, choose **Cloudflare Turnstile**, paste the **Secret key**, **Save**. Turning it on before step 11 stops every password sign-in. It does not affect Google sign-in. The secret key goes nowhere else.
+13. **Check** with a real address on a phone: sign up, open the link, confirm, sign in, sign out, reset the password, sign in again. Then sign in with Google. If password sign-in fails with the widget on screen, turn CAPTCHA off and report it.
+
+A version released without the site key, to any project that has CAPTCHA on, cannot sign in by password. Switch CAPTCHA off first when you go back to an older release.
+
+The sign-up hook of section 6 applies to email addresses too: while it is on, only listed addresses can create an account.
+
+None of this has been tried on a real project.
 
 ## Release 1.1 and 2.0
 
@@ -345,6 +386,6 @@ For the owner, in this order. A step is done when its check holds.
 1. **Database password.** In Supabase, reset the live project's database password, in the project's database settings (label unverified). Do the same in the test project if its password was ever written anywhere but your password manager. Save the new one there. The app does not use it. **Check:** `https://<your site>/api/health` still answers with `"status":"ok"`. Step 6 proves the new password.
 2. **Database files.** "Release 1.1 and 2.0" above, steps 1 to 3. They run `20270113` to `20270116`, and in the test project every older file it lacks. **Check:** the query of step 3 shows no `MISSING`.
 3. **Push function.** Step 5 there. **Check:** the command ends without an error, and `select name from vault.secrets;` lists `send_push_url` and `send_push_secret` (if not: section 9, step 6).
-4. **Variables in Vercel** (section 5). Set `PRIVACY_CONTACT_EMAIL`. Keep `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (section 9, step 4). If Vercel's Supabase integration is connected, disconnect it, and remove every variable that is not in the table under "Variables". Disconnecting may also remove variables it added (unverified), so look at the five again before you redeploy. **Check:** after the redeploy, `/en/privacy` shows the contact address, sign-in works and Settings offers notifications.
+4. **Variables in Vercel** (section 5). Set `PRIVACY_CONTACT_EMAIL`. Keep `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (section 9, step 4). If Vercel's Supabase integration is connected, disconnect it, and remove every variable that is not in the table under "Variables". Disconnecting may also remove variables it added (unverified), so look at them again before you redeploy. **Check:** after the redeploy, `/en/privacy` shows the contact address, sign-in works and Settings offers notifications.
 5. **Checks.** "Release 1.1 and 2.0", steps 4, 6 and 7. On a phone, turn on notifications in Settings and send a test. **Check:** six jobs are listed, `/api/health` answers `{"status":"ok","storage":"ok"}`, the message arrives and the three file checks hold.
 6. **Backups** (section 8): the key pair, both jobs with the new password in `DB_URL`, and one restore into an empty project. **Check:** both jobs pass when started by hand, and the restored copy holds your items. The privacy page says that GitHub stores encrypted backups. Until this step holds, that is not true: finish it, or change the text in `messages/en/privacy.json` and `messages/fr/privacy.json`.

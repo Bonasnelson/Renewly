@@ -1,5 +1,5 @@
 # The temporary database only: on a developer's computer and in the automatic checks.
-# The hosted projects are set in the Supabase dashboard (docs/setup.md), where email sign-in stays off.
+# The hosted projects are set in the Supabase dashboard (docs/setup.md): nothing here reaches them.
 project_id = "renewly"
 
 [db]
@@ -21,10 +21,19 @@ enable_anonymous_sign_ins = false
 # The end-to-end tests sign in many times from one address within minutes; the default is 30.
 sign_in_sign_ups = 1000
 
-# Test sign-in: the end-to-end tests cannot drive Google, so they use a password.
+# An address is confirmed by email before the first sign-in. The end-to-end tests create their users
+# already confirmed. No [auth.captcha] here: the tests have no Turnstile widget.
 [auth.email]
 enable_signup = true
-enable_confirmations = false
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Renewly: confirm your address · confirmez votre adresse"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Renewly: reset your password · réinitialisez votre mot de passe"
+content_path = "./supabase/templates/recovery.html"
 
 [auth.hook.before_user_created]
 enabled = true
