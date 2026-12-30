@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import en from "../../messages/en/settings.json" with { type: "json" };
 import fr from "../../messages/fr/settings.json" with { type: "json" };
 import signInText from "../../messages/en/sign-in.json" with { type: "json" };
@@ -31,6 +31,28 @@ test("the data downloads as JSON and CSV, only when signed in", async ({ page, c
   expect((await request.get("/en/settings/export/other.csv")).status()).toBe(404);
 });
 
+/**
+ * Lets the hour of a session pass: the app then has to renew it. A real project trusts the access
+ * token until it expires, so an ended session shows no sooner than that.
+ */
+async function expireSession(context: BrowserContext) {
+  const parts = (await context.cookies())
+    .filter(({ name }) => /-auth-token(\.\d+)?$/.test(name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const value = parts.map((part) => part.value).join("").replace(/^base64-/, "");
+  const session = JSON.parse(Buffer.from(value, "base64url").toString());
+  // Ten digits like the time it replaces, so the cookie keeps its length and its parts.
+  session.expires_at = 1_000_000_000;
+  let rest = `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
+  await context.addCookies(
+    parts.map((part) => {
+      const piece = rest.slice(0, part.value.length);
+      rest = rest.slice(part.value.length);
+      return { ...part, value: piece };
+    }),
+  );
+}
+
 test("signing out everywhere ends the other device's session too", async ({ page, context, browser }, info) => {
   const email = await testUser(info, "everywhere");
   await signIn(context, email);
@@ -50,6 +72,7 @@ test("signing out everywhere ends the other device's session too", async ({ page
   await dialog.getByRole("button", { name: en.everywhere.open }).click();
   await expect(page).toHaveURL(/\/en$/);
 
+  await expireSession(other);
   await otherPage.reload();
   // Signed out: back on the front page, which keeps where to return to.
   await expect(otherPage).toHaveURL(/\/en\?next=%2Fen%2Fsettings$/);
