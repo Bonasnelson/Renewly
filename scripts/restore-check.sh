@@ -54,6 +54,11 @@ trap 'mv "$work/migrations" supabase/migrations; mv "$work/seed.sql" supabase/se
 supabase db reset
 
 DELETIONS="$work/deletions.txt" MIGRATIONS="$work/migrations" bash scripts/restore.sh "$file"
+# The restore records the deletion it has just applied. That row must be there, and is new, so it is
+# checked and taken out before counting.
+recorded=$(psql -X -t -A -c "select count(*) from public.deletions where user_id = '$gone'" "$DB_URL")
+[ "$recorded" = 1 ] || { echo "ERROR: the deletion made after the backup was not recorded."; exit 1; }
+psql -X -q -c "delete from public.deletions where user_id = '$gone'" "$DB_URL"
 after=$(count)
 [ "$after" = "$before" ] || { echo "ERROR: rows before $before, after $after"; exit 1; }
 echo "Restored rows: $after"
