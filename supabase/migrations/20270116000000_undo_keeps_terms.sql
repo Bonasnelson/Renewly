@@ -44,9 +44,10 @@ begin
     where i.id = new.item_id and i.intro_ends is null and kept ->> 'intro_ends' is not null
       and (coalesce((new.state_before ->> 'cost_changed')::boolean, false)
         or i.cost is not distinct from (kept ->> 'price_after')::numeric);
+  -- A paused item cannot also be waiting on a cancellation: the pause, chosen since, stays.
   if new.type = 'renewed' then
     update public.items i set cancel_requested_at = (kept ->> 'cancel_requested_at')::timestamptz
-      where i.id = new.item_id and i.cancel_requested_at is null;
+      where i.id = new.item_id and i.cancel_requested_at is null and i.paused_at is null;
   end if;
   return null;
 end;

@@ -14,7 +14,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(3);
+select plan(4);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}');
@@ -67,6 +67,15 @@ select public.correct_last_action(i.id, i.version)
 select isnt(
   (select cancel_requested_at from public.items where id = '00000000-0000-0000-0000-0000000000a3'),
   null, 'undo of a renewal keeps the cancellation that was asked');
+
+-- Paused since the renewal: the undo still works, and the pause stays.
+select public.renew_item(i.id, i.version, c.today + 400)
+  from clock c, public.items i where i.id = '00000000-0000-0000-0000-0000000000a3';
+select public.pause_item(i.id, i.version)
+  from public.items i where i.id = '00000000-0000-0000-0000-0000000000a3';
+select lives_ok($$ select public.correct_last_action(i.id, i.version)
+  from public.items i where i.id = '00000000-0000-0000-0000-0000000000a3' $$,
+  'undo works on an item paused since the renewal');
 
 select * from finish();
 rollback;
