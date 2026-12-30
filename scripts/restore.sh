@@ -19,6 +19,10 @@ gpg --decrypt --output "$work/data.sql" "$1"
   # Triggers and reference checks off, or loading an account would create its profile a second time.
   echo 'set session_replication_role = replica;'
   cat "$work/data.sql"
+  # No message goes to an old device, and none for a reminder whose time passed. Cascades are off
+  # here, so both tables are emptied by name.
+  echo "delete from public.push_deliveries; delete from public.push_devices;"
+  echo "update public.reminders set status = 'skipped' where status = 'pending' and send_at <= now();"
 } > "$work/restore.sql"
 psql -X -v ON_ERROR_STOP=1 --single-transaction -f - "$DB_URL" < "$work/restore.sql"
 echo "Restored. Follow 'After a restore' in docs/setup.md before anyone signs in."
