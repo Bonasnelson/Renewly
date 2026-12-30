@@ -12,7 +12,7 @@ import "@fullcalendar/react/themes/monarch/palettes/purple.css";
 import "./calendar.css";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { moveReminder } from "@/app/[locale]/(app)/calendar/actions";
 import { toEvents, type PlanEntry } from "@/lib/calendar/entries";
 import { categories } from "@/lib/items/items";
@@ -31,6 +31,53 @@ const showModal = (dialog: HTMLDialogElement | null) => {
   if (dialog && !dialog.open) dialog.showModal();
 };
 
+type Spot = { id: string; x: number; y: number };
+
+const find = (id: string) => document.querySelector<HTMLElement>(`[data-slide="${CSS.escape(id)}"]`);
+
+/** Where a reminder is drawn now, measured on the page so that scrolling does not count. */
+function spotOf(id: string): Spot | null {
+  const box = find(id)?.getBoundingClientRect();
+  return box ? { id, x: box.x + scrollX, y: box.y + scrollY } : null;
+}
+
+/** Slides a redrawn reminder from where it was. A copy travels: the calendar's cells would cut it off. */
+function slide(from: Spot) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // The calendar places its entries a frame after it is given them.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const element = find(from.id);
+      if (!element) return;
+      const box = element.getBoundingClientRect();
+      const x = from.x - box.x - scrollX;
+      const y = from.y - box.y - scrollY;
+      if (!x && !y) return;
+      const copy = element.cloneNode(true) as HTMLElement;
+      copy.setAttribute("aria-hidden", "true");
+      Object.assign(copy.style, {
+        position: "fixed",
+        left: `${box.x}px`,
+        top: `${box.y}px`,
+        width: `${box.width}px`,
+        pointerEvents: "none",
+        zIndex: "20",
+      });
+      document.body.append(copy);
+      element.style.visibility = "hidden";
+      copy
+        .animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], {
+          duration: 260,
+          easing: "cubic-bezier(.2,.8,.2,1)",
+        })
+        .finished.finally(() => {
+          copy.remove();
+          element.style.visibility = "";
+        });
+    }),
+  );
+}
+
 export function CalendarBoard({ entries, today, from, to }: Props) {
   const locale = useLocale();
   const t = useTranslations("calendar");
@@ -42,6 +89,12 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
   const [chosen, setChosen] = useState<PlanEntry | null>(null);
   const [message, setMessage] = useState<{ text: string; undo?: { id: string; date: string } } | null>(null);
   const events = useMemo(() => toEvents(entries, category), [entries, category]);
+  // A reminder moved by date or by undo slides once the calendar has its new day.
+  const leaving = useRef<Spot | null>(null);
+  useEffect(() => {
+    if (leaving.current) slide(leaving.current);
+    leaving.current = null;
+  }, [events]);
   // The message leaves after 10 seconds, but not while it is pointed at or has the focus.
   const [held, setHeld] = useState(false);
   useEffect(() => {
@@ -53,9 +106,10 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
   const long = (date: string) =>
     new Intl.DateTimeFormat(`${locale}-CA`, { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
 
-  /** `previous` offers the way back. */
-  async function move(id: string, date: string, previous?: string) {
+  /** `previous` offers the way back. A dragged reminder is already on its new day. */
+  async function move(id: string, date: string, previous?: string, dragged = false) {
     setMessage(null);
+    leaving.current = dragged ? null : spotOf(id);
     // A removed button sends no blur, so the hold ends here.
     setHeld(false);
     const problem = await moveReminder(locale, id, date).catch(() => "failed" as const);
@@ -139,7 +193,7 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
             // A phone has no room for names in a grid: the marks stay, the names are under it.
             const compact = info.view.type.startsWith("dayGrid") ? "max-[700px]:sr-only" : "";
             return (
-              <span className="flex min-w-0 items-center gap-1 text-small">
+              <span className="flex min-w-0 items-center gap-1 text-small" data-slide={entry.reminder_id ?? undefined}>
                 <Mark kind={entry.kind} />
                 <span className="sr-only">{t(`kinds.${entry.kind}`)}: </span>
                 <span className={`truncate ${compact}`}>{entry.name}</span>
@@ -161,7 +215,11 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
           dateClick={(info) => setDay(info.dateStr)}
           eventDrop={async (info) => {
             const entry = info.event.extendedProps.entry as PlanEntry;
-            if (!(await move(entry.reminder_id!, info.event.startStr, entry.on_date))) info.revert();
+            const id = entry.reminder_id!;
+            if (await move(id, info.event.startStr, entry.on_date, true)) return;
+            const dropped = spotOf(id);
+            info.revert();
+            if (dropped) slide(dropped);
           }}
         />
       </div>
