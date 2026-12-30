@@ -35,6 +35,8 @@ jobs:
       - run: supabase start
       # Before the end-to-end tests, whose users would change what these tests count.
       - run: bash scripts/report.sh "Database tests" supabase test db
+      # Nothing else loads the function: one that cannot start would pass every other check.
+      - run: bash scripts/report.sh "Push function" bash scripts/function-check.sh
 
       # These keys belong to the temporary database and vanish with it.
       - name: Point the tests at the temporary database
