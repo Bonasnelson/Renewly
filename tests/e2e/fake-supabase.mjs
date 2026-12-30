@@ -54,6 +54,8 @@ function answer(method, path, body, token, query) {
     return user ? [200, publicUser(user)] : [403, { error_code: "session_not_found", msg: "no session" }];
   }
   if (path === "/auth/v1/logout") {
+    // The library's default scope is global: every session of this user ends.
+    if (query.get("scope") === "global") for (const [one, owner] of sessions) if (owner === user) sessions.delete(one);
     sessions.delete(token);
     return [204];
   }

@@ -36,7 +36,7 @@ export function reminderDays(text: string): number[] | null {
 export type SettingsClient = {
   auth: {
     getUser(): PromiseLike<{ data: { user: object | null }; error: { status?: number } | null }>;
-    signOut(options: { scope: "local" }): PromiseLike<{ error: object | null }>;
+    signOut(options: { scope: "local" | "global" }): PromiseLike<{ error: object | null }>;
     getSession(): PromiseLike<{ data: { session: object | null } }>;
   };
   rpc(
@@ -49,6 +49,7 @@ export type SettingsClient = {
       reminder_time: string;
     } & Record<`reminder_days_${ReminderSet}`, number[]>,
   ): PromiseLike<{ error: { code?: string } | null }>;
+  rpc(name: "sign_out_everywhere"): PromiseLike<{ error: object | null }>;
 };
 
 export type SaveResult = "saved" | "failed" | "zone" | "signed-out" | `days-${ReminderSet}`;
@@ -109,6 +110,17 @@ export async function signOutHere(client: SettingsClient): Promise<boolean> {
     const { error } = await client.auth.signOut({ scope: "local" });
     // The library usually drops the session even when the server call fails.
     return !error || !(await client.auth.getSession()).data.session;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes every push address first, then ends every session; other devices follow within one hour. */
+export async function signOutAll(client: SettingsClient): Promise<boolean> {
+  try {
+    if ((await client.rpc("sign_out_everywhere")).error) return false;
+    // Unlike a local sign-out, an error here can leave other devices signed in.
+    return !(await client.auth.signOut({ scope: "global" })).error;
   } catch {
     return false;
   }

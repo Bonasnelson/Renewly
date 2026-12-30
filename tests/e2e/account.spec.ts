@@ -28,3 +28,28 @@ test("the data downloads as JSON and CSV, only when signed in", async ({ page, c
   expect(refused.status()).toBe(302);
   expect((await request.get("/en/settings/export/other.csv")).status()).toBe(404);
 });
+
+test("signing out everywhere ends the other device's session too", async ({ page, context, browser }, info) => {
+  const email = await testUser(info, "everywhere");
+  await signIn(context, email);
+  const other = await browser.newContext();
+  await signIn(other, email);
+  const otherPage = await other.newPage();
+  await otherPage.goto("/en/settings");
+  await expect(otherPage.getByRole("heading", { name: en.title, level: 1 })).toBeVisible();
+
+  await page.goto("/en/settings");
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: en.everywhere.open }).click();
+  await clean(page);
+  await dialog.getByRole("button", { name: en.everywhere.back }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: en.everywhere.open }).click();
+  await dialog.getByRole("button", { name: en.everywhere.open }).click();
+  await expect(page).toHaveURL(/\/en$/);
+
+  await otherPage.reload();
+  // Signed out: back on the front page, which keeps where to return to.
+  await expect(otherPage).toHaveURL(/\/en\?next=%2Fen%2Fsettings$/);
+  await other.close();
+});

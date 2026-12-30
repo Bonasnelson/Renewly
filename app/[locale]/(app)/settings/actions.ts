@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
-import { saveProfile, signOutHere, type SaveResult } from "@/lib/settings/settings";
+import { saveProfile, signOutAll, signOutHere, type SaveResult } from "@/lib/settings/settings";
 import { createClient } from "@/lib/supabase/server";
 
 // Arguments come from the browser: the page's language is checked before it goes into a path.
@@ -33,5 +33,12 @@ export async function signOut(locale: string, pushEndpoint?: string): Promise<"f
   // so the sender finds the address dead and removes it.
   if (typeof pushEndpoint === "string") await client?.rpc("remove_push_device", { p_endpoint: pushEndpoint });
   if (!client || !(await signOutHere(client))) return "failed";
+  redirect(`/${known(locale)}`);
+}
+
+/** Returns only on failure. */
+export async function signOutEverywhere(locale: string): Promise<"failed"> {
+  const client = await createClient();
+  if (!client || !(await signOutAll(client))) return "failed";
   redirect(`/${known(locale)}`);
 }

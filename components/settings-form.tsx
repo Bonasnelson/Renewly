@@ -14,6 +14,7 @@ import {
   type Theme,
 } from "@/lib/settings/settings";
 import { leavePush } from "@/lib/push/browser";
+import { SignOutEverywhere } from "./sign-out-everywhere";
 
 type Props = {
   locale: string;
@@ -187,6 +188,7 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
           {!leaving && signOutResult === "failed" && t("signOutFailed")}
         </p>
       </form>
+      <SignOutEverywhere locale={locale} />
     </section>
   );
 }

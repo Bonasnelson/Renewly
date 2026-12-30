@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { reminderDays, saveProfile, signOutHere, zoneOptions, type SettingsClient } from "@/lib/settings/settings";
+import { reminderDays, saveProfile, signOutAll, signOutHere, zoneOptions, type SettingsClient } from "@/lib/settings/settings";
 
 function fake({
   user = { id: "user-a" } as object | null,
@@ -107,6 +107,23 @@ test("a server error still counts when the device has dropped its session", asyn
 
 test("a session still on the device is reported", async () => {
   expect(await signOutHere(fake({ signOutError: {}, sessionLeft: {} }))).toBe(false);
+});
+
+test("sign out everywhere removes every device, then ends every session", async () => {
+  const client = fake();
+  expect(await signOutAll(client)).toBe(true);
+  expect(client.rpc).toHaveBeenCalledWith("sign_out_everywhere");
+  expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "global" });
+});
+
+test("sessions stay when the devices could not be removed", async () => {
+  const client = fake({ rpcError: {} });
+  expect(await signOutAll(client)).toBe(false);
+  expect(client.auth.signOut).not.toHaveBeenCalled();
+});
+
+test("other sessions that may still be open are reported, even if this one is gone", async () => {
+  expect(await signOutAll(fake({ signOutError: {} }))).toBe(false);
 });
 
 test("a saved time zone outside the list stays selectable, so Save does not change it", () => {

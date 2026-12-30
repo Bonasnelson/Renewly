@@ -107,5 +107,13 @@
     "json": "Everything (JSON)",
     "items": "Items (CSV)",
     "dates": "Dates (CSV)"
+  },
+  "everywhere": {
+    "open": "Sign out everywhere",
+    "title": "Sign out everywhere?",
+    "text": "Reminders stop being sent to all your devices. Other devices must sign in again, within one hour at the latest.",
+    "back": "Back",
+    "working": "Signing out",
+    "failed": "Not every device was signed out. Try again."
   }
 }

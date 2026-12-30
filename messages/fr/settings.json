@@ -107,5 +107,13 @@
     "json": "Tout (JSON)",
     "items": "Éléments (CSV)",
     "dates": "Dates (CSV)"
+  },
+  "everywhere": {
+    "open": "Se déconnecter partout",
+    "title": "Se déconnecter partout ?",
+    "text": "Les rappels ne seront plus envoyés à aucun de vos appareils. Les autres appareils devront se reconnecter, au plus tard dans l’heure.",
+    "back": "Retour",
+    "working": "Déconnexion",
+    "failed": "Certains appareils sont peut-être encore connectés. Réessayez."
   }
 }
