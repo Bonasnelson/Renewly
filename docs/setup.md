@@ -333,3 +333,14 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
    `https://<your site>/api/health` then also shows `"storage":"ok"`, or `"full"` when the space for files is used up. Stored files are **not** in the backups of section 8: after a restore they are shown as missing.
 
 None of this has been tried on a real project.
+
+## After the push: what is left to do
+
+For the owner, in this order. A step is done when its check holds.
+
+1. **Database password.** In Supabase, reset the live project's database password, in the project's database settings (label unverified). Do the same in the test project if its password was ever written anywhere but your password manager. Save the new one there. The app does not use it. **Check:** `https://<your site>/api/health` still answers with `"status":"ok"`. Step 6 proves the new password.
+2. **Database files.** "Release 1.1 and 2.0" above, steps 1 to 3. They run `20270113` and `20270114`, and in the test project every older file it lacks. **Check:** the query of step 3 shows no `MISSING`.
+3. **Push function.** Step 5 there. **Check:** the command ends without an error, and `select name from vault.secrets;` lists `send_push_url` and `send_push_secret` (if not: section 9, step 6).
+4. **Variables in Vercel** (section 5). Set `PRIVACY_CONTACT_EMAIL`. Keep `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (section 9, step 4). If Vercel's Supabase integration is connected, disconnect it, and remove every variable that is not in the table under "Variables". Disconnecting may also remove variables it added (unverified), so look at the five again before you redeploy. **Check:** after the redeploy, `/en/privacy` shows the contact address, sign-in works and Settings offers notifications.
+5. **Checks.** "Release 1.1 and 2.0", steps 4, 6 and 7. On a phone, turn on notifications in Settings and send a test. **Check:** six jobs are listed, `/api/health` answers `{"status":"ok","storage":"ok"}`, the message arrives and the three file checks hold.
+6. **Backups** (section 8): the key pair, both jobs with the new password in `DB_URL`, and one restore into an empty project. **Check:** both jobs pass when started by hand, and the restored copy holds your items. The privacy page says that GitHub stores encrypted backups. Until this step holds, that is not true: finish it, or change the text in `messages/en/privacy.json` and `messages/fr/privacy.json`.
