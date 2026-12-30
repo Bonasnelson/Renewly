@@ -24,6 +24,7 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 17 | Notification centre, badge, snooze and move | coder-1 | `app/[locale]/(app)/notifications/`, `app/[locale]/(app)/items/`, `components/`, `notifications.json`, `items.json` | Spec phase 3 "Centre" and "Snooze" | queued after 12 and 15 |
 | 18 | Push setup, devices in Settings, service worker | coder-1 | `public/sw.js`, `lib/push/`, `app/[locale]/(app)/settings/`, `settings.json` | Spec phase 3 "Push" | queued after 17 and 13 |
 | 19 | Phase 4 calendar file text, for the feed and the single-item download | lead | `lib/calendar/`, `tests/unit/ics.test.ts` | Names cannot add entries or properties; lines folded by bytes | done: 5 tests, lint and types pass; no calendar app tried yet |
+| 20 | Phase 6 CSV writer for the data export | lead | `lib/export/`, `tests/unit/csv.test.ts` | Typed text is never run as a formula; unknown values stay empty | done: 13 tests, lint and types pass; no spreadsheet tried yet |
 
 ## Order
 1 and 2 run together. Then 3 (needs both, the accounts and the privacy contact). Then 4 and 5 together. Then 6 and 7 together. Then 8, then 9. Change approved by the owner on 2026-12-29: the code of task 4 is written while task 3 runs, before the live sign-in test.
