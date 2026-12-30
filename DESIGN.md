@@ -23,6 +23,21 @@ colors:
   dark-accent: "#58C491"
   dark-accent-soft: "#3C4F45"
   dark-warning: "#FF9C85"
+  # Public landing page only. Never inside the app.
+  landing-background: "#0B0807"
+  landing-surface: "#17110E"
+  landing-raised: "#221914"
+  landing-text: "#F6EFE9"
+  landing-muted: "#B9ABA1"
+  landing-control: "#8A7A70"
+  landing-accent: "#FF5F14"
+  landing-on-accent: "#160600"
+  landing-warning: "#FF9C85"
+  landing-light: "#FFFFFF"
+  landing-light-text: "#121212"
+  landing-light-muted: "#3D3631"
+  landing-flame-from: "#FF8A3D"
+  landing-flame-to: "#E63300"
 typography:
   figure: { fontFamily: Familjen Grotesk, fontSize: 36px, fontWeight: 650, lineHeight: 1.1 }
   h1: { fontFamily: Familjen Grotesk, fontSize: 30px, fontWeight: 650, lineHeight: 1.1 }
@@ -30,6 +45,10 @@ typography:
   h2: { fontFamily: Familjen Grotesk, fontSize: 18px, fontWeight: 650, lineHeight: 1.3 }
   body-md: { fontFamily: Familjen Grotesk, fontSize: 15px, fontWeight: 400, lineHeight: 1.45 }
   small: { fontFamily: Familjen Grotesk, fontSize: 13px, fontWeight: 400, lineHeight: 1.4 }
+  landing-display: { fontFamily: Archivo, fontSize: "clamp(44px, 7vw, 92px)", fontWeight: 900, lineHeight: 1.05 }
+  landing-title: { fontFamily: Archivo, fontSize: "clamp(32px, 5vw, 58px)", fontWeight: 800, lineHeight: 1.05 }
+  landing-body: { fontFamily: Archivo, fontSize: 16px, fontWeight: 400, lineHeight: 1.55 }
+  landing-accent-word: { fontFamily: Instrument Serif, fontStyle: italic, fontSize: 1.14em, fontWeight: 400 }
 spacing: { xs: 4px, sm: 8px, compact: 12px, md: 16px, lg: 20px, xl: 28px, 2xl: 48px }
 rounded: { mark: 2px, sm: 6px, md: 14px, lg: 18px, full: 22px }
 components:
@@ -95,7 +114,15 @@ Tiles and dialogs 18px, fields 14px, buttons 22px, chart bars and calendar days 
 - Message bar at the bottom: what happened, with Undo for 10 seconds; it pauses while focused or hovered.
 
 ## Public landing page
-Its own rules (owner's request, 2026-12-30; record: `docs/design/landing.md`): a display size of 40 to 76px and section titles of 28 to 44px, two green blocks (hero and closing call), a slow gradient inside them, and scroll motion. Colours, font, marks and radii stay. None of this applies inside the app.
+"Bold night", picked by the owner on 2026-12-30 (record: `docs/design/landing.md`). It has its own look; every other screen keeps Passport. The `landing-*` tokens above are its only colours and type.
+
+- **Always dark,** whatever the system setting. A few sections are white for rhythm.
+- **Fonts:** Archivo for everything, Instrument Serif italic for one accented phrase in a title. Both served from our own site.
+- **Orange:** buttons, the accented phrase and marks. On white, large text and marks only (3:1). Text on orange is `landing-on-accent`.
+- **Gradients, glows and large display type** are allowed here.
+- **Shapes:** buttons 8px, cards 18px, step panels 28px. Targets 44px or more.
+- **Motion:** headline rises, sections and bars follow the scroll (CSS). What loops by itself has a Pause button. With reduced motion or without scripting, everything is in place and still.
+- **Honesty:** every claim is true of the app, and made-up data is labelled as an example. No user counts or testimonials.
 
 ## Do's and Don'ts
 - Do put the action next to the warning. Do write the name beside the mark.

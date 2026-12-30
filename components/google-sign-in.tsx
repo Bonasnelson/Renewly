@@ -53,7 +53,7 @@ export function GoogleSignIn({ clientId, locale, mode, next }: Props) {
       });
       google.accounts.id.renderButton(button.current, {
         type: "standard",
-        theme: matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline",
+        theme: "outline",
         size: "large",
         shape: "pill",
         text: "continue_with",

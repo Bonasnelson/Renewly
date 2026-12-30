@@ -56,3 +56,27 @@ test("a forged token signs nobody in", async ({ page, context }) => {
   expect(response.headers().location).toContain("/en?signin=closed");
   expect((await context.cookies()).filter((cookie) => cookie.name.startsWith("sb-"))).toEqual([]);
 });
+
+test("the looping motion of the landing page can be paused", async ({ page }) => {
+  await page.goto("/fr");
+  const state = () => page.locator(".ticker ul").first().evaluate((list) => getComputedStyle(list).animationPlayState);
+  expect(await state()).toBe("running");
+  await page.getByRole("button", { name: fr.pause }).click();
+  expect(await state()).toBe("paused");
+  await page.getByRole("button", { name: fr.play }).click();
+  expect(await state()).toBe("running");
+});
+
+test("without scripting or with reduced motion, the landing page is all there and still", async ({ browser }) => {
+  for (const options of [{ javaScriptEnabled: false }, { reducedMotion: "reduce" as const }]) {
+    const context = await browser.newContext({ ...options, baseURL });
+    const page = await context.newPage();
+    await page.goto("/en");
+    // The last section before the footer, reached without any scroll effect.
+    const question = page.getByText(en.faq.identity.q);
+    await expect(question).toBeVisible();
+    expect(await page.locator("#questions .reveal").last().evaluate((box) => getComputedStyle(box).opacity)).toBe("1");
+    await expect(page.getByRole("button", { name: en.pause })).toBeHidden();
+    await context.close();
+  }
+});

@@ -71,6 +71,7 @@ test("public screens: accessibility and width", async ({ page }) => {
 });
 
 test("public screens: keyboard", async ({ page }) => {
+  test.slow(); // The landing page is long and animated.
   for (const path of open) await checkKeyboard(page, path);
 });
 

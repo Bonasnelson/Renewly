@@ -1,6 +1,6 @@
 {
-  "title": "Know before a date passes",
-  "intro": "Subscriptions, insurance, warranties and documents in one place, with reminders on the days you choose.",
+  "title": "Don’t pay for a date you forgot.",
+  "intro": "Renewals, expiry dates and free trials. Renewly reminds you while there is still time to decide.",
   "notice": "For people aged 14 and over. By signing in you accept the <policy>privacy policy</policy>.",
   "busy": "Signing in",
   "retry": "Try again",
@@ -11,30 +11,6 @@
     "stale": "This page was open too long. Try again.",
     "listed": "Renewly is not open yet. No account was created."
   },
-  "example": {
-    "title": "Each date, and when you will hear about it",
-    "homeInsurance": "Home insurance",
-    "passport": "Passport",
-    "phonePlan": "Phone plan",
-    "dueKey": "Due date, fixed",
-    "reminderKey": "Reminder, movable"
-  },
-  "how": {
-    "title": "How it works",
-    "add": {
-      "title": "Add a date",
-      "body": "Type the name, the date and how often it repeats. Add the cost if you want to."
-    },
-    "remind": {
-      "title": "Get reminded in time",
-      "body": "Choose how many days ahead you want to hear about it. A passport needs more notice than a phone plan."
-    },
-    "decide": {
-      "title": "Say what you did",
-      "body": "Renewed it, or decided to drop it? Record it, and the next date is set for you."
-    },
-    "facts": "Free, in English and French. You type your own dates: no bank connection and no reading of your email. Renewly does not cancel or pay anything for you."
-  },
   "deleted": "Your account and its data were deleted.",
   "nav": {
     "label": "On this page",
@@ -43,88 +19,201 @@
     "questions": "Questions",
     "signIn": "Sign in"
   },
-  "preview": {
-    "note": "An example",
-    "toast": "Home insurance",
-    "toastBody": "Renews in 30 days. Still the right price?"
-  },
+  "see": "See how",
+  "pause": "Pause motion",
+  "play": "Play motion",
   "strip": "Things you can track",
-  "stats": {
+  "example": {
+    "label": "An example",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "done": "Done",
+    "passport": "Passport",
+    "passportWhen": "Expires June 18",
+    "car": "Car insurance",
+    "carWhen": "Renews March 3",
+    "trial": "Streaming trial",
+    "trialWhen": "Cancel by Friday",
+    "lease": "Lease",
+    "leaseWhen": "Notice date",
+    "warranty": "Winter tires warranty",
+    "warrantyWhen": "Ends April 9",
+    "permit": "Permit",
+    "permitWhen": "Expires soon",
+    "domain": "Domain",
+    "domainWhen": "Renews soon",
+    "due30": "Due in 30 days",
+    "expected": "Expected this month",
+    "overdue": "Overdue",
+    "sum": "$312",
+    "chart": "Costs due month by month",
+    "renewed": "Renewed, next on March 3",
+    "cancelled": "Cancelled in time",
+    "reminder": "Reminder: {name}"
+  },
+  "belief": {
+    "title": "We believe nothing should <i>lapse in silence.</i>",
     "price": {
-      "figure": "$0",
-      "label": "Free to use"
+      "figure": "0",
+      "label": "Free, with no paid plan and no card to enter."
     },
     "bank": {
       "figure": "0",
-      "label": "Bank connections"
+      "label": "Bank links. You type your dates, or import them."
     },
     "languages": {
-      "figure": "EN · FR",
-      "label": "English and French"
-    },
-    "ahead": {
-      "figure": "12",
-      "label": "Months of costs ahead"
+      "figure": "2",
+      "label": "Languages: English and French."
     }
   },
   "features": {
-    "title": "Everything that comes due, in one place",
+    "title": "Built around <i>the next date</i>",
     "reminders": {
-      "title": "Reminders on the days you choose",
-      "body": "Set how far ahead you want to hear about each date. Move a reminder without moving the due date, and save sets of reminders to use again."
+      "title": "Reminders",
+      "body": "Up to 10 for each date, days or months ahead. Snooze one, or move it.",
+      "first": "30 days before",
+      "second": "7 days before",
+      "on": "On"
     },
     "calendar": {
-      "title": "A calendar you can rearrange",
-      "body": "Drag a reminder to another day, or follow your dates in your own calendar app through a private link."
+      "title": "Your calendar",
+      "body": "A private link puts your dates in the calendar app you already use."
     },
-    "costs": {
-      "title": "See the money coming",
-      "body": "What falls due from the next 30 days to the next 12 months, from the costs you type."
+    "files": {
+      "title": "Paperwork ready",
+      "body": "Checklists and attached files beside each item.",
+      "file": "Policy.pdf",
+      "attached": "Attached",
+      "task": "Call the broker",
+      "todo": "To do"
     },
-    "savings": {
-      "title": "Try a change before you make it",
-      "body": "What you would save by cancelling or switching, which things overlap, and the last day to act."
+    "prices": {
+      "title": "Price history",
+      "body": "See when a price changed, and by how much.",
+      "before": "Last year",
+      "after": "This year",
+      "beforeSum": "$96",
+      "afterSum": "$108"
     },
     "import": {
-      "title": "Start in minutes",
-      "body": "Bring a list from a spreadsheet or a calendar file, or tick a ready list for a move or a new car."
+      "title": "Import your list",
+      "body": "Bring a spreadsheet as a CSV file and check it before saving.",
+      "file": "renewals.csv",
+      "rows": "24 rows",
+      "ready": "Ready to add",
+      "count": "24"
     },
-    "offline": {
-      "title": "Install it like an app",
-      "body": "If you choose, your device keeps a copy of your list that you can read without a connection."
+    "costs": {
+      "title": "Costs ahead",
+      "body": "Totals by month, so heavy months do not surprise you."
     }
   },
-  "limits": "You stay in charge",
+  "how": {
+    "title": "Three moves, <i>then relax</i>",
+    "add": {
+      "title": "Add a date",
+      "body": "Say what it is and when it is due. Set how often it comes back."
+    },
+    "remind": {
+      "title": "Get reminded",
+      "body": "In the app or on your phone, while there is still time. Your own calendar can show the date too."
+    },
+    "decide": {
+      "title": "Decide",
+      "body": "Renew, cancel or skip, and record it. The history stays, and a repeating date moves on."
+    }
+  },
+  "timeline": {
+    "title": "A nudge <i>before it matters</i>",
+    "body": "You pick the days. An example for an insurance renewal.",
+    "first": {
+      "at": "90 days",
+      "do": "Compare offers"
+    },
+    "second": {
+      "at": "30 days",
+      "do": "Gather papers"
+    },
+    "third": {
+      "at": "7 days",
+      "do": "Make the call"
+    },
+    "fourth": {
+      "at": "1 day",
+      "do": "Last nudge"
+    },
+    "last": {
+      "at": "Due",
+      "do": "Handled"
+    }
+  },
+  "push": {
+    "title": "It taps you <i>on the shoulder</i>",
+    "body": "Turn on notifications and reminders reach your phone or browser, even when the Renewly page is closed. On an iPhone or iPad, add Renewly to your home screen first.",
+    "privacy": "The example shows item names, which you can turn on. Without that, a message names nothing. It never shows a cost or a note."
+  },
+  "trials": {
+    "title": "Trials that <i>do not sneak up</i>",
+    "body": "Note the day a free trial ends, or the notice a contract asks for. Renewly counts back and reminds you before the last day to cancel.",
+    "left": "days left to cancel"
+  },
+  "money": {
+    "title": "See what <i>keeping it all</i> costs",
+    "body": "Totals by month and category, and what you would save by cancelling.",
+    "saved": "a year saved by dropping two plans, in this example."
+  },
+  "list": {
+    "title": "Everything in <i>one list</i>"
+  },
+  "yours": {
+    "title": "Your list <i>stays yours</i>",
+    "take": {
+      "title": "Take it with you",
+      "body": "Download your items and their history."
+    },
+    "leave": {
+      "title": "Leave for good",
+      "body": "Delete your account and its data is removed. Backups expire within 30 days."
+    },
+    "numbers": {
+      "title": "No identity numbers",
+      "body": "Renewly never asks for a passport or licence number."
+    }
+  },
   "faq": {
-    "title": "Questions",
+    "title": "Questions, <i>answered</i>",
     "free": {
       "q": "Is it really free?",
-      "a": "Yes. There are no paid plans, no advertising and no tracking."
+      "a": "Yes. No paid plan, no card to enter."
     },
     "bank": {
-      "q": "Does it connect to my bank or read my email?",
-      "a": "No. You type your own dates, or import them from a file you choose."
+      "q": "Do you connect to my bank?",
+      "a": "No. You type your dates, or import a spreadsheet."
     },
-    "cancel": {
-      "q": "Can Renewly cancel or pay for me?",
-      "a": "No. It reminds you in time. You act, record what you did, and the next date is set."
+    "reach": {
+      "q": "How do reminders reach me?",
+      "a": "In the app, and as phone or browser notifications. A private calendar link also shows your dates in your own calendar."
     },
-    "google": {
-      "q": "Why do I sign in with Google?",
-      "a": "Renewly keeps no password of its own. If you lose your Google account, Renewly cannot give you access again, so download your data from time to time."
+    "leave": {
+      "q": "Can I leave with my data?",
+      "a": "Yes. Download it, then delete your account. Backups expire within 30 days."
     },
-    "data": {
-      "q": "Where is my data, and can I remove it?",
-      "a": "It is stored in Canada. In Settings you can download it, or delete your account and everything in it."
+    "business": {
+      "q": "Is it for businesses?",
+      "a": "It is made for people managing their own dates."
+    },
+    "identity": {
+      "q": "Should I store identity documents?",
+      "a": "No. Please do not upload passports or licences, and never type their numbers."
     }
   },
   "cta": {
-    "title": "Put your first date in today",
-    "body": "It takes a name and a date. The rest can wait.",
-    "button": "Start free"
+    "title": "Be ready <i>with time to spare</i>",
+    "body": "Free for people in Canada, in English and French.",
+    "button": "Sign in with Google"
   },
   "footer": {
     "label": "Footer",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "line": "Free, in English and French, for people in Canada."
   }
 }
