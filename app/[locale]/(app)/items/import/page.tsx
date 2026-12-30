@@ -24,8 +24,10 @@ export default async function ImportPage({ params }: Props) {
 
   return (
     <div className="max-w-2xl">
-      <Link href={`/${locale}/items`} className="inline-flex min-h-11 items-center font-semibold underline">{t("back")}</Link>
-      <h1 className="mt-2 mb-5 text-lead min-[701px]:text-h1">{t("title")}</h1>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lead min-[701px]:text-h1">{t("title")}</h1>
+        <Link href={`/${locale}/items`} className={button}>{t("back")}</Link>
+      </div>
       <section className={`${tile} mb-4 flex flex-col items-start gap-2`}>
         <p>{t("intro")}</p>
         <p className="text-small text-muted">{t("columns")}</p>
