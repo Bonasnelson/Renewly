@@ -53,7 +53,17 @@ function answer(method, path, body, token) {
     sessions.delete(token);
     return [204];
   }
-  if (path === "/rest/v1/profiles") return [200, user ? [user.profile] : []];
+  if (path === "/rest/v1/profiles") {
+    // The defaults of the database, until a save replaces them.
+    const reminders = {
+      currency: "CAD",
+      reminder_time: "09:00:00",
+      reminder_days_documents: [180, 90, 30],
+      reminder_days_long: [30, 14, 7, 1],
+      reminder_days_short: [3, 1],
+    };
+    return [200, user ? [{ ...reminders, ...user.profile }] : []];
+  }
   if (path === "/rest/v1/rpc/save_profile" && user) {
     if (!Intl.supportedValuesOf("timeZone").includes(body.timezone)) {
       return [400, { code: "22023", message: "unknown timezone" }];

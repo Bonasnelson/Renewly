@@ -17,6 +17,21 @@ const zones = [
 /** The browser's zone at first sign-in may not be in the list; it must survive a Save. */
 export const zoneOptions = (saved: string) => (zones.includes(saved) ? zones : [...zones, saved]);
 
+export const currencies = ["CAD", "USD", "EUR"] as const;
+
+/** Passports and other documents, yearly or one-time items, and short rhythms. */
+export const reminderSets = ["documents", "long", "short"] as const;
+export type ReminderSet = (typeof reminderSets)[number];
+
+/** "30, 7, 1" as numbers, or null when the database would refuse it. Empty means no reminder. */
+export function reminderDays(text: string): number[] | null {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  if (parts.length > 10 || !parts.every((part) => /^\d{1,4}$/.test(part))) return null;
+  const days = parts.map(Number);
+  if (days.some((day) => day < 1 || day > 3650) || new Set(days).size !== days.length) return null;
+  return days.sort((a, b) => b - a);
+}
+
 /** The parts of the Supabase client this screen uses. */
 export type SettingsClient = {
   auth: {
@@ -26,16 +41,24 @@ export type SettingsClient = {
   };
   rpc(
     name: "save_profile",
-    args: { language: string; timezone: string; theme: string },
+    args: {
+      language: string;
+      timezone: string;
+      theme: string;
+      currency: string;
+      reminder_time: string;
+    } & Record<`reminder_days_${ReminderSet}`, number[]>,
   ): PromiseLike<{ error: { code?: string } | null }>;
 };
 
-export type SaveResult = "saved" | "failed" | "zone" | "signed-out";
+export type SaveResult = "saved" | "failed" | "zone" | "signed-out" | `days-${ReminderSet}`;
 
 export async function saveProfile(client: SettingsClient, data: FormData): Promise<SaveResult> {
   const language = data.get("language");
   const timezone = data.get("timezone");
   const theme = data.get("theme");
+  const currency = data.get("currency");
+  const time = data.get("reminder_time");
 
   try {
     const { data: auth, error: authError } = await client.auth.getUser();
@@ -50,15 +73,28 @@ export async function saveProfile(client: SettingsClient, data: FormData): Promi
       !hasLocale(routing.locales, language) ||
       typeof timezone !== "string" ||
       !timezone ||
-      !themes.some((known) => known === theme)
+      !themes.some((known) => known === theme) ||
+      !currencies.some((known) => known === currency) ||
+      typeof time !== "string" ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
     ) {
       return "failed";
+    }
+
+    const days = {} as Record<`reminder_days_${ReminderSet}`, number[]>;
+    for (const set of reminderSets) {
+      const list = reminderDays(String(data.get(`reminder_days_${set}`) ?? "-"));
+      if (!list) return `days-${set}`;
+      days[`reminder_days_${set}`] = list;
     }
 
     const { error } = await client.rpc("save_profile", {
       language,
       timezone,
       theme: theme as Theme,
+      currency: currency as string,
+      reminder_time: time,
+      ...days,
     });
     if (!error) return "saved";
     return error.code === "22023" ? "zone" : "failed";

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { saveProfile, signOutHere, zoneOptions, type SettingsClient } from "@/lib/settings/settings";
+import { reminderDays, saveProfile, signOutHere, zoneOptions, type SettingsClient } from "@/lib/settings/settings";
 
 function fake({
   user = { id: "user-a" } as object | null,
@@ -20,19 +20,45 @@ function fake({
 
 const form = (values: Record<string, string> = {}) => {
   const data = new FormData();
-  const all = { language: "fr", timezone: "America/Halifax", theme: "dark", ...values };
+  const all = {
+    language: "fr",
+    timezone: "America/Halifax",
+    theme: "dark",
+    currency: "USD",
+    reminder_time: "07:30",
+    reminder_days_documents: "90, 180",
+    reminder_days_long: "30,7",
+    reminder_days_short: "",
+    ...values,
+  };
   for (const [key, value] of Object.entries(all)) data.set(key, value);
   return data;
 };
 
-test("a signed-in user's three choices go to save_profile", async () => {
+test("a signed-in user's choices go to save_profile", async () => {
   const client = fake();
   expect(await saveProfile(client, form())).toBe("saved");
   expect(client.rpc).toHaveBeenCalledWith("save_profile", {
     language: "fr",
     timezone: "America/Halifax",
     theme: "dark",
+    currency: "USD",
+    reminder_time: "07:30",
+    reminder_days_documents: [180, 90],
+    reminder_days_long: [30, 7],
+    reminder_days_short: [],
   });
+});
+
+test.each(["0", "3651", "7, 7", "1.5", "-1", "a week", "1,2,3,4,5,6,7,8,9,10,11"])(
+  "%j is not a list of days before",
+  (text) => expect(reminderDays(text)).toBeNull(),
+);
+
+test("a list of days that cannot be saved names its field and saves nothing", async () => {
+  const client = fake();
+  expect(await saveProfile(client, form({ reminder_days_long: "30, soon" }))).toBe("days-long");
+  expect(client.rpc).not.toHaveBeenCalled();
 });
 
 test("without a signed-in user nothing is saved", async () => {
@@ -50,6 +76,8 @@ test.each([
   ["language", "de"],
   ["theme", "blue"],
   ["timezone", ""],
+  ["currency", "XXX"],
+  ["reminder_time", "25:00"],
 ])("a %s outside the choices never reaches the database", async (name, value) => {
   const client = fake();
   expect(await saveProfile(client, form({ [name]: value }))).toBe("failed");

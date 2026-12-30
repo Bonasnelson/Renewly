@@ -27,7 +27,9 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const user = client && (await client.auth.getUser()).data.user;
   if (!client || !user) redirect(`/${locale}`);
   // Row rules give each user their own row only.
-  const { data: profile } = await client.from("profiles").select("language, timezone, theme").maybeSingle();
+  const { data: profile } = await client.from("profiles").select(
+    "language, timezone, theme, currency, reminder_time, reminder_days_documents, reminder_days_long, reminder_days_short",
+  ).maybeSingle();
 
   return (
     <>

@@ -4,12 +4,26 @@ import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { saveSettings, signOut } from "@/app/[locale]/(app)/settings/actions";
-import { themes, zoneOptions, type SaveResult, type Theme } from "@/lib/settings/settings";
+import {
+  currencies,
+  reminderSets,
+  themes,
+  zoneOptions,
+  type ReminderSet,
+  type SaveResult,
+  type Theme,
+} from "@/lib/settings/settings";
 
 type Props = {
   locale: string;
   email: string;
-  profile: { language: string; timezone: string; theme: Theme };
+  profile: {
+    language: string;
+    timezone: string;
+    theme: Theme;
+    currency: string;
+    reminder_time: string;
+  } & Record<`reminder_days_${ReminderSet}`, number[]>;
   justSaved: boolean;
 };
 
@@ -20,6 +34,11 @@ const themeText = { system: "themeSystem", light: "themeLight", dark: "themeDark
 
 const zoneName = (zone: string) =>
   zone === "America/St_Johns" ? "St. John’s" : zone.split("/").at(-1)!.replaceAll("_", " ");
+
+const setText = { documents: "daysDocuments", long: "daysLong", short: "daysShort" } as const;
+
+const field =
+  "min-h-11 w-full rounded-md border-[1.5px] border-control bg-surface px-3 aria-invalid:border-warning";
 
 function Select({ label, invalid, ...props }: React.ComponentProps<"select"> & { label: string; invalid?: boolean }) {
   return (
@@ -70,7 +89,8 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
   }, null);
 
   useEffect(() => {
-    if (result === "zone") form.current?.querySelector<HTMLSelectElement>("[name=timezone]")?.focus();
+    const name = result === "zone" ? "timezone" : result?.startsWith("days-") && result.replace("days-", "reminder_days_");
+    if (name) form.current?.querySelector<HTMLElement>(`[name=${name}]`)?.focus();
   }, [result, saving]);
 
   const message = saving || edited ? null : result;
@@ -111,6 +131,38 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
             </option>
           ))}
         </Select>
+        <Select label={t("currency")} name="currency" defaultValue={profile.currency}>
+          {currencies.map((currency) => (
+            <option key={currency} value={currency}>
+              {currency}
+            </option>
+          ))}
+        </Select>
+
+        <h2 className="mt-3 text-h2">{t("reminders")}</h2>
+        <label className="flex flex-col gap-1">
+          {t("reminderTime")}
+          <input type="time" name="reminder_time" required defaultValue={profile.reminder_time.slice(0, 5)}
+            // The focus sits on the hour or minute inside, which the page-wide outline misses.
+            className={`${field} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`} />
+        </label>
+        <p id="days-help" className="text-muted">
+          {t("daysHelp")}
+        </p>
+        {reminderSets.map((set) => (
+          <label key={set} className="flex flex-col gap-1">
+            {t(setText[set])}
+            <input
+              type="text"
+              name={`reminder_days_${set}`}
+              defaultValue={profile[`reminder_days_${set}`].join(", ")}
+              aria-describedby="days-help"
+              aria-invalid={message === `days-${set}` || undefined}
+              className={field}
+            />
+          </label>
+        ))}
+
         <button type="submit" disabled={saving} className={`${button} border-text bg-text text-background`}>
           {saving ? t("saving") : t("save")}
         </button>
@@ -120,6 +172,7 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
         <p role="alert" className="font-semibold text-warning empty:hidden">
           {message === "failed" && t("failed")}
           {message === "zone" && t("failedZone")}
+          {message?.startsWith("days-") && t("failedDays")}
         </p>
       </form>
 

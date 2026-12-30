@@ -10,6 +10,9 @@ test("saved settings are seen on another device", async ({ page, context, browse
   await page.getByLabel(en.language).selectOption("fr");
   await page.getByLabel(en.timezone).selectOption("America/Halifax");
   await page.getByLabel(en.theme).selectOption("dark");
+  await page.getByLabel(en.currency).selectOption("USD");
+  await page.getByLabel(en.reminderTime).fill("07:30");
+  await page.getByLabel(en.daysLong).fill("2, 10");
   await page.getByRole("button", { name: en.save }).click();
   await expect(page).toHaveURL(/\/fr\/settings/);
   await expect(page.getByRole("status")).toHaveText(fr.saved);
@@ -22,6 +25,9 @@ test("saved settings are seen on another device", async ({ page, context, browse
   await expect(second.getByLabel(en.timezone)).toHaveValue("America/Halifax");
   await expect(second.getByLabel(en.theme)).toHaveValue("dark");
   await expect(second.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(second.getByLabel(en.currency)).toHaveValue("USD");
+  await expect(second.getByLabel(en.reminderTime)).toHaveValue("07:30");
+  await expect(second.getByLabel(en.daysLong)).toHaveValue("10, 2");
   await other.close();
 });
 

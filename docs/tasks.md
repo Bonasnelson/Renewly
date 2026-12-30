@@ -17,8 +17,8 @@ Done when: the acceptance criteria of the phase specs pass. Tasks 10 to 14 are p
 | 10 | Phase 2 database: items, occurrences, reminder rules, history, functions, repeat dates | coder-2 | `supabase/migrations/`, `supabase/tests/` | pgTAP: month ends, leap years, two users separated, limits | review: accepted on reading after one fix by the lead (old self-renewing dates); **the SQL and its tests have never run** |
 | 11 | Items: list, search, filters, add and edit, delete, archive | coder-1 | `app/[locale]/(app)/items/`, `lib/items/`, `components/`, `items.json`, `tests/` | Spec "Items" criterion; both languages, themes, widths | queued after 9 and 10 |
 | 12 | Item panel: renew, cancel, no action, undo, correct, history | coder-1 | as 11 | Spec "Outcomes" and "Dates" criteria | queued after 11 |
-| 13 | Settings: currency, reminder time, default reminders | coder-2 | `app/[locale]/(app)/settings/`, `lib/settings/`, `settings.json`, `tests/unit/` | Saved and used by the add form | queued after 10 |
-| 14 | Backup and restore scripts | coder-2 | `scripts/` | Made-up data restored into an empty project | queued after 13 |
+| 13 | Settings: currency, reminder time, default reminders | lead | `app/[locale]/(app)/settings/`, `lib/settings/`, `settings.json`, `tests/unit/` | Saved and used by the add form | done: 105 unit and 24 end-to-end tests (stand-in database), lint, types, build; use by the add form comes with task 11; screen not yet looked at by eye |
+| 14 | Backup and restore scripts | coder-2 | `scripts/` | Made-up data restored into an empty project | assigned |
 | 15 | Phase 3 database: notifications, devices, delivery job, snooze, move | coder-2 | `supabase/` | Job run twice, late, during a change; two users separated | queued after 14 |
 | 16 | Send push and health check | coder-2 | `supabase/functions/`, `app/api/health/` | Allow list and retries tested; spec phase 3 | queued after 15 |
 | 17 | Notification centre, badge, snooze and move | coder-1 | `app/[locale]/(app)/notifications/`, `app/[locale]/(app)/items/`, `components/`, `notifications.json`, `items.json` | Spec phase 3 "Centre" and "Snooze" | queued after 12 and 15 |
