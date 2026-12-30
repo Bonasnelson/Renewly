@@ -15,9 +15,10 @@ Status: approved at Gate 4, 2026-12-29. Written because Renewly is designed as i
 | Actions on items | History, share handled on time | Yes |
 | Language, timezone, preferences | Reminders at the right hour | Yes |
 | Push address and name of a device | Reminders outside the app | No |
+| Attached files (PDF, JPEG, PNG) with their names, and when they were added, downloaded and deleted | Keep a proof with its date. Added with attachments, release 2.0 | No |
 | Random number of a deleted account, for 60 days | Delete it again if a backup is restored | Yes |
 
-Not collected: identity numbers, files, location, contacts, advertising or tracking data. Items can still reveal private matters, such as a health insurance or an immigration document, so everything is treated as sensitive.
+Not collected: identity numbers, location, contacts, advertising or tracking data. Attached files are not read, but one can show anything, including an identity number; the screen asks people not to add identity documents. Items can still reveal private matters, such as a health insurance or an immigration document, so everything is treated as sensitive.
 
 ## Where it goes
 | Service | Receives | Place |
@@ -41,6 +42,10 @@ The law asks for a written agreement for transfers. Before launch: read and file
 | Item names on a locked screen | Hidden unless the user chooses to show them on that device | Low |
 | Someone else uses the device after sign-out | Signing out removes the device's push address | Low |
 | Identity numbers typed in notes | Hint beside the field | Medium |
+| Identity document attached | Asked not to, on the upload screen. Nothing can enforce it | Medium |
+| Owner or intruder opens an attached file | Same protection as the database; the policy says they can | Medium |
+| Harmful file attached | No scanner: never opened or converted, only its sender can fetch it, saved and not displayed, the screen says it is not scanned | Low |
+| Attached file lost | No backup of files; the screen says to keep the original | Medium |
 | Backups keep deleted data | Encrypted, gone within 30 days, stated in the policy. A restore deletes those accounts again | Low |
 | Google account lost | No access and no export: we cannot prove who is asking. Stated in the policy, with advice to export | Medium |
 
