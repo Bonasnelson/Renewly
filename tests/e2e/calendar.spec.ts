@@ -70,6 +70,12 @@ test("a reminder moves by drag and by date, and the due date stays", async ({ pa
   await expect(page.getByRole("button", { name: en.undo })).toHaveCount(0);
 
   // The due date never moved.
+  // The day view names everything on one day.
+  await page.getByRole("button", { name: en.views.listDay, exact: true }).click();
+  await expect(page.getByRole("button", { name: en.views.listDay, exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.screenshot({ path: `.tmp/shots/calendar-day-${info.project.name}.png`, fullPage: true });
+  await view.click();
+
   await entry(en.kinds.due).click();
   await expect(dialog).toContainText(`20, ${month.slice(0, 4)}`);
   await dialog.getByRole("link", { name: en.openItem }).click();

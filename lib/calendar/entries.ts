@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category } from "@/lib/items/items";
 
 export type PlanEntry = {
-  kind: "due" | "reminder" | "expected";
+  kind: "due" | "reminder" | "expected" | "contract_end";
   on_date: string;
   item_id: string;
   name: string;

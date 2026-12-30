@@ -23,7 +23,7 @@ type Props = { entries: PlanEntry[]; today: string; from: string; to: string };
 const narrow = () => matchMedia("(max-width: 700px)").matches;
 const reveal = (element: HTMLElement | null) => element?.scrollIntoView({ block: "nearest" });
 
-const views = ["dayGridMonth", "dayGridWeek", "listMonth"] as const;
+const views = ["dayGridMonth", "dayGridWeek", "listDay", "listMonth"] as const;
 const refusals = ["gone", "state", "reminderPast", "reminderLate", "rate"];
 
 /** DESIGN.md: a due date is a solid bar, a reminder a round mark, an expected date an outlined bar. */
@@ -32,6 +32,8 @@ function Mark({ kind }: { kind: PlanEntry["kind"] }) {
     due: "h-3.5 w-1 rounded-mark bg-text",
     reminder: "size-2.5 rounded-full bg-accent",
     expected: "h-3.5 w-1.5 rounded-mark border border-accent",
+    // A fixed date like a due date, so the same bar: the words written beside it tell them apart.
+    contract_end: "h-3.5 w-1 rounded-mark bg-text",
   }[kind];
   return <span aria-hidden className={`inline-block shrink-0 ${shape}`} />;
 }
@@ -121,7 +123,7 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
       </div>
 
       <ul className="mb-3 flex flex-wrap gap-4 text-small text-muted">
-        {(["due", "reminder", "expected"] as const).map((kind) => (
+        {(["due", "reminder", "expected", "contract_end"] as const).map((kind) => (
           <li key={kind} className="flex items-center gap-1.5">
             <Mark kind={kind} />
             {t(`kinds.${kind}`)}
@@ -153,9 +155,9 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
                 <span className="sr-only">{t(`kinds.${entry.kind}`)}: </span>
                 <span className={`truncate ${compact}`}>{entry.name}</span>
                 {entry.kept && <span className={`text-muted ${compact}`}>{t("keptWord")}</span>}
-                {entry.kind === "expected" && (
+                {(entry.kind === "expected" || entry.kind === "contract_end") && (
                   <span aria-hidden className={`text-muted ${compact}`}>
-                    {t("expectedWord")}
+                    {t(entry.kind === "expected" ? "expectedWord" : "contractWord")}
                   </span>
                 )}
               </span>
@@ -175,7 +177,7 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
         />
       </div>
 
-      {day && controller.view?.type !== "listMonth" && (
+      {day && controller.view?.type.startsWith("dayGrid") && (
         <section key={day} ref={reveal} className={`${tile} mt-4 scroll-mb-24`}>
           <h2 className="text-h2">{long(day)}</h2>
           {onDay.length === 0 && <p className="mt-2 text-muted">{t("nothing")}</p>}
