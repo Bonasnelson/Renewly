@@ -14,7 +14,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(13);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
@@ -75,6 +75,42 @@ select is(public.calendar_entries(current_date, current_date + 800), '[]'::jsonb
   'an archived item leaves the calendar');
 select public.remove_feed_link();
 select is(public.read_feed((select secret from links where n = 2)), null, 'a removed link stops');
+
+-- Kept before the date (PRD 86): a self-renewing item and an ordinary one, both renewed early.
+select public.add_item('00000000-0000-0000-0000-000000000302', 'Music', 'subscriptions', 'billing',
+  current_date + 30, p_cost => 10, p_recurrence_unit => 'month', p_recurrence_interval => 1,
+  p_auto_renew => true);
+select public.add_item('00000000-0000-0000-0000-000000000303', 'Permit', 'other', 'renewal',
+  current_date + 40);
+select public.renew_item('00000000-0000-0000-0000-000000000302', 1, current_date + 60, 15);
+select public.renew_item('00000000-0000-0000-0000-000000000303', 1, current_date + 400);
+insert into links select 4, public.create_feed_link();
+
+select results_eq(
+  $$ select e->>'name', (e->>'on_date')::date - current_date, (e->>'cost')::numeric
+     from jsonb_array_elements(public.calendar_entries(current_date, current_date + 45)) e
+     where (e->>'kept')::boolean $$,
+  $$ values ('Music', 30, 10::numeric) $$,
+  'the kept date stays at what it cost then, and an ordinary early renewal is not marked');
+select results_eq(
+  $$ select e->>'name', (e->>'date')::date - current_date
+     from jsonb_array_elements(public.read_feed((select secret from links where n = 4))->'entries') e
+     where (e->>'kept')::boolean $$,
+  $$ values ('Music', 30) $$,
+  'the feed holds it too');
+select is(
+  (select count(*) from jsonb_array_elements(public.figures()->'dates') d
+    where (d->>'kept')::boolean),
+  1::bigint, 'and the amounts due');
+
+reset role;
+update public.occurrences set due_date = current_date - 5
+  where item_id = '00000000-0000-0000-0000-000000000302' and outcome = 'renewed';
+set local role authenticated;
+select is_empty(
+  $$ select e from jsonb_array_elements(public.calendar_entries(current_date - 30, current_date + 45)) e
+     where (e->>'kept')::boolean $$,
+  'once the date has passed it is gone');
 
 select * from finish();
 rollback;

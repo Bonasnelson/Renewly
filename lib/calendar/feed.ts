@@ -6,15 +6,15 @@ import { isId } from "@/lib/items/store";
 import { calendarFile } from "./ics";
 
 /** One entry as read_feed returns it. `id` is the occurrence or the reminder. */
-export type FeedEntry = { id: string; kind: "due" | "reminder"; date: string; item_id: string; name: string };
+export type FeedEntry = { id: string; kind: "due" | "reminder"; date: string; item_id: string; name: string; kept?: boolean };
 
 export function toCalendar(entries: FeedEntry[], language: string, origin: string, now: Date) {
-  const [locale, { kinds }] = language === "fr" ? ["fr", fr] : ["en", en];
+  const [locale, { kinds, keptWord }] = language === "fr" ? ["fr", fr] : ["en", en];
   return calendarFile(
     entries.map((entry) => ({
       uid: `${entry.kind}-${entry.id}`,
       date: entry.date,
-      title: `${entry.name} (${kinds[entry.kind]})`,
+      title: `${entry.name} (${kinds[entry.kind]}${entry.kept ? `, ${keptWord}` : ""})`,
       url: `${origin}/${locale}/items/${entry.item_id}`,
     })),
     now,

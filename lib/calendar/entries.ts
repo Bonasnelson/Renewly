@@ -9,6 +9,8 @@ export type PlanEntry = {
   name: string;
   category: Category;
   reminder_id: string | null;
+  /** A self-renewing item's date, kept before it passed. */
+  kept?: boolean;
 };
 
 export const addDays = (date: string, days: number) =>

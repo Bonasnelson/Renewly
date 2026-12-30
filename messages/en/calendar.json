@@ -8,6 +8,7 @@
   "category": "Category",
   "kinds": { "due": "Due date", "reminder": "Reminder", "expected": "Expected date" },
   "expectedWord": "expected",
+  "keptWord": "kept",
   "empty": "Nothing in this period.",
   "nothing": "Nothing on this day.",
   "newDate": "Move this reminder to",

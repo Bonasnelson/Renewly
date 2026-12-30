@@ -37,6 +37,12 @@ test("due dates and reminders are told apart in the owner's language", () => {
   expect(english).toContain("URL:https://app.example/en/items/i-1\r\n");
 });
 
+test("a date kept before it passes says so", () => {
+  const kept: FeedEntry = { ...due, kept: true };
+  expect(toCalendar([kept], "en", "https://app.example", now)).toContain("SUMMARY:Passeport (Due date\\, kept)\r\n");
+  expect(toCalendar([kept], "fr", "https://app.example", now)).toContain("SUMMARY:Passeport (Échéance\\, gardé)\r\n");
+});
+
 test("an entry keeps its identity, so a calendar app updates it instead of adding one", () => {
   const before = toCalendar([due, reminder], "en", "https://app.example", now);
   const after = toCalendar([{ ...due, date: "2027-03-01", name: "Passport" }], "en", "https://app.example", now);

@@ -8,6 +8,7 @@
   "category": "Catégorie",
   "kinds": { "due": "Échéance", "reminder": "Rappel", "expected": "Date prévue" },
   "expectedWord": "prévu",
+  "keptWord": "gardé",
   "empty": "Rien pour cette période.",
   "nothing": "Rien ce jour-là.",
   "newDate": "Déplacer ce rappel au",

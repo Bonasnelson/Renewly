@@ -152,6 +152,7 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
                 <Mark kind={entry.kind} />
                 <span className="sr-only">{t(`kinds.${entry.kind}`)}: </span>
                 <span className={`truncate ${compact}`}>{entry.name}</span>
+                {entry.kept && <span className={`text-muted ${compact}`}>{t("keptWord")}</span>}
                 {entry.kind === "expected" && (
                   <span aria-hidden className={`text-muted ${compact}`}>
                     {t("expectedWord")}
@@ -185,6 +186,7 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
                   <Mark kind={entry.kind} />
                   <span className="sr-only">{t(`kinds.${entry.kind}`)}: </span>
                   {entry.name}
+                  {entry.kept && <span className="text-muted">{t("keptWord")}</span>}
                 </button>
               </li>
             ))}
@@ -204,6 +206,7 @@ export function CalendarBoard({ entries, today, from, to }: Props) {
           </h2>
           <p className="mt-1 text-muted">
             {t(`kinds.${chosen.kind}`)}, {long(chosen.on_date)}
+            {chosen.kept && `, ${t("keptWord")}`}
           </p>
           {chosen.kind === "reminder" && (
             <form
