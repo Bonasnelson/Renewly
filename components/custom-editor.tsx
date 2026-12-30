@@ -9,7 +9,7 @@ import { Select } from "./item-select";
 import { button, field, tile } from "./item-styles";
 import { useOnline } from "./offline";
 
-const summary = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 py-2 wrap-anywhere";
+const summary = "min-h-11 cursor-pointer py-2.5 wrap-anywhere";
 
 /** The user's own categories and extra fields, in Settings. */
 export function CustomEditor({ categories, fields }: { categories: OwnCategory[]; fields: OwnField[] }) {
@@ -41,7 +41,7 @@ export function CustomEditor({ categories, fields }: { categories: OwnCategory[]
         {fields.map((one) => (
           <details key={one.id}>
             <summary className={summary}>
-              <span className="font-semibold">{one.name}</span>
+              <span className="mr-2 font-semibold">{one.name}</span>
               <span className="text-muted">{t(`types.${one.type}`)}</span>
             </summary>
             <Entry kind="field" saved={one} />

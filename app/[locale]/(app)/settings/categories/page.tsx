@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CustomEditor } from "@/components/custom-editor";
+import { button } from "@/components/item-styles";
 import { LoadFailed } from "@/components/item-load-failed";
 import { readCustom } from "@/lib/items/custom";
 import { createClient } from "@/lib/supabase/server";
@@ -26,8 +27,10 @@ export default async function CategoriesPage({ params }: Props) {
 
   return (
     <>
-      <h1 className="mb-2 text-lead min-[701px]:text-h1">{t("title")}</h1>
-      <Link href={`/${locale}/settings`} className="mb-3 inline-flex min-h-11 items-center underline">{t("back")}</Link>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lead min-[701px]:text-h1">{t("title")}</h1>
+        <Link href={`/${locale}/settings`} className={button}>{t("back")}</Link>
+      </div>
       {data ? <CustomEditor {...data} /> : <LoadFailed href={`/${locale}/settings/categories`} />}
     </>
   );

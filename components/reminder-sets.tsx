@@ -9,7 +9,7 @@ import type { SetProblem } from "@/lib/items/store";
 import { button, field, tile } from "./item-styles";
 import { useOnline } from "./offline";
 
-const summary = "flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 wrap-anywhere";
+const summary = "min-h-11 cursor-pointer py-2.5 wrap-anywhere";
 
 /** The named reminder sets, in Settings. Null when they could not be read. */
 export function ReminderSets({ sets }: { sets: NamedSet[] | null }) {
@@ -29,7 +29,7 @@ export function ReminderSets({ sets }: { sets: NamedSet[] | null }) {
           {sets.map((set) => (
             <details key={set.id}>
               <summary className={summary}>
-                <span className="font-semibold">{set.name}</span>
+                <span className="mr-2 font-semibold">{set.name}</span>
                 <span className="text-muted">{t("days", { days: set.days.join(", ") })}{set.time && `, ${set.time}`}</span>
               </summary>
               <SetForm set={set} />
