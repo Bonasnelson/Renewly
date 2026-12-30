@@ -23,10 +23,14 @@ function exportData(user) {
   };
 }
 
-export function answerAccount(user, method, path) {
+export function answerAccount(user, method, path, forget) {
   if (user && path === "/rest/v1/rpc/export_data") return [200, exportData(user)];
   if (user && path === "/rest/v1/rpc/sign_out_everywhere") {
     user.devices = [];
+    return [204];
+  }
+  if (user && path === "/rest/v1/rpc/delete_account") {
+    forget(user);
     return [204];
   }
   return undefined;

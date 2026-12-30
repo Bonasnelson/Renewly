@@ -115,5 +115,19 @@
     "back": "Retour",
     "working": "Déconnexion",
     "failed": "Certains appareils sont peut-être encore connectés. Réessayez."
+  },
+  "leave": {
+    "title": "Supprimer le compte",
+    "intro": "Supprime votre compte et tout ce qu’il contient.",
+    "open": "Supprimer le compte",
+    "question": "Supprimer votre compte ?",
+    "text": "Vos éléments, dates, rappels, historique et appareils sont supprimés immédiatement. Cette action est irréversible. Les copies de sauvegarde expirent dans un délai de 30 jours.",
+    "export": "Télécharger d’abord vos données",
+    "type": "Saisissez {word} pour confirmer",
+    "word": "SUPPRIMER",
+    "wrong": "Saisissez le mot {word} pour supprimer le compte.",
+    "back": "Retour",
+    "working": "Suppression",
+    "failed": "Votre compte n’a pas été supprimé. Réessayez."
   }
 }

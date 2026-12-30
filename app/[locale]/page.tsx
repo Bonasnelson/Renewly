@@ -9,7 +9,7 @@ import { signInMessages } from "@/lib/supabase/sign-in";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ signin?: string | string[]; mode?: string | string[]; next?: string | string[] }>;
+  searchParams: Promise<{ signin?: string | string[]; mode?: string | string[]; next?: string | string[]; account?: string | string[] }>;
 };
 
 // Made-up examples: where the reminder and the due date sit, in percent.
@@ -27,7 +27,7 @@ const dueMark = "inline-block h-[18px] w-[7px] rounded-mark bg-accent";
 export default async function SignInPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { signin, mode, next: asked } = await searchParams;
+  const { signin, mode, next: asked, account } = await searchParams;
   const t = await getTranslations("sign-in");
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -48,6 +48,11 @@ export default async function SignInPage({ params, searchParams }: Props) {
         <section className="rounded-lg bg-surface p-5">
           <h1 className="text-h1">{t("title")}</h1>
           <p className="mt-3">{t("intro")}</p>
+          {account === "deleted" && (
+            <p role="status" className="mt-4 font-semibold">
+              {t("deleted")}
+            </p>
+          )}
           {message && (
             <p role="alert" className="mt-4 text-small font-semibold text-warning">
               {t(`errors.${message}`)}

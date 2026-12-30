@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { reminderDays, saveProfile, signOutAll, signOutHere, zoneOptions, type SettingsClient } from "@/lib/settings/settings";
+import { confirms, deleteEverything, reminderDays, saveProfile, signOutAll, signOutHere, zoneOptions, type SettingsClient } from "@/lib/settings/settings";
 
 function fake({
   user = { id: "user-a" } as object | null,
@@ -124,6 +124,27 @@ test("sessions stay when the devices could not be removed", async () => {
 
 test("other sessions that may still be open are reported, even if this one is gone", async () => {
   expect(await signOutAll(fake({ signOutError: {} }))).toBe(false);
+});
+
+test("the typed word confirms in any case, and nothing else does", () => {
+  expect(confirms(" delete ", "DELETE")).toBe(true);
+  expect(confirms("Supprimer", "SUPPRIMER")).toBe(true);
+  expect(confirms("delet", "DELETE")).toBe(false);
+  expect(confirms("", "DELETE")).toBe(false);
+  expect(confirms(undefined, "DELETE")).toBe(false);
+});
+
+test("deleting the account removes it, then drops this device's session", async () => {
+  const client = fake();
+  expect(await deleteEverything(client)).toBe(true);
+  expect(client.rpc).toHaveBeenCalledWith("delete_account");
+  expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+});
+
+test("a failed deletion keeps the session", async () => {
+  const client = fake({ rpcError: {} });
+  expect(await deleteEverything(client)).toBe(false);
+  expect(client.auth.signOut).not.toHaveBeenCalled();
 });
 
 test("a saved time zone outside the list stays selectable, so Save does not change it", () => {

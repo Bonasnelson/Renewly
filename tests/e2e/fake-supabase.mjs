@@ -29,6 +29,12 @@ function session(user) {
 
 const publicUser = ({ id, email }) => ({ id, email, aud: "authenticated" });
 
+// A deleted account takes its sessions with it.
+function forget(user) {
+  users.delete(user.email);
+  for (const [token, owner] of sessions) if (owner === user) sessions.delete(token);
+}
+
 function answer(method, path, body, token, query) {
   const user = sessions.get(token);
   if (path === "/health") return [200, {}];
@@ -77,7 +83,7 @@ function answer(method, path, body, token, query) {
     Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
     return [204];
   }
-  return answerAccount(user, method, path) ?? answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
+  return answerAccount(user, method, path, forget) ?? answerFeed(user, method, path, body) ?? answerPush(user, method, path, body) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
 }
 
 createServer((request, response) => {

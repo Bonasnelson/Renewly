@@ -49,7 +49,7 @@ export type SettingsClient = {
       reminder_time: string;
     } & Record<`reminder_days_${ReminderSet}`, number[]>,
   ): PromiseLike<{ error: { code?: string } | null }>;
-  rpc(name: "sign_out_everywhere"): PromiseLike<{ error: object | null }>;
+  rpc(name: "sign_out_everywhere" | "delete_account"): PromiseLike<{ error: object | null }>;
 };
 
 export type SaveResult = "saved" | "failed" | "zone" | "signed-out" | `days-${ReminderSet}`;
@@ -124,4 +124,19 @@ export async function signOutAll(client: SettingsClient): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** The word typed before deleting an account, in any case. */
+export const confirms = (typed: unknown, word: string): boolean =>
+  typeof typed === "string" && typed.trim().toLocaleUpperCase() === word.toLocaleUpperCase();
+
+/** Removes the account and everything in it, then the now dead session on this device. */
+export async function deleteEverything(client: SettingsClient): Promise<boolean> {
+  try {
+    if ((await client.rpc("delete_account")).error) return false;
+  } catch {
+    return false;
+  }
+  await signOutHere(client);
+  return true;
 }

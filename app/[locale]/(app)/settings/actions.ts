@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { saveProfile, signOutAll, signOutHere, type SaveResult } from "@/lib/settings/settings";
+import { confirms, deleteEverything, saveProfile, signOutAll, signOutHere, type SaveResult } from "@/lib/settings/settings";
 import { createClient } from "@/lib/supabase/server";
 
 // Arguments come from the browser: the page's language is checked before it goes into a path.
@@ -41,4 +42,14 @@ export async function signOutEverywhere(locale: string): Promise<"failed"> {
   const client = await createClient();
   if (!client || !(await signOutAll(client))) return "failed";
   redirect(`/${known(locale)}`);
+}
+
+/** Returns only when nothing was deleted. */
+export async function deleteAccount(locale: string, typed: string): Promise<"failed"> {
+  const t = await getTranslations({ locale: known(locale), namespace: "settings.leave" });
+  // Checked here too, so no stray call deletes an account.
+  if (!confirms(typed, t("word"))) return "failed";
+  const client = await createClient();
+  if (!client || !(await deleteEverything(client))) return "failed";
+  redirect(`/${known(locale)}?account=deleted`);
 }

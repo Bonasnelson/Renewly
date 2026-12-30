@@ -115,5 +115,19 @@
     "back": "Back",
     "working": "Signing out",
     "failed": "Not every device was signed out. Try again."
+  },
+  "leave": {
+    "title": "Delete account",
+    "intro": "Removes your account and everything in it.",
+    "open": "Delete account",
+    "question": "Delete your account?",
+    "text": "Your items, dates, reminders, history and devices are removed at once. This cannot be undone. Copies in backups expire within 30 days.",
+    "export": "Download your data first",
+    "type": "Type {word} to confirm",
+    "word": "DELETE",
+    "wrong": "Type the word {word} to delete the account.",
+    "back": "Back",
+    "working": "Deleting",
+    "failed": "Your account was not deleted. Try again."
   }
 }

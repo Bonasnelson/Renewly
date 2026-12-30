@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import en from "../../messages/en/settings.json" with { type: "json" };
+import signInText from "../../messages/en/sign-in.json" with { type: "json" };
 import { signIn, test, testUser } from "./helpers";
 
 const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -52,4 +53,27 @@ test("signing out everywhere ends the other device's session too", async ({ page
   // Signed out: back on the front page, which keeps where to return to.
   await expect(otherPage).toHaveURL(/\/en\?next=%2Fen%2Fsettings$/);
   await other.close();
+});
+
+test("the account is deleted only after the word is typed", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "leave"));
+  await page.goto("/en/settings");
+  const dialog = page.getByRole("dialog");
+  const confirm = dialog.getByRole("button", { name: en.leave.open });
+  await page.getByRole("button", { name: en.leave.open }).click();
+  await clean(page);
+
+  await confirm.click();
+  await expect(dialog.getByRole("alert")).toHaveText(en.leave.wrong.replace("{word}", en.leave.word));
+  await expect(page).toHaveURL(/\/en\/settings$/);
+
+  const [file] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("link", { name: en.leave.export }).click()]);
+  expect(file.suggestedFilename()).toBe("renewly-data.json");
+
+  await dialog.getByLabel(en.leave.type.replace("{word}", en.leave.word)).fill("delete");
+  await confirm.click();
+  await expect(page).toHaveURL(/\/en\?account=deleted$/);
+  await expect(page.getByText(signInText.deleted)).toBeVisible();
+  await page.goto("/en/settings");
+  await expect(page).toHaveURL(/\/en\?next=%2Fen%2Fsettings$/);
 });
