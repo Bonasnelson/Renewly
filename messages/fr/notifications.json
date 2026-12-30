@@ -6,6 +6,7 @@
   "kinds": {
     "reminder": "Rappel : {name}",
     "due_today": "Échéance aujourd’hui : {name}",
-    "overdue": "En retard : {name}"
+    "overdue": "En retard : {name}",
+    "price_rise": "Prix en hausse : {name}"
   }
 }

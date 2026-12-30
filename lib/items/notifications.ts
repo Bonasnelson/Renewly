@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type Notification = {
   id: string;
   item_id: string;
-  kind: "reminder" | "due_today" | "overdue";
+  kind: "reminder" | "due_today" | "overdue" | "price_rise";
   created_at: string;
   read_at: string | null;
   name: string;
