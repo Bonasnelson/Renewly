@@ -50,7 +50,7 @@ export function ReminderRules({ locale, rules, runs, currency }: Props) {
       rule.cost_over !== null && t("over", { amount: format.number(rule.cost_over, { style: "currency", currency: rule.currency! }) }),
     ].filter(Boolean);
     const when = t("when", { days: rule.days_before });
-    return `${which.join(" · ") || t("every")}: ${rule.repeat_daily ? t("repeats", { when }) : when}`;
+    return t("sentence", { which: which.join(" · ") || t("every"), when: rule.repeat_daily ? t("repeats", { when }) : when });
   };
   const plain = { due_type: null, cost_over: null, currency: null, repeat_daily: false };
   const offered = suggestedRules.filter(
