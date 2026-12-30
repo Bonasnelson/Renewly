@@ -1,13 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import calendar from "../../messages/en/calendar.json" with { type: "json" };
 import dashboard from "../../messages/en/dashboard.json" with { type: "json" };
 import messages from "../../messages/en/import.json" with { type: "json" };
 import items from "../../messages/en/items.json" with { type: "json" };
 import settings from "../../messages/en/settings.json" with { type: "json" };
-import { signIn, test, testUser } from "./helpers";
-
-const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+import { clean, signIn, test, testUser } from "./helpers";
 
 test("own categories and fields are used on an item, and deleted", async ({ page, context }, info) => {
   await signIn(context, await testUser(info, "cards"));

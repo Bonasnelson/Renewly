@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import analytics from "../../messages/en/analytics.json" with { type: "json" };
 import items from "../../messages/en/items.json" with { type: "json" };
-import { signIn, test, testUser } from "./helpers";
+import { clean, signIn, test, testUser } from "./helpers";
 
 test("a price change shows with its percent, and a payment can be recorded and removed", async ({ page, context }, info) => {
   await signIn(context, await testUser(info, "items"));
@@ -35,13 +34,12 @@ test("a price change shows with its percent, and a payment can be recorded and r
   await field(items.cost).fill("12");
   await save.click();
   await expect(page.getByRole("list", { name: items.money.prices })).toContainText("$12.00 (+20%)");
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-
+  await clean(page);
 
   await page.goto("/en/analytics");
   const spent = page.getByRole("table", { name: analytics.spentTitle });
   await expect(spent.getByRole("row").filter({ hasText: "$9.50" })).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await clean(page);
 
   await page.goto(item);
   await page.getByRole("button", { name: items.money.remove }).click();

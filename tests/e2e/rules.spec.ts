@@ -1,10 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import items from "../../messages/en/items.json" with { type: "json" };
 import settings from "../../messages/en/settings.json" with { type: "json" };
-import { signIn, test, testUser } from "./helpers";
-
-const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+import { clean, signIn, test, testUser } from "./helpers";
 
 test("a rule is added from a suggestion or the form, and removed", async ({ page, context }, info) => {
   await signIn(context, await testUser(info, "items"));

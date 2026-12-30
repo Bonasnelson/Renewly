@@ -1,9 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import items from "../../messages/en/items.json" with { type: "json" };
 import en from "../../messages/en/settings.json" with { type: "json" };
 import fr from "../../messages/fr/settings.json" with { type: "json" };
-import { signIn, test, testUser } from "./helpers";
+import { clean, signIn, test, testUser } from "./helpers";
 
 /** A test browser has no push service: the subscription is made here and kept between pages. */
 const stubPush = (page: Page) =>
@@ -25,8 +24,6 @@ const stubPush = (page: Page) =>
     Notification.requestPermission = async () => "granted";
     Object.defineProperty(Notification, "permission", { get: () => "default" });
   });
-
-const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test("push is offered after a saved reminder, tested, listed, removed, and left at sign-out", async ({ page, context }, info) => {
   test.slow();

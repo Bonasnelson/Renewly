@@ -1,4 +1,5 @@
-import { test as base, expect, type BrowserContext, type TestInfo } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { baseURL, publishableKey, secretKey, supabaseUrl } from "./env";
@@ -31,6 +32,15 @@ export async function signIn(context: BrowserContext, email: string) {
   if (error) throw error;
   expect(jar.size, "session cookies").toBeGreaterThan(0);
   await context.addCookies([...jar].map(([name, value]) => ({ name, value, url: baseURL })));
+}
+
+/**
+ * No accessibility violation. After a navigation or a save, Next removes the old title a moment before
+ * the new one arrives, so wait for it: a scan in between reports a page without a title.
+ */
+export async function clean(page: Page) {
+  await expect(page).toHaveTitle(/Renewly$/);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 }
 
 /** Every test gets a stand-in for Google's script: none may leave this computer. */

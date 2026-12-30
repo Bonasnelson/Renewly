@@ -1,11 +1,8 @@
 import { readFile } from "node:fs/promises";
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import items from "../../messages/en/items.json" with { type: "json" };
 import en from "../../messages/en/settings.json" with { type: "json" };
-import { signIn, test, testUser } from "./helpers";
-
-const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+import { clean, signIn, test, testUser } from "./helpers";
 
 test("the calendar link is shown once, replaced, removed, and one item downloads", async ({ page, context, request }, info) => {
   test.slow();

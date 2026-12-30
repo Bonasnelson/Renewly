@@ -1,12 +1,9 @@
 import { readFile } from "node:fs/promises";
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { expect, type BrowserContext } from "@playwright/test";
 import en from "../../messages/en/settings.json" with { type: "json" };
 import fr from "../../messages/fr/settings.json" with { type: "json" };
 import signInText from "../../messages/en/sign-in.json" with { type: "json" };
-import { signIn, test, testUser } from "./helpers";
-
-const clean = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+import { clean, signIn, test, testUser } from "./helpers";
 
 test("the data downloads as JSON and CSV, only when signed in", async ({ page, context, request }, info) => {
   await signIn(context, await testUser(info, "account"));
