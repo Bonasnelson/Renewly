@@ -7,10 +7,12 @@ import { ItemOutcomes } from "@/components/item-outcomes";
 import { ItemReminders } from "@/components/item-reminders";
 import { ItemList } from "@/components/item-list";
 import { LoadFailed } from "@/components/item-load-failed";
+import { PushOffer } from "@/components/push-offer";
 import { button, tile } from "@/components/item-styles";
 import { daysBetween, filterQuery, parseFilters, todayIn } from "@/lib/items/items";
 import { readHistory, readItem, readProfile, suggestNextDate } from "@/lib/items/store";
 import type { Item } from "@/lib/items/store";
+import { offerPush } from "@/lib/push/devices";
 import { createClient } from "@/lib/supabase/server";
 
 /** What the database needs to suggest the date after this one. */
@@ -68,12 +70,14 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
   }
 
   const { item, reminders } = details;
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const extra = await Promise.all([
     readHistory(client, id),
     item.state === "active" && item.recurrence_unit ? suggestNextDate(client, itemDates(item)) : null,
+    publicKey && item.state === "active" && reminders.length ? offerPush(client).catch(() => false) : false,
   ]).catch(() => null);
   if (!extra) return <LoadFailed href={`/${locale}/items/${id}`} />;
-  const [events, suggested] = extra;
+  const [events, suggested, offer] = extra;
   const days = daysBetween(todayIn(profile.timezone), item.due_date);
   const date = (value: string, style: "long" | "medium") =>
     format.dateTime(new Date(value), { dateStyle: style, timeZone: "UTC" });
@@ -102,6 +106,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
       </div>
       {item.description && <p>{item.description}</p>}
       {item.notes && <p className="whitespace-pre-line">{item.notes}</p>}
+      {offer && <PushOffer publicKey={publicKey!} />}
       <ItemOutcomes
         locale={locale}
         item={item}

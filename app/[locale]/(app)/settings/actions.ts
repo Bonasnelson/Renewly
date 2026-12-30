@@ -27,8 +27,11 @@ export async function saveSettings(locale: string, data: FormData): Promise<Save
 }
 
 /** Returns only on failure. */
-export async function signOut(locale: string): Promise<"failed"> {
+export async function signOut(locale: string, pushEndpoint?: string): Promise<"failed"> {
   const client = await createClient();
+  // This device leaves. A failure does not keep anyone signed in: the browser has already unsubscribed,
+  // so the sender finds the address dead and removes it.
+  if (typeof pushEndpoint === "string") await client?.rpc("remove_push_device", { p_endpoint: pushEndpoint });
   if (!client || !(await signOutHere(client))) return "failed";
   redirect(`/${known(locale)}`);
 }

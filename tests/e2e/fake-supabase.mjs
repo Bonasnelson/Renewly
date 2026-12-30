@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { answerItems } from "./fake-items.mjs";
+import { answerPush } from "./fake-push.mjs";
 
 const users = new Map(); // by email
 const sessions = new Map(); // by access token
@@ -72,7 +73,7 @@ function answer(method, path, body, token, query) {
     Object.assign(user.profile, body, { saved_at: new Date().toISOString() });
     return [204];
   }
-  return answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
+  return answerPush(user, method, path, body) ?? answerItems(user, method, path, body, query) ?? [404, { message: `not faked: ${method} ${path}` }];
 }
 
 createServer((request, response) => {

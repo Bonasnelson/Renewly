@@ -15,6 +15,7 @@ The names are in `.env.example`. Copy it to `.env.local` for your computer (Git 
 | `NEXT_PUBLIC_SUPABASE_URL` | Address of a Supabase project | Supabase, **Connect** button, or **Settings > API Keys** | No, the browser receives it |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key, starts with `sb_publishable_` | Same place | No, the browser receives it. Database rules protect the data |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Identifies Renewly to Google | Google Cloud, **Clients** (step 3) | No, the browser receives it |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Lets a browser accept Renewly's messages; push is hidden while it is empty | The same value as the `VAPID_PUBLIC_KEY` secret (section 9 below) | No, the browser receives it |
 | `PRIVACY_CONTACT_EMAIL` | Contact address shown on the privacy page | An address you choose | No, visitors can read it |
 
 Renewly never needs the key that starts with `sb_secret_`, or the old `service_role` key. Do not copy either one anywhere.
@@ -248,7 +249,7 @@ Do this in the test project first, then in the live one. Never paste these value
 1. Run the newest files of `supabase/migrations/` in the SQL editor, in order. If `pg_cron` or `pg_net` cannot be enabled on your plan, stop and report it.
 2. Make one key pair for each project: `npx web-push@4.0.0 generate-vapid-keys`.
 3. Make one long random secret for each project, for example with `openssl rand -hex 32`.
-4. In Supabase, "Edge Functions" then "Secrets": add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` and your contact address) and `SEND_PUSH_SECRET` (the value of step 3).
+4. In Supabase, "Edge Functions" then "Secrets": add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` and your contact address) and `SEND_PUSH_SECRET` (the value of step 3). In Vercel, add the same public key as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and redeploy.
 5. Deploy the function: `npx supabase functions deploy send-push --project-ref <project ref>`.
 6. In the SQL editor, store where the job calls it and with what:
    `select vault.create_secret('https://<project ref>.supabase.co/functions/v1/send-push', 'send_push_url');`

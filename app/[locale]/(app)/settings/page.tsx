@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PushDevices } from "@/components/push-devices";
 import { SettingsForm } from "@/components/settings-form";
+import { readDevices } from "@/lib/push/devices";
 import { createClient } from "@/lib/supabase/server";
 
 type Props = {
@@ -30,10 +32,18 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const { data: profile } = await client.from("profiles").select(
     "language, timezone, theme, currency, reminder_time, reminder_days_documents, reminder_days_long, reminder_days_short",
   ).maybeSingle();
+  // Push is shown only where its key is set.
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const devices = publicKey ? await readDevices(client).catch(() => null) : null;
 
   return (
     <>
       <h1 className="mb-5 text-lead min-[701px]:text-h1">{t("title")}</h1>
+      {publicKey && profile && (
+        <div className="mb-4">
+          <PushDevices publicKey={publicKey} devices={devices} timezone={profile.timezone} />
+        </div>
+      )}
       {profile ? (
         <SettingsForm
           // A new language is a new page: the fields start from what was saved.

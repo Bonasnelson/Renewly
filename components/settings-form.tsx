@@ -13,6 +13,7 @@ import {
   type SaveResult,
   type Theme,
 } from "@/lib/settings/settings";
+import { leavePush } from "@/lib/push/browser";
 
 type Props = {
   locale: string;
@@ -81,7 +82,7 @@ export function SettingsForm({ locale, email, profile, justSaved }: Props) {
   );
   const [signOutResult, leave, leaving] = useActionState(async () => {
     try {
-      return await signOut(locale);
+      return await signOut(locale, await leavePush());
     } catch (error) {
       unstable_rethrow(error);
       return "failed" as const;
