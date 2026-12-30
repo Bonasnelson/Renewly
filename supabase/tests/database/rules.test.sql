@@ -13,7 +13,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
@@ -82,6 +82,13 @@ select lives_ok(
 select throws_ok(
   $$ select public.save_step(gen_random_uuid(), '00000000-0000-0000-0000-000000000a01', 's21') $$,
   'RN014', null, 'not twenty-one');
+select lives_ok(
+  $$ select public.save_rule(p_id => gen_random_uuid(), p_days_before => 1, p_repeat_daily => false)
+     from generate_series((select count(*) + 1 from public.automation_rules)::int, 20) n $$,
+  'twenty rules');
+select throws_ok(
+  $$ select public.save_rule(p_id => gen_random_uuid(), p_days_before => 1, p_repeat_daily => false) $$,
+  'RN013', null, 'not twenty-one rules');
 
 -- Separation
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';

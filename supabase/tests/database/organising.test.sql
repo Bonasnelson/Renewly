@@ -13,7 +13,7 @@ begin
 end $$;
 reset client_min_messages;
 
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"timezone":"America/Toronto"}'),
@@ -72,6 +72,12 @@ select lives_ok(
   'twenty categories');
 select throws_ok($$ select public.save_category(gen_random_uuid(), 'c21', 'teal', 'anchor') $$,
   'RN011', null, 'not twenty-one');
+select lives_ok(
+  $$ select public.save_field(gen_random_uuid(), 'x' || n, 'text')
+     from generate_series((select count(*) + 1 from public.field_definitions)::int, 10) n $$,
+  'ten extra fields');
+select throws_ok($$ select public.save_field(gen_random_uuid(), 'x11', 'text') $$,
+  'RN012', null, 'not eleven');
 
 -- Separation
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
