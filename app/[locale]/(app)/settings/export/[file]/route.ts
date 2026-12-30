@@ -25,6 +25,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ loca
   // Row rules limit the function to the caller's own rows.
   const { data, error } = await client.rpc("export_data");
   if (error) return new Response(null, { status: 503 });
+  // For the account log. A file is handed out even if this fails.
+  await client.rpc("note_export");
   return new Response(wanted.write(data as ExportData), {
     headers: {
       "Content-Type": wanted.type,

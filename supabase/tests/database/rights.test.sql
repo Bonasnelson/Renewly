@@ -46,6 +46,7 @@ prepare expected_table_rights as
     ('authenticated', 'public.rule_runs', 'SELECT'),
     ('authenticated', 'public.checklist_steps', 'SELECT'),
     ('authenticated', 'public.checklist_ticks', 'SELECT'),
+    ('authenticated', 'public.account_events', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
@@ -81,6 +82,7 @@ prepare expected_function_rights as
     ('authenticated', 'public.save_step(uuid, uuid, text)'),
     ('authenticated', 'public.delete_step(uuid)'),
     ('authenticated', 'public.tick_step(uuid, uuid, boolean)'),
+    ('authenticated', 'public.note_export()'),
     ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
     ('authenticated', 'public.renew_due_items()'),
     ('authenticated', 'public.snooze_reminder(uuid, date, time without time zone)'),
