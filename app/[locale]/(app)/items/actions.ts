@@ -85,10 +85,10 @@ export async function recordOutcome(
   outcome: store.Outcome,
   data?: FormData,
 ): Promise<OutcomeState> {
-  if (!["renewed", "cancelled", "no_action", "correct"].includes(outcome) || !store.isId(id) || !Number.isInteger(version)) {
+  if (!Object.hasOwn(store.outcomeCalls, outcome) || !store.isId(id) || !Number.isInteger(version)) {
     return { outcome, problem: "failed" };
   }
-  let next: { p_next_due_date: string; p_new_cost: number | null } | undefined;
+  let next: Parameters<typeof store.recordOutcome>[4];
   if (outcome === "renewed") {
     const date = String(data?.get("next_date") ?? "");
     const cost = parseCost(String(data?.get("cost") ?? ""));
@@ -96,6 +96,12 @@ export async function recordOutcome(
     if (cost === undefined) return { outcome, problem: "cost" };
     next = { p_next_due_date: date, p_new_cost: cost };
   }
+  if (outcome === "resume" || outcome === "reactivate") {
+    const date = String(data?.get("next_date") ?? "");
+    if (!isDate(date)) return { outcome, problem: "nextDate" };
+    next = { p_due_date: date };
+  }
+  if (outcome === "pending" || outcome === "withdraw") next = { p_pending: outcome === "pending" };
   const client = await signedIn(locale);
   const result = await store.recordOutcome(client, outcome, id, version, next).catch(() => ({ problem: "failed" as const }));
   revalidatePath("/[locale]/items", "layout");

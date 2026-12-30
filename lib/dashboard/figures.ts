@@ -14,7 +14,7 @@ export type FigureItem = {
   yearly_cost: number | null;
   repeats: boolean;
   auto_renew: boolean;
-  state: "active" | "ended" | "archived";
+  state: "active" | "paused" | "ended" | "archived";
   status: "overdue" | "due_soon" | "upcoming" | null;
   due_date: string | null;
   days_left: number | null;

@@ -30,14 +30,16 @@ type Props = {
   suggested: string | null;
   /** How many reminders are still to be sent for the open date. */
   pending: number;
+  /** Today for the user. The item's panel gives it, and also offers pause, resume and the like. */
+  today?: string;
 };
 
-/** The main action of an active item, Cancelled and No action needed, and the Undo bar. */
-export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
+/** The actions that move an item on, pause it, cancel it or reopen it, and the Undo bar. */
+export function ItemOutcomes({ locale, item, suggested, pending, today }: Props) {
   const t = useTranslations("items");
   const format = useFormatter();
   const [result, run, busy] = useOutcome(locale, item.id);
-  const [open, setOpen] = useState<Exclude<Outcome, "correct"> | null>(null);
+  const [open, setOpen] = useState<"renewed" | "cancelled" | "no_action" | "resume" | "reactivate" | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -50,7 +52,22 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
 
   const main = item.auto_renew ? "keep" : item.due_type === "renewal" ? "renewed" : item.due_type === "billing" ? "paid" : "replaced";
   const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "long", timeZone: "UTC" });
-  const title = open === "renewed" ? t(`outcomes.${main}`) : open && t(`outcomes.${open}`);
+  const cancelling = Boolean(item.cancel_requested_at);
+  const cancelLabel = t(cancelling ? "states.confirmCancel" : "outcomes.cancelled");
+  const reopening = open === "resume" || open === "reactivate";
+  const title =
+    open === "renewed"
+      ? t(`outcomes.${main}`)
+      : open === "cancelled"
+        ? cancelLabel
+        : reopening
+          ? t(`states.${open}`)
+          : open && t(`outcomes.${open}`);
+  const direct = (outcome: Outcome) => (
+    <button type="button" disabled={busy} className={button} onClick={() => startTransition(() => run([outcome, item.version]))}>
+      {t(`states.${outcome as "pause" | "pending" | "withdraw"}`)}
+    </button>
+  );
   const dayAfter = new Date(Date.parse(item.due_date) + 86_400_000).toISOString().slice(0, 10);
   const problem = !busy && result?.problem;
 
@@ -61,9 +78,9 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
           <button type="button" className={primary} onClick={() => setOpen("renewed")}>
             {t(`outcomes.${main}`)}
           </button>
-          {item.auto_renew ? (
+          {item.auto_renew || cancelling ? (
             <button type="button" className={button} onClick={() => setOpen("cancelled")}>
-              {t("outcomes.cancelled")}
+              {cancelLabel}
             </button>
           ) : (
             <details className="group">
@@ -78,7 +95,23 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
               </div>
             </details>
           )}
+          {today && !cancelling && (
+            <>
+              {direct("pause")}
+              {direct("pending")}
+            </>
+          )}
+          {today && cancelling && direct("withdraw")}
         </div>
+      )}
+      {today && item.state === "paused" && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={primary} onClick={() => setOpen("resume")}>{t("states.resume")}</button>
+          <button type="button" className={button} onClick={() => setOpen("cancelled")}>{cancelLabel}</button>
+        </div>
+      )}
+      {today && item.state === "ended" && (
+        <button type="button" className={`${button} self-start`} onClick={() => setOpen("reactivate")}>{t("states.reactivate")}</button>
       )}
 
       <dialog ref={dialog} aria-labelledby="outcome-title" className={dialogStyle} onClose={() => setOpen(null)}>
@@ -107,6 +140,15 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
                 {!item.recurrence_unit && <p className="text-muted">{t("outcomes.endInstead")}</p>}
               </div>
             )}
+            {reopening && (
+              <div className="mt-3 flex flex-col gap-3">
+                <p>{t(`states.${open}Body`)}</p>
+                <label className="flex flex-col gap-1">
+                  {t("outcomes.nextDate")}
+                  <input type="date" name="next_date" max="2199-12-31" defaultValue={today && item.due_date >= today && open === "resume" ? item.due_date : ""} aria-invalid={result?.problem === "nextDate" || undefined} className={dateField} />
+                </label>
+              </div>
+            )}
             {open === "cancelled" && <p className="mt-2">{t("outcomes.cancelledBody")}</p>}
             {open === "no_action" && (
               <p className="mt-2">
@@ -115,7 +157,7 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
               </p>
             )}
             <p role="alert" className="mt-2 font-semibold text-warning empty:hidden">
-              {problem && (problem === "nextDate" ? t("outcomes.chooseLater") : problem === "cost" ? t("errors.cost") : t(`errors.${problem}`))}
+              {problem && (problem === "nextDate" ? t(reopening ? "errors.due_date" : "outcomes.chooseLater") : problem === "cost" ? t("errors.cost") : t(`errors.${problem}`))}
             </p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button type="button" className={button} onClick={() => dialog.current?.close()}>
@@ -129,10 +171,10 @@ export function ItemOutcomes({ locale, item, suggested, pending }: Props) {
         )}
       </dialog>
 
-      {result?.version !== undefined && result.outcome !== "correct" && (
+      {result?.version !== undefined && (result.outcome === "renewed" || result.outcome === "cancelled" || result.outcome === "no_action") && (
         <UndoBar key={result.version} message={t(`outcomes.done.${result.outcome}`)} busy={busy} undo={() => startTransition(() => run(["correct", result.version!]))} />
       )}
-      {!open && problem && result?.outcome === "correct" && (
+      {!open && problem && ["correct", "pause", "pending", "withdraw"].includes(result!.outcome) && (
         <p role="alert" className="font-semibold text-warning">
           {t(`errors.${problem as "failed"}`)}
         </p>

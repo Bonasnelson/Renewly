@@ -17,7 +17,8 @@
     "due_soon": "Bientôt dus",
     "upcoming": "À venir",
     "ended": "Terminés",
-    "archived": "Archivés"
+    "archived": "Archivés",
+    "paused": "En pause"
   },
   "sorts": {
     "date": "Échéance",
@@ -159,7 +160,12 @@
     "archived": "Archivé",
     "restored": "Restauré",
     "wasCorrected": "(corrigé)",
-    "noCost": "aucun coût"
+    "noCost": "aucun coût",
+    "paused": "Mis en pause",
+    "resumed": "Reprise",
+    "cancel_requested": "Annulation demandée",
+    "cancel_withdrawn": "Demande d’annulation retirée",
+    "reactivated": "Rouvert, échéance le {date}"
   },
   "snooze": {
     "action": "Reporter",
@@ -193,5 +199,17 @@
   "freeTrial": "Essai gratuit",
   "freeTrialHint": "L’échéance est le dernier jour gratuit. Le montant est celui facturé ensuite.",
   "cancelBy": "Annuler au plus tard le {date}",
-  "contractEnds": "Le contrat se termine le {date}"
+  "contractEnds": "Le contrat se termine le {date}",
+  "paused": "En pause",
+  "cancelPending": "Annulation en attente",
+  "states": {
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "pending": "J’ai demandé l’annulation",
+    "withdraw": "Je n’annule plus",
+    "confirmCancel": "Confirmer l’annulation",
+    "reactivate": "Réactiver",
+    "resumeBody": "Les rappels reprennent à partir de la date choisie.",
+    "reactivateBody": "L’élément rouvre avec cette date et ses rappels reprennent."
+  }
 }

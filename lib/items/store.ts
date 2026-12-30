@@ -23,7 +23,7 @@ export type Item = {
   cancel_by: string | null;
   paused_at: string | null;
   cancel_requested_at: string | null;
-  state: "active" | "ended" | "archived";
+  state: "active" | "paused" | "ended" | "archived";
   status: "overdue" | "due_soon" | "upcoming" | null;
 };
 
@@ -68,7 +68,7 @@ export async function listItems(client: SupabaseClient, filters: Filters) {
   await renewDue(client);
   const { q, category, type, status, sort, page } = filters;
   let query = client.from("item_list").select("*", { count: "exact" });
-  if (status === "ended" || status === "archived") query = query.eq("state", status);
+  if (status === "paused" || status === "ended" || status === "archived") query = query.eq("state", status);
   else query = query.eq("state", "active");
   if (status === "overdue" || status === "due_soon" || status === "upcoming") query = query.eq("status", status);
   if (category) query = query.eq("category", category);
@@ -167,11 +167,22 @@ export async function changeItem(
   return error ? problemOf(error) : null;
 }
 
-export type Outcome = "renewed" | "cancelled" | "no_action" | "correct";
+export const outcomeCalls = {
+  renewed: "renew_item",
+  cancelled: "cancel_item",
+  no_action: "skip_item",
+  correct: "correct_last_action",
+  pause: "pause_item",
+  resume: "resume_item",
+  pending: "set_cancel_pending",
+  withdraw: "set_cancel_pending",
+  reactivate: "reactivate_item",
+};
+export type Outcome = keyof typeof outcomeCalls;
 
 export type ItemEvent = {
   id: number;
-  type: "created" | "edited" | "date_changed" | "cost_changed" | "renewed" | "cancelled" | "no_action" | "auto_renewed" | "corrected" | "archived" | "restored";
+  type: "created" | "edited" | "date_changed" | "cost_changed" | "renewed" | "cancelled" | "no_action" | "auto_renewed" | "corrected" | "archived" | "restored" | "paused" | "resumed" | "cancel_requested" | "cancel_withdrawn" | "reactivated";
   details: { due_date?: string; from?: string | number | null; to?: string | number | null; currency?: string };
   at: string;
   corrected_at: string | null;
@@ -187,17 +198,16 @@ export async function readHistory(client: SupabaseClient, id: string): Promise<I
   return data as ItemEvent[];
 }
 
-const outcomeCalls = { renewed: "renew_item", cancelled: "cancel_item", no_action: "skip_item", correct: "correct_last_action" };
-
 /** The item's new version, or why it was refused. */
 export async function recordOutcome(
   client: SupabaseClient,
   outcome: Outcome,
   id: string,
   version: number,
-  next?: { p_next_due_date: string; p_new_cost: number | null },
+  /** What the call takes besides the item and its version. */
+  extra?: Record<string, string | number | boolean | null>,
 ): Promise<{ version: number } | { problem: Problem }> {
-  const { data, error } = await client.rpc(outcomeCalls[outcome], { p_id: id, p_version: version, ...next });
+  const { data, error } = await client.rpc(outcomeCalls[outcome], { p_id: id, p_version: version, ...extra });
   return error ? { problem: problemOf(error) } : { version: data as number };
 }
 

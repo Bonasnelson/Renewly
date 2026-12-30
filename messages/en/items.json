@@ -17,7 +17,8 @@
     "due_soon": "Due soon",
     "upcoming": "Upcoming",
     "ended": "Ended",
-    "archived": "Archived"
+    "archived": "Archived",
+    "paused": "Paused"
   },
   "sorts": {
     "date": "Due date",
@@ -159,7 +160,12 @@
     "archived": "Archived",
     "restored": "Restored",
     "wasCorrected": "(corrected)",
-    "noCost": "no cost"
+    "noCost": "no cost",
+    "paused": "Paused",
+    "resumed": "Resumed",
+    "cancel_requested": "Cancellation requested",
+    "cancel_withdrawn": "Cancellation request withdrawn",
+    "reactivated": "Reopened, due {date}"
   },
   "snooze": {
     "action": "Snooze",
@@ -193,5 +199,17 @@
   "freeTrial": "Free trial",
   "freeTrialHint": "The due date is the last free day. The amount is what is charged after.",
   "cancelBy": "Cancel by {date}",
-  "contractEnds": "Contract ends {date}"
+  "contractEnds": "Contract ends {date}",
+  "paused": "Paused",
+  "cancelPending": "Cancellation pending",
+  "states": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "pending": "I asked to cancel",
+    "withdraw": "Not cancelling after all",
+    "confirmCancel": "Confirm cancelled",
+    "reactivate": "Reactivate",
+    "resumeBody": "Reminders start again from the date you choose.",
+    "reactivateBody": "The item reopens with this date and its reminders start again."
+  }
 }

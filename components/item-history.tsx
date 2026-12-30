@@ -2,14 +2,14 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { Item, ItemEvent } from "@/lib/items/store";
 import { CorrectButton } from "./item-outcomes";
 
-const outcomes = ["renewed", "cancelled", "no_action", "auto_renewed"];
+const outcomes = ["renewed", "cancelled", "no_action", "auto_renewed", "reactivated"];
 
 /** Every change, newest first. Only the latest outcome can be corrected. */
 export async function ItemHistory({ locale, item, events, timezone }: { locale: string; item: Item; events: ItemEvent[]; timezone: string }) {
   const t = await getTranslations("items");
   const format = await getFormatter();
   const latest = events.find((event) => outcomes.includes(event.type) && !event.corrected_at);
-  const correctable = latest && latest.type !== "auto_renewed" && item.state !== "archived" ? latest.id : null;
+  const correctable = latest && latest.type !== "auto_renewed" && latest.type !== "reactivated" && item.state !== "archived" ? latest.id : null;
   const day = (value: string | null | undefined) =>
     value ? format.dateTime(new Date(value), { dateStyle: "medium", timeZone: "UTC" }) : "";
   const money = (value: number | null | undefined, currency?: string) =>

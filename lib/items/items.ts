@@ -162,7 +162,7 @@ export function parseItem(data: FormData): { item?: ItemInput; errors: Field[] }
   };
 }
 
-export const statuses = ["overdue", "due_soon", "upcoming", "ended", "archived"] as const;
+export const statuses = ["overdue", "due_soon", "upcoming", "paused", "ended", "archived"] as const;
 export const sorts = ["date", "name", "cost"] as const;
 export const pageSize = 50;
 

@@ -87,6 +87,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
     item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency }),
     item.auto_renew && t("autoRenews"),
     item.free_trial && t("freeTrial"),
+    item.cancel_requested_at && t("cancelPending"),
   ].filter(Boolean);
 
   return (
@@ -119,6 +120,7 @@ async function Panel({ locale, id, back }: { locale: string; id: string; back: s
         item={item}
         suggested={suggested}
         pending={item.state === "active" ? reminders.length : 0}
+        today={todayIn(profile.timezone)}
       />
       <ItemActions key={item.version} locale={locale} id={item.id} version={item.version} name={item.name} archived={item.state === "archived"} />
       {item.state === "active" && (

@@ -23,7 +23,8 @@
     "due_soon": "Due soon",
     "upcoming": "Upcoming",
     "ended": "Ended",
-    "archived": "Archived"
+    "archived": "Archived",
+    "paused": "Paused"
   },
   "figures": "Figures",
   "active": "Active items",

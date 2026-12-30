@@ -6,7 +6,7 @@ const day = 86_400_000;
 function row(item) {
   const today = new Date().toISOString().slice(0, 10);
   const days = (Date.parse(item.due_date) - Date.parse(today)) / day;
-  const state = item.archived ? "archived" : item.ended ? "ended" : "active";
+  const state = item.archived ? "archived" : item.ended ? "ended" : item.paused_at ? "paused" : "active";
   const status = state !== "active" ? null : days < 0 ? "overdue" : days <= 30 ? "due_soon" : "upcoming";
   const cancel_by = item.notice_days == null ? null : new Date(Date.parse(item.due_date) - item.notice_days * day).toISOString().slice(0, 10);
   return { ...item, state, status, cancel_by };
@@ -153,7 +153,7 @@ export function answerItems(user, method, path, body, query) {
     }
     return [204];
   }
-  if (!["rpc/edit_item", "rpc/archive_item", "rpc/restore_item", "rpc/delete_item", "rpc/renew_item", "rpc/cancel_item", "rpc/correct_last_action"].includes(name)) return;
+  if (!["rpc/edit_item", "rpc/archive_item", "rpc/restore_item", "rpc/delete_item", "rpc/renew_item", "rpc/cancel_item", "rpc/correct_last_action", "rpc/pause_item", "rpc/resume_item", "rpc/set_cancel_pending", "rpc/reactivate_item"].includes(name)) return;
   if (!mine) return [400, { code: "P0002", message: "gone" }];
   if (mine.version !== body.p_version) return [400, { code: "RN001", message: "changed" }];
   mine.version += 1;
@@ -169,7 +169,23 @@ export function answerItems(user, method, path, body, query) {
     }
     log(mine, name === "rpc/renew_item" ? "renewed" : "cancelled", { due_date: mine.due_date });
     if (name === "rpc/renew_item") Object.assign(mine, { due_date: body.p_next_due_date, cost: body.p_new_cost ?? mine.cost });
-    else mine.ended = true;
+    else Object.assign(mine, { ended: true, paused_at: null, cancel_requested_at: null });
+  }
+  if (name === "rpc/pause_item") {
+    mine.paused_at = new Date().toISOString();
+    log(mine, "paused", {});
+  }
+  if (name === "rpc/resume_item") {
+    Object.assign(mine, { paused_at: null, due_date: body.p_due_date });
+    log(mine, "resumed", {});
+  }
+  if (name === "rpc/set_cancel_pending") {
+    mine.cancel_requested_at = body.p_pending ? new Date().toISOString() : null;
+    log(mine, body.p_pending ? "cancel_requested" : "cancel_withdrawn", {});
+  }
+  if (name === "rpc/reactivate_item") {
+    Object.assign(mine, { ended: false, due_date: body.p_due_date });
+    log(mine, "reactivated", { due_date: body.p_due_date });
   }
   if (name === "rpc/correct_last_action") {
     const last = mine.events.findLast((event) => ["renewed", "cancelled"].includes(event.type) && !event.corrected_at);

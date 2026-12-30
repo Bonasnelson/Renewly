@@ -77,6 +77,7 @@ export async function ItemList({ locale, filters, selected }: { locale: string; 
                     <span className="block text-small text-muted">
                       {t(`categories.${item.category}`)}
                       {item.state !== "active" && `, ${t(item.state).toLowerCase()}`}
+                      {item.cancel_requested_at && `, ${t("cancelPending").toLowerCase()}`}
                     </span>
                   </span>
                   <span>{item.cost !== null && format.number(item.cost, { style: "currency", currency: item.currency })}</span>

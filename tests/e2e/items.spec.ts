@@ -100,3 +100,39 @@ test("notice period, contract end and free trial are saved and shown", async ({ 
   await expect(optional(en.contractEnd)).toHaveValue(`${next}-12-31`);
   await expect(field(en.freeTrial)).toBeChecked();
 });
+
+test("an item is paused and resumed, marked for cancellation, cancelled and reopened", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "items"));
+  const next = new Date().getFullYear() + 1;
+  const field = (label: string) => page.getByLabel(label, { exact: true });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const name = `Gym ${Date.now()}`;
+
+  await page.goto("/en/items/new");
+  await field(en.name).fill(name);
+  await field(en.dueDate).fill(`${next}-03-15`);
+  await button(en.save).click();
+
+  await button(en.states.pause).click();
+  await expect(button(en.states.resume)).toBeVisible();
+  await page.goto(`/en/items?status=paused`);
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await button(en.states.resume).click();
+  await expect(field(en.outcomes.nextDate)).toHaveValue(`${next}-03-15`);
+  await button(en.outcomes.confirm).click();
+
+  await button(en.states.pending).click();
+  await expect(page.getByText(en.cancelPending).first()).toBeVisible();
+  await button(en.states.withdraw).click();
+  await button(en.states.pending).click();
+  await button(en.states.confirmCancel).click();
+  await button(en.outcomes.confirm).click();
+
+  await button(en.states.reactivate).click();
+  await button(en.outcomes.confirm).click();
+  await expect(page.getByText(en.errors.due_date)).toBeVisible();
+  await field(en.outcomes.nextDate).fill(`${next}-06-01`);
+  await button(en.outcomes.confirm).click();
+  await expect(page.getByText(`June 1, ${next}`).first()).toBeVisible();
+  await expect(button(en.states.pause)).toBeVisible();
+});
