@@ -89,6 +89,8 @@ In **both** Supabase projects, open the [Google provider](https://supabase.com/d
 
 ## 5. Variables
 
+**Do not connect Vercel's Supabase integration.** It copies secret keys into Vercel that Renewly never uses. Type the variables by hand.
+
 **On your computer:** in `.env.local`, use the **test** project's address and key.
 
 **On Vercel**, under **Settings > Environment Variables** ([reference](https://vercel.com/docs/environment-variables)):
@@ -99,7 +101,7 @@ In **both** Supabase projects, open the [Google provider](https://supabase.com/d
 | Preview | test project | same everywhere |
 | Development | test project | same everywhere |
 
-Redeploy after any change.
+Redeploy after any change. The contact address is read when the site is built, so the privacy page shows it only after a new deploy.
 
 ## 6. Who may create an account
 
@@ -109,7 +111,7 @@ Any Google account can create an account while **Allow new users to sign up** is
 
 ### Switching the hook on (task 4)
 
-The database work of task 4 creates the address list (`allowed_emails`) and the function that refuses other addresses. After it has been applied to a project:
+The file `supabase/migrations/20261229000000_sign_in_and_profiles.sql` creates the profiles, the address list (`allowed_emails`) and the function that refuses other addresses. Apply it to **each** project: open **SQL Editor**, paste the whole file and run it once. Then:
 
 1. Add your address to the list (below).
 2. Open **Authentication > Hooks** ([page](https://supabase.com/dashboard/project/_/auth/hooks)), choose **Before User Created**, type **Postgres Function**, and select the function `public.refuse_unlisted_email`. This hook is [included in the free plan](https://supabase.com/docs/guides/auth/auth-hooks).
