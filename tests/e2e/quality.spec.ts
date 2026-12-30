@@ -36,7 +36,7 @@ async function check(page: Page, path: string) {
 /** Tab reaches every control, and each one shows where the focus is. */
 async function checkKeyboard(page: Page, path: string) {
   await visit(page, path);
-  const controls = page.locator("a[href]:visible, button:enabled:visible, select:visible, input:visible");
+  const controls = page.locator("a[href]:visible, button:enabled:visible, select:visible, input:visible, summary:visible");
   const count = await controls.count();
   await controls.evaluateAll((all) => all.forEach((control, i) => control.setAttribute("data-control", String(i))));
   const reached = new Set<string>();
@@ -57,6 +57,7 @@ async function checkKeyboard(page: Page, path: string) {
 }
 
 test("public screens: accessibility and width", async ({ page }) => {
+  test.slow(); // Seven pages in two themes, and the landing page is long.
   for (const path of open) await check(page, path);
 });
 

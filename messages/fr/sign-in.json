@@ -35,5 +35,96 @@
     },
     "facts": "Gratuit, en français et en anglais. Vous saisissez vos dates vous-même : aucune connexion bancaire et aucune lecture de vos courriels. Renewly n’annule et ne paie rien à votre place."
   },
-  "deleted": "Votre compte et ses données ont été supprimés."
+  "deleted": "Votre compte et ses données ont été supprimés.",
+  "nav": {
+    "label": "Sur cette page",
+    "features": "Fonctions",
+    "how": "Comment ça marche",
+    "questions": "Questions",
+    "signIn": "Se connecter"
+  },
+  "preview": {
+    "note": "Un exemple",
+    "toast": "Assurance habitation",
+    "toastBody": "Renouvellement dans 30 jours. Le prix vous convient-il toujours ?"
+  },
+  "strip": "Ce que vous pouvez suivre",
+  "stats": {
+    "price": {
+      "figure": "0 $",
+      "label": "Gratuit"
+    },
+    "bank": {
+      "figure": "0",
+      "label": "Connexion bancaire"
+    },
+    "languages": {
+      "figure": "FR · EN",
+      "label": "En français et en anglais"
+    },
+    "ahead": {
+      "figure": "12",
+      "label": "Mois de coûts à venir"
+    }
+  },
+  "features": {
+    "title": "Toutes vos échéances au même endroit",
+    "reminders": {
+      "title": "Des rappels aux jours choisis",
+      "body": "Décidez combien de temps d’avance vous voulez pour chaque échéance. Déplacez un rappel sans déplacer l’échéance, et enregistrez des séries de rappels à réutiliser."
+    },
+    "calendar": {
+      "title": "Un calendrier à réorganiser",
+      "body": "Glissez un rappel vers un autre jour, ou suivez vos échéances dans votre propre application de calendrier grâce à un lien privé."
+    },
+    "costs": {
+      "title": "Voyez venir les dépenses",
+      "body": "Ce qui arrive à échéance, des 30 prochains jours aux 12 prochains mois, selon les coûts que vous inscrivez."
+    },
+    "savings": {
+      "title": "Essayez avant de changer",
+      "body": "Ce que vous économiseriez en annulant ou en changeant, ce qui fait double emploi, et le dernier jour pour agir."
+    },
+    "import": {
+      "title": "Commencez en quelques minutes",
+      "body": "Importez une liste d’un tableur ou d’un fichier de calendrier, ou cochez une liste toute prête pour un déménagement ou une nouvelle voiture."
+    },
+    "offline": {
+      "title": "Installez-le comme une application",
+      "body": "Si vous le souhaitez, votre appareil garde une copie de votre liste, lisible sans connexion."
+    }
+  },
+  "limits": "Vous gardez la main",
+  "faq": {
+    "title": "Questions",
+    "free": {
+      "q": "Est-ce vraiment gratuit ?",
+      "a": "Oui. Aucun forfait payant, aucune publicité et aucun pistage."
+    },
+    "bank": {
+      "q": "Se connecte-t-il à ma banque ou lit-il mes courriels ?",
+      "a": "Non. Vous saisissez vos échéances, ou vous les importez d’un fichier de votre choix."
+    },
+    "cancel": {
+      "q": "Renewly peut-il annuler ou payer à ma place ?",
+      "a": "Non. Il vous prévient à temps. Vous agissez, vous notez votre décision, et la prochaine date est fixée."
+    },
+    "google": {
+      "q": "Pourquoi se connecter avec Google ?",
+      "a": "Renewly ne garde aucun mot de passe. Si vous perdez votre compte Google, Renewly ne pourra pas vous redonner l’accès : téléchargez vos données de temps à autre."
+    },
+    "data": {
+      "q": "Où sont mes données, et puis-je les supprimer ?",
+      "a": "Elles sont conservées au Canada. Dans les paramètres, vous pouvez les télécharger, ou supprimer votre compte et tout ce qu’il contient."
+    }
+  },
+  "cta": {
+    "title": "Inscrivez votre première échéance",
+    "body": "Un nom et une date suffisent. Le reste peut attendre.",
+    "button": "Commencer gratuitement"
+  },
+  "footer": {
+    "label": "Pied de page",
+    "privacy": "Politique de confidentialité"
+  }
 }

@@ -35,5 +35,96 @@
     },
     "facts": "Free, in English and French. You type your own dates: no bank connection and no reading of your email. Renewly does not cancel or pay anything for you."
   },
-  "deleted": "Your account and its data were deleted."
+  "deleted": "Your account and its data were deleted.",
+  "nav": {
+    "label": "On this page",
+    "features": "Features",
+    "how": "How it works",
+    "questions": "Questions",
+    "signIn": "Sign in"
+  },
+  "preview": {
+    "note": "An example",
+    "toast": "Home insurance",
+    "toastBody": "Renews in 30 days. Still the right price?"
+  },
+  "strip": "Things you can track",
+  "stats": {
+    "price": {
+      "figure": "$0",
+      "label": "Free to use"
+    },
+    "bank": {
+      "figure": "0",
+      "label": "Bank connections"
+    },
+    "languages": {
+      "figure": "EN · FR",
+      "label": "English and French"
+    },
+    "ahead": {
+      "figure": "12",
+      "label": "Months of costs ahead"
+    }
+  },
+  "features": {
+    "title": "Everything that comes due, in one place",
+    "reminders": {
+      "title": "Reminders on the days you choose",
+      "body": "Set how far ahead you want to hear about each date. Move a reminder without moving the due date, and save sets of reminders to use again."
+    },
+    "calendar": {
+      "title": "A calendar you can rearrange",
+      "body": "Drag a reminder to another day, or follow your dates in your own calendar app through a private link."
+    },
+    "costs": {
+      "title": "See the money coming",
+      "body": "What falls due from the next 30 days to the next 12 months, from the costs you type."
+    },
+    "savings": {
+      "title": "Try a change before you make it",
+      "body": "What you would save by cancelling or switching, which things overlap, and the last day to act."
+    },
+    "import": {
+      "title": "Start in minutes",
+      "body": "Bring a list from a spreadsheet or a calendar file, or tick a ready list for a move or a new car."
+    },
+    "offline": {
+      "title": "Install it like an app",
+      "body": "If you choose, your device keeps a copy of your list that you can read without a connection."
+    }
+  },
+  "limits": "You stay in charge",
+  "faq": {
+    "title": "Questions",
+    "free": {
+      "q": "Is it really free?",
+      "a": "Yes. There are no paid plans, no advertising and no tracking."
+    },
+    "bank": {
+      "q": "Does it connect to my bank or read my email?",
+      "a": "No. You type your own dates, or import them from a file you choose."
+    },
+    "cancel": {
+      "q": "Can Renewly cancel or pay for me?",
+      "a": "No. It reminds you in time. You act, record what you did, and the next date is set."
+    },
+    "google": {
+      "q": "Why do I sign in with Google?",
+      "a": "Renewly keeps no password of its own. If you lose your Google account, Renewly cannot give you access again, so download your data from time to time."
+    },
+    "data": {
+      "q": "Where is my data, and can I remove it?",
+      "a": "It is stored in Canada. In Settings you can download it, or delete your account and everything in it."
+    }
+  },
+  "cta": {
+    "title": "Put your first date in today",
+    "body": "It takes a name and a date. The rest can wait.",
+    "button": "Start free"
+  },
+  "footer": {
+    "label": "Footer",
+    "privacy": "Privacy policy"
+  }
 }

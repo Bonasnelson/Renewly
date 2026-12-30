@@ -94,6 +94,9 @@ Tiles and dialogs 18px, fields 14px, buttons 22px, chart bars and calendar days 
 - Touch targets 44px; parts of a chart at least 24px.
 - Message bar at the bottom: what happened, with Undo for 10 seconds; it pauses while focused or hovered.
 
+## Public landing page
+Its own rules (owner's request, 2026-12-30; record: `docs/design/landing.md`): a display size of 40 to 76px and section titles of 28 to 44px, two green blocks (hero and closing call), a slow gradient inside them, and scroll motion. Colours, font, marks and radii stay. None of this applies inside the app.
+
 ## Do's and Don'ts
 - Do put the action next to the warning. Do write the name beside the mark.
 - Don't use a second green block, pills as decoration, icon chips on every tile, equal-sized tiles, gradients, glows, or capitals with wide spacing.
