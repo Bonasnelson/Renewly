@@ -80,3 +80,30 @@
 - Alternatives: assume it does not apply; exclude Quebec, which defeats much of the purpose of French.
 - Consequences: a short privacy impact assessment at Gate 4, and a published title and contact address for the person responsible.
 - Evidence: `docs/discovery/research.md`
+
+## 10. Rules and user separation live in the database
+
+- Date: 2026-12-29. Status: Accepted
+- Context: the database can be reached from the internet with a public key, and one mistake in a page must not expose or break data.
+- Decision: separation between users, limits and actions on several rows are enforced in Postgres. The website holds no key that bypasses them.
+- Alternatives: rules in the website only, which is quicker to write but leaves the database open; a separate API server, one more thing to run.
+- Consequences: more SQL and database tests. The rules move with the data to any Postgres host.
+- Evidence: `docs/architecture/technical-architecture.md`
+
+## 11. Invited people only until launch
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: the site is on the internet from phase 1, before export, deletion and a tested restore exist.
+- Decision: only addresses on a list can create an account until launch. A restore is tested at the end of phase 2, before any real data. The add form is shown to 3 to 5 people before phase 1.
+- Alternatives: open from the start; keep everything on the owner's computer, which would not test Google sign-in or push.
+- Consequences: testers must be added by hand. The phase order is unchanged.
+- Evidence: `docs/planning/implementation-roadmap.md`
+
+## 12. Items that renew by themselves are never overdue
+
+- Date: 2026-12-29. Status: Accepted by the user
+- Context: a subscription continues when nobody acts, so "overdue" is wrong, and a reminder after the due date would concern a period already paid.
+- Decision: they move to their next date the day after the due date. No reminder or snooze is allowed past the due date. Undecided dates are left out of the main measure, and their number is shown. Future repeats appear in the app's calendar as expected dates, not in the calendar feed.
+- Alternatives: treat them like other items, which fills the dashboard with false alarms.
+- Consequences: one rule more in reminders, the calendar and Analytics.
+- Evidence: `docs/requirements/PRD.md`
