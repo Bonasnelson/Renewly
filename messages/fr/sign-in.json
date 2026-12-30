@@ -18,5 +18,21 @@
     "phonePlan": "Forfait mobile",
     "dueKey": "Échéance, fixe",
     "reminderKey": "Rappel, déplaçable"
+  },
+  "how": {
+    "title": "Comment ça marche",
+    "add": {
+      "title": "Ajoutez une échéance",
+      "body": "Inscrivez le nom, la date et la fréquence. Ajoutez le coût si vous le souhaitez."
+    },
+    "remind": {
+      "title": "Soyez prévenu à temps",
+      "body": "Choisissez combien de jours d’avance vous voulez. Un passeport demande plus de préavis qu’un forfait mobile."
+    },
+    "decide": {
+      "title": "Notez votre décision",
+      "body": "Renouvelé, ou abandonné ? Notez-le, et la prochaine date est fixée pour vous."
+    },
+    "facts": "Gratuit, en français et en anglais. Vous saisissez vos dates vous-même : aucune connexion bancaire et aucune lecture de vos courriels. Renewly n’annule et ne paie rien à votre place."
   }
 }

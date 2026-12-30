@@ -18,5 +18,21 @@
     "phonePlan": "Phone plan",
     "dueKey": "Due date, fixed",
     "reminderKey": "Reminder, movable"
+  },
+  "how": {
+    "title": "How it works",
+    "add": {
+      "title": "Add a date",
+      "body": "Type the name, the date and how often it repeats. Add the cost if you want to."
+    },
+    "remind": {
+      "title": "Get reminded in time",
+      "body": "Choose how many days ahead you want to hear about it. A passport needs more notice than a phone plan."
+    },
+    "decide": {
+      "title": "Say what you did",
+      "body": "Renewed it, or decided to drop it? Record it, and the next date is set for you."
+    },
+    "facts": "Free, in English and French. You type your own dates: no bank connection and no reading of your email. Renewly does not cancel or pay anything for you."
   }
 }

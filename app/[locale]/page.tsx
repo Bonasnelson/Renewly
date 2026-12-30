@@ -19,6 +19,8 @@ const examples = [
   ["phonePlan", 8, 30],
 ] as const;
 
+const steps = ["add", "remind", "decide"] as const;
+
 const reminderMark = "inline-block size-3.5 rounded-full border-[3px] border-accent bg-surface";
 const dueMark = "inline-block h-[18px] w-[7px] rounded-mark bg-accent";
 
@@ -101,6 +103,18 @@ export default async function SignInPage({ params, searchParams }: Props) {
               {t("example.reminderKey")}
             </span>
           </p>
+        </section>
+        <section className="rounded-lg bg-surface p-5 min-[700px]:col-span-2">
+          <h2 className="text-h2">{t("how.title")}</h2>
+          <ol className="mt-3 grid gap-4 min-[700px]:grid-cols-3">
+            {steps.map((step) => (
+              <li key={step} className="border-t border-border pt-3">
+                <h3 className="font-semibold">{t(`how.${step}.title`)}</h3>
+                <p className="mt-1 text-muted">{t(`how.${step}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-small text-muted">{t("how.facts")}</p>
         </section>
       </main>
     </div>
