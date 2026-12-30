@@ -100,7 +100,7 @@ export function GoogleSignIn({ clientId, locale, mode, next }: Props) {
         </p>
       )}
       {busy && !offline && <p role="status">{t("busy")}</p>}
-      <div ref={button} className="min-h-11 w-full" hidden={busy || offline} />
+      <div ref={button} className="min-h-11 w-full scheme-light" hidden={busy || offline} />
       <form ref={form} method="post" action="/auth/google" hidden>
         <input ref={token} type="hidden" name="credential" />
       </form>
