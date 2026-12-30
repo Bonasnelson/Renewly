@@ -1,0 +1,29 @@
+{
+  "title": "Privacy policy",
+  "version": "First version. Renewly is for people aged 14 and over.",
+  "back": "Back to sign-in",
+  "who": {
+    "title": "Who is responsible",
+    "body": "[Title], [contact address]. To be filled in before the page goes online."
+  },
+  "what": {
+    "title": "What we collect",
+    "body": "Your name, email and account number from Google, and your language, time zone and theme. Google also sends a picture address, which we do not use. The services that host Renewly record your internet address and browser for security, for a short time."
+  },
+  "why": {
+    "title": "Why",
+    "body": "To recognize your account and show Renewly the way you set it. No advertising and no tracking."
+  },
+  "where": {
+    "title": "Where it goes",
+    "body": "Stored in Canada by Supabase. Pages are served from Montreal by Vercel. Both are US companies. Google handles sign-in outside Quebec."
+  },
+  "rights": {
+    "title": "How long, and your rights",
+    "body": "Kept until you ask for deletion. To see, correct or delete your data, write to the address above. The owner of Renewly can technically read what is stored."
+  },
+  "google": {
+    "title": "Your Google account",
+    "body": "If you lose it, Renewly cannot give you access again."
+  }
+}

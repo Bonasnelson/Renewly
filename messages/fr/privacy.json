@@ -1,0 +1,29 @@
+{
+  "title": "Politique de confidentialité",
+  "version": "Première version. Renewly s’adresse aux personnes de 14 ans et plus.",
+  "back": "Retour à la connexion",
+  "who": {
+    "title": "Responsable",
+    "body": "[Titre], [adresse de contact]. À compléter avant la mise en ligne."
+  },
+  "what": {
+    "title": "Ce que nous recueillons",
+    "body": "Votre nom, votre courriel et votre numéro de compte Google, ainsi que votre langue, votre fuseau horaire et votre thème. Google transmet aussi l’adresse d’une image, que nous n’utilisons pas. Les hébergeurs de Renewly consignent brièvement votre adresse Internet et votre navigateur pour la sécurité."
+  },
+  "why": {
+    "title": "Pourquoi",
+    "body": "Pour reconnaître votre compte et afficher Renewly selon vos réglages. Aucune publicité, aucun suivi."
+  },
+  "where": {
+    "title": "Où vont les données",
+    "body": "Conservées au Canada par Supabase. Pages servies de Montréal par Vercel. Ces deux entreprises sont américaines. Google gère la connexion hors Québec."
+  },
+  "rights": {
+    "title": "Durée et vos droits",
+    "body": "Conservées jusqu’à votre demande de suppression. Pour consulter, corriger ou supprimer vos données, écrivez à l’adresse ci-dessus. Le propriétaire de Renewly peut techniquement lire les données."
+  },
+  "google": {
+    "title": "Votre compte Google",
+    "body": "Si vous le perdez, Renewly ne pourra pas vous redonner accès."
+  }
+}

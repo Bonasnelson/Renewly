@@ -1,0 +1,23 @@
+{
+  "title": "Soyez prévenu avant l’échéance",
+  "intro": "Abonnements, assurances, garanties et documents au même endroit, avec des rappels aux jours choisis.",
+  "notice": "Pour les personnes de 14 ans et plus. En vous connectant, vous acceptez la <policy>politique de confidentialité</policy>.",
+  "busy": "Connexion en cours",
+  "retry": "Réessayer",
+  "notSetUp": "La connexion n’est pas encore configurée.",
+  "done": "Connexion réussie : {email}.",
+  "errors": {
+    "closed": "La connexion n’a pas abouti. Réessayez.",
+    "offline": "Aucune connexion. Vérifiez-la, puis réessayez.",
+    "stale": "Cette page est restée ouverte trop longtemps. Réessayez.",
+    "listed": "Renewly n’est pas encore ouvert. Aucun compte n’a été créé."
+  },
+  "example": {
+    "title": "Chaque échéance, et quand vous serez prévenu",
+    "homeInsurance": "Assurance habitation",
+    "passport": "Passeport",
+    "phonePlan": "Forfait mobile",
+    "dueKey": "Échéance, fixe",
+    "reminderKey": "Rappel, déplaçable"
+  }
+}

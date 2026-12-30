@@ -1,0 +1,23 @@
+{
+  "title": "Know before a date passes",
+  "intro": "Subscriptions, insurance, warranties and documents in one place, with reminders on the days you choose.",
+  "notice": "For people aged 14 and over. By signing in you accept the <policy>privacy policy</policy>.",
+  "busy": "Signing in",
+  "retry": "Try again",
+  "notSetUp": "Sign-in is not set up yet.",
+  "done": "Signed in as {email}.",
+  "errors": {
+    "closed": "Sign-in did not finish. Try again.",
+    "offline": "No connection. Check it, then try again.",
+    "stale": "This page was open too long. Try again.",
+    "listed": "Renewly is not open yet. No account was created."
+  },
+  "example": {
+    "title": "Each date, and when you will hear about it",
+    "homeInsurance": "Home insurance",
+    "passport": "Passport",
+    "phonePlan": "Phone plan",
+    "dueKey": "Due date, fixed",
+    "reminderKey": "Reminder, movable"
+  }
+}

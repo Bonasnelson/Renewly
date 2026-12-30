@@ -34,3 +34,9 @@ Thumbs.db
 *.log
 .tmp/
 tmp/
+
+# Next.js
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
