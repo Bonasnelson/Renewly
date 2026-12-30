@@ -18,7 +18,7 @@ test("a signed-in visitor returns to the asked page, never outside Renewly", asy
 
   for (const outside of ["//example.org", "https://example.org/en/items", "/en/items/../../.."]) {
     await page.goto(`/en?next=${encodeURIComponent(outside)}`);
-    await expect(page).toHaveURL(/^http:\/\/localhost:3126\/(en|fr)\/items$/);
+    await expect(page).toHaveURL(/^http:\/\/localhost:3126\/(en|fr)\/dashboard$/);
   }
 });
 

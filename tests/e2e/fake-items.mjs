@@ -57,6 +57,32 @@ export function answerItems(user, method, path, body, query) {
     return [200, page, { "content-range": `${range}/${found.length}` }];
   }
 
+  // Enough of figures() and kept_up() for the screens; the sums and dates are the database's own tests.
+  if (name === "rpc/figures") {
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = items.map(row).sort((a, b) => a.due_date.localeCompare(b.due_date));
+    const yearly = { day: 365, week: 365 / 7, month: 12, year: 1 };
+    return [200, {
+      today,
+      items: rows.map((item) => ({
+        id: item.id, name: item.name, category: item.category, due_type: item.due_type, currency: item.currency ?? "CAD",
+        cost: item.cost, state: item.state, status: item.status, due_date: item.due_date,
+        yearly_cost: item.cost === null || !item.recurrence_unit ? null : (item.cost * yearly[item.recurrence_unit]) / item.recurrence_interval,
+        repeats: Boolean(item.recurrence_unit), auto_renew: Boolean(item.auto_renew),
+        days_left: (Date.parse(item.due_date) - Date.parse(today)) / day,
+        pending_reminders: item.reminders.length, cancelled: false,
+      })),
+      dates: rows
+        .filter((item) => item.state === "active" && item.due_date >= today)
+        .map((item) => ({ item_id: item.id, date: item.due_date, cost: item.cost, currency: item.currency ?? "CAD", expected: false, kept: false })),
+    }];
+  }
+  if (name === "rpc/kept_up") return [200, []];
+  if (name === "item_events" && !query.has("item_id")) {
+    const events = items.flatMap((item) => item.events.map((event) => ({ ...event, item_id: item.id })));
+    return [200, events.sort((a, b) => b.at.localeCompare(a.at)).slice(0, Number(query.get("limit") ?? events.length))];
+  }
+
   if (name === "rpc/calendar_entries") {
     const entries = items
       .filter((item) => !item.archived)
@@ -64,6 +90,7 @@ export function answerItems(user, method, path, body, query) {
         const common = { item_id: item.id, name: item.name, category: item.category };
         return [
           { ...common, kind: "due", on_date: item.due_date, reminder_id: null },
+          ...(item.kept ?? []).map((on_date) => ({ ...common, kind: "due", on_date, reminder_id: null, kept: true })),
           ...item.reminders.map((reminder) => ({ ...common, kind: "reminder", on_date: reminder.remind_on, reminder_id: reminder.id })),
         ];
       })
@@ -125,7 +152,11 @@ export function answerItems(user, method, path, body, query) {
   if (name === "rpc/restore_item") mine.archived = false;
   if (name === "rpc/delete_item") items.splice(items.indexOf(mine), 1);
   if (name === "rpc/renew_item" || name === "rpc/cancel_item") {
-    mine.before = { due_date: mine.due_date, ended: mine.ended };
+    mine.before = { due_date: mine.due_date, ended: mine.ended, kept: mine.kept ?? [] };
+    // A self-renewing date kept before it passed stays in the calendar until it does.
+    if (name === "rpc/renew_item" && mine.auto_renew && mine.due_date >= new Date().toISOString().slice(0, 10)) {
+      mine.kept = [...(mine.kept ?? []), mine.due_date];
+    }
     log(mine, name === "rpc/renew_item" ? "renewed" : "cancelled", { due_date: mine.due_date });
     if (name === "rpc/renew_item") Object.assign(mine, { due_date: body.p_next_due_date, cost: body.p_new_cost ?? mine.cost });
     else mine.ended = true;

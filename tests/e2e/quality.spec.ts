@@ -4,7 +4,7 @@ import { signIn, test, testUser } from "./helpers";
 
 // Every screen, in both languages. A new screen joins the list.
 const open = ["/en", "/fr", "/en?signin=listed", "/en/privacy", "/fr/privacy"];
-const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/calendar", "/fr/calendar", "/en/settings", "/fr/settings", "/en/notifications", "/fr/notifications"];
+const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/calendar", "/fr/calendar", "/en/settings", "/fr/settings", "/en/notifications", "/fr/notifications", "/en/dashboard", "/fr/dashboard", "/en/analytics", "/fr/analytics"];
 
 async function visit(page: Page, path: string) {
   await page.goto(path);
@@ -76,7 +76,7 @@ test("signed-in screens: accessibility, width and keyboard", async ({ page, cont
   await page.getByRole("button", { name: "Save item" }).click();
   await expect(page).toHaveURL(/\/en\/items\/[0-9a-f-]{36}$/);
   const item = new URL(page.url()).pathname;
-  for (const path of ["/en/items", item, `${item}/edit`, item.replace("/en/", "/fr/")]) {
+  for (const path of ["/en/items", item, `${item}/edit`, item.replace("/en/", "/fr/"), "/en/dashboard", "/fr/dashboard?list=active", "/en/analytics", "/fr/analytics"]) {
     await check(page, path);
     await checkKeyboard(page, path);
   }

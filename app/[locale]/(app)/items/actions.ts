@@ -99,6 +99,7 @@ export async function recordOutcome(
   const client = await signedIn(locale);
   const result = await store.recordOutcome(client, outcome, id, version, next).catch(() => ({ problem: "failed" as const }));
   revalidatePath("/[locale]/items", "layout");
+  revalidatePath("/[locale]/dashboard", "page");
   return { outcome, ...result };
 }
 

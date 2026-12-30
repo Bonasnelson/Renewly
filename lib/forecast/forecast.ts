@@ -1,7 +1,8 @@
 // Amounts due ahead, worked out from what figures() returns. One currency at a time.
 
 export type ForecastItem = { id: string; currency: string; cost: number | null; status: string | null };
-export type ForecastDate = { item_id: string; date: string };
+/** A date may carry its own amount: one kept before it passed is charged at what it cost then. */
+export type ForecastDate = { item_id: string; date: string; cost?: number | null; currency?: string };
 
 /** Same day of a later month, or its last day when the month is shorter. */
 export function addMonths(day: string, months: number) {
@@ -22,16 +23,17 @@ export function forecast(
   // This month and the twelve after it, empty ones included.
   const months = new Map(Array.from({ length: 13 }, (_, i) => [addMonths(`${today.slice(0, 7)}-01`, i).slice(0, 7), 0]));
   const unknown = new Set<string>();
-  const counted = new Map(items.filter((i) => i.currency === currency && i.status !== "overdue").map((i) => [i.id, i]));
+  const counted = new Map(items.filter((i) => i.status !== "overdue").map((i) => [i.id, i]));
 
-  for (const { item_id, date } of dates) {
+  for (const { item_id, date, ...own } of dates) {
     const item = counted.get(item_id);
-    if (!item || date < today || date > ends.months12) continue;
-    if (item.cost === null) {
+    if (!item || date < today || date > ends.months12 || (own.currency ?? item.currency) !== currency) continue;
+    const cost = own.cost === undefined ? item.cost : own.cost;
+    if (cost === null) {
       unknown.add(item_id);
       continue;
     }
-    const cents = Math.round(item.cost * 100);
+    const cents = Math.round(cost * 100);
     for (const key of Object.keys(totals) as (keyof typeof totals)[]) if (date <= ends[key]) totals[key] += cents;
     const month = date.slice(0, 7);
     months.set(month, (months.get(month) ?? 0) + cents);

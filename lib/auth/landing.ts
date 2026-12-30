@@ -11,7 +11,7 @@ const FALLBACK_ZONE = "America/Toronto";
 
 /** Until the first save, the profile's language is only the database's default. */
 export const homePath = (profile: Profile | null, locale: string) =>
-  `/${profile?.saved_at ? profile.language : locale}/items`;
+  `/${profile?.saved_at ? profile.language : locale}/dashboard`;
 
 /** Where to go after sign-in. On the first one, the profile gets the browser's language and timezone. */
 export async function landingPath(store: ProfileStore, visit: Visit): Promise<string> {

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { isPrivate, returnPath } from "@/lib/auth/return-path";
 
-test.each(["/en/items", "/fr/settings", "/en/items/42", "/fr/items?view=all"])(
+test.each(["/en/items", "/fr/settings", "/en/items/42", "/fr/items?view=all", "/en/dashboard?list=overdue", "/fr/analytics"])(
   "%s is a place to come back to",
   (path) => expect(returnPath(path)).toBe(path),
 );
