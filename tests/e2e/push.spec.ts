@@ -69,7 +69,7 @@ test("push is offered after a saved reminder, tested, listed, removed, and left 
   await dialog.getByRole("button", { name: push.confirm }).click();
   await dialog.getByRole("button", { name: push.arrived }).click();
   await expect(device).toContainText(push.namesHidden);
-  await page.getByRole("button", { name: en.signOut }).click();
+  await page.getByRole("button", { name: en.signOut, exact: true }).click();
   await expect(page).toHaveURL("/en");
   await signIn(context, user);
   await page.goto("/en/settings");

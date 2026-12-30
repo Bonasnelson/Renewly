@@ -49,7 +49,7 @@ test("after sign out, Back shows no private page", async ({ page, context }, inf
   await page.goto("/en/items");
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByText(email)).toBeVisible();
-  await page.getByRole("button", { name: en.signOut }).click();
+  await page.getByRole("button", { name: en.signOut, exact: true }).click();
   await expect(page).toHaveURL("/en");
 
   await page.goBack();
