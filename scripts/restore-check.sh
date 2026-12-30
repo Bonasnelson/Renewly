@@ -24,7 +24,8 @@ by_user="auth.identities public.profiles public.items public.occurrences public.
   public.reminders public.item_events public.notifications public.deletions public.reminder_sets
   public.price_changes public.payments public.user_categories public.field_definitions
   public.field_values public.automation_rules public.rule_runs public.checklist_steps
-  public.checklist_ticks public.account_events private.changes"
+  public.checklist_ticks public.account_events public.documents public.document_events
+  private.changes"
 
 # Counts the rows, leaving out those of one account when its id and address are given.
 count() {

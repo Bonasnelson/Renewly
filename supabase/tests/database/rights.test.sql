@@ -47,6 +47,8 @@ prepare expected_table_rights as
     ('authenticated', 'public.checklist_steps', 'SELECT'),
     ('authenticated', 'public.checklist_ticks', 'SELECT'),
     ('authenticated', 'public.account_events', 'SELECT'),
+    ('authenticated', 'public.documents', 'SELECT'),
+    ('authenticated', 'public.document_events', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
@@ -102,6 +104,13 @@ prepare expected_function_rights as
     ('authenticated', 'public.delete_account()'),
     ('authenticated', 'public.sign_out_everywhere()'),
     ('authenticated', 'public.export_data()'),
+    ('authenticated', 'public.reserve_document(uuid, text, text, integer)'),
+    ('authenticated', 'public.document_stored(uuid)'),
+    ('authenticated', 'public.delete_document(uuid)'),
+    ('authenticated', 'public.note_document_download(uuid)'),
+    ('service_role', 'public.sweep_documents()'),
+    ('anon', 'public.storage_full()'),
+    ('authenticated', 'public.storage_full()'),
     ('service_role', 'public.on_time_share(date, date)'),
     ('anon', 'public.read_feed(text)'),
     ('authenticated', 'public.read_feed(text)'),

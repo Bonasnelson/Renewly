@@ -285,7 +285,8 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
      ('20270109000000_risk_categories_fields', to_regclass('public.user_categories') is not null),
      ('20270110000000_rules_and_checklists', to_regclass('public.automation_rules') is not null),
      ('20270111000000_account_activity', to_regclass('public.account_events') is not null),
-     ('20270112000000_dashboard_card_names', exists (select from pg_constraint where conname = 'profiles_dashboard_cards_check' and strpos(pg_get_constraintdef(oid), 'A-Z') > 0))
+     ('20270112000000_dashboard_card_names', exists (select from pg_constraint where conname = 'profiles_dashboard_cards_check' and strpos(pg_get_constraintdef(oid), 'A-Z') > 0)),
+     ('20270113000000_attachments', to_regclass('public.documents') is not null)
    ) as markers (file, ran)
    order by file;
    ```
@@ -308,13 +309,21 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
    | `20270110` | Rules and checklists | New tables; replaces part of the reminder job |
    | `20270111` | Account activity, one new scheduled job | Adds triggers on sign-ins, calendar links and push devices |
    | `20270112` | Widens the check on the dashboard card names | Locks profiles for a moment. Changes no row |
+   | `20270113` | Attached files: a private storage bucket, two tables, two new scheduled jobs | New tables only. Changes no row |
 
    No file deletes a row, a table or a column. Value checks and functions that are dropped are created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
 
 4. **Check** in the SQL editor:
-   - `select jobname from cron.job where jobname like 'renewly-%';` lists four jobs, among them `renewly-intro-prices` and `renewly-forget-account-events`.
+   - `select jobname from cron.job where jobname like 'renewly-%';` lists six jobs, among them `renewly-intro-prices`, `renewly-forget-account-events` and `renewly-sweep-documents`.
    - `select (select count(*) from public.items where cost is not null), (select count(distinct item_id) from public.price_changes);` gives the same number twice, if run right after step 3.
 5. **Push function.** `npx supabase functions deploy send-push --project-ref <project ref>`. Its texts changed, and it now sends one message for several reminders.
 6. **App.** Release the code (section 7). Then `https://<your site>/api/health` answers `{"status":"ok"}`, an item can be added and edited, a test message from Settings reaches your phone, and **Settings > Account activity** shows your next sign-in.
+
+7. **Attached files.** Step 3 runs `20270113` and step 5 gives the push function its daily clean-up of files, which needs the two vault secrets of section 9, step 6. Before anyone uses it, check on the live project, with a made-up file:
+   - the headers Supabase sends with a stored file (open its download link and look at them in the browser's developer tools);
+   - that the bucket refuses a file over 4 MB and a file of another type;
+   - that a download link stops working after 60 seconds.
+
+   `https://<your site>/api/health` then also shows `"storage":"ok"`, or `"full"` when the space for files is used up. Stored files are **not** in the backups of section 8: after a restore they are shown as missing.
 
 None of this has been tried on a real project.

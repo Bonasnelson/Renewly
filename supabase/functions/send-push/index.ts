@@ -2,6 +2,7 @@
 // 4.0.0 has no default export: a default import stops the function from starting.
 import { generateRequestDetails } from "npm:web-push@4.0.0";
 import { sameSecret, sendAll, type Delivery } from "./send.ts";
+import { sweepDocuments } from "./sweep.ts";
 
 Deno.serve(async (request) => {
   const given = request.headers.get("x-send-push-secret");
@@ -24,6 +25,13 @@ Deno.serve(async (request) => {
     const text = await response.text();
     return text ? JSON.parse(text) : null;
   };
+
+  // The daily job asks for this: no reminders are sent on such a call.
+  const asked = await request.json().catch(() => null);
+  if (asked?.sweep === true) {
+    const swept = await sweepDocuments(rpc, fetch, Deno.env.get("SUPABASE_URL")!, { apikey: key, ...auth });
+    return Response.json({ swept });
+  }
 
   const vapidDetails = {
     subject: Deno.env.get("VAPID_SUBJECT")!,
