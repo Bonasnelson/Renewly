@@ -55,6 +55,8 @@ prepare expected_function_rights as
     ('authenticated', 'public.resume_item(uuid, integer, date)'),
     ('authenticated', 'public.set_cancel_pending(uuid, integer, boolean)'),
     ('authenticated', 'public.reactivate_item(uuid, integer, date)'),
+    ('authenticated', 'public.import_items(jsonb)'),
+    ('authenticated', 'public.bulk_change(text, jsonb, jsonb)'),
     ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
     ('authenticated', 'public.renew_due_items()'),
     ('authenticated', 'public.snooze_reminder(uuid, date, time without time zone)'),
