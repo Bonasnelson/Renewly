@@ -47,8 +47,8 @@ async function checkKeyboard(page: Page, path: string) {
     }),
   );
   const reached = new Set<string>();
-  // A date field takes a press for each of its parts and one for its calendar button.
-  const inside = 3 * (await page.locator("input[type=date]:visible").count());
+  // A date or time field takes a press for each of its parts and one for its picker button.
+  const inside = 3 * (await page.locator("input[type=date]:visible, input[type=time]:visible").count());
   for (let press = 0; press < count + inside + 3; press++) {
     await page.keyboard.press("Tab");
     const focused = await page.evaluate(() => {
