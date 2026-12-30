@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import common from "../../messages/fr/common.json" with { type: "json" };
 import { signIn, test, testUser } from "./helpers";
 
 // Every screen, in both languages. A new screen joins the list.
-const open = ["/en", "/fr", "/en?signin=listed", "/en/privacy", "/fr/privacy"];
-const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/calendar", "/fr/calendar", "/en/settings", "/fr/settings", "/en/notifications", "/fr/notifications", "/en/dashboard", "/fr/dashboard", "/en/analytics", "/fr/analytics", "/en/onboarding", "/fr/onboarding"];
+const open = ["/en", "/fr", "/en?signin=listed", "/en/privacy", "/fr/privacy", "/en/no-such-page", "/fr/no-such-page"];
+const closed = ["/en/items", "/fr/items", "/en/items/new", "/fr/items/new", "/en/calendar", "/fr/calendar", "/en/settings", "/fr/settings", "/en/notifications", "/fr/notifications", "/en/dashboard", "/fr/dashboard", "/en/analytics", "/fr/analytics", "/en/onboarding", "/fr/onboarding", "/en/calendar/timeline", "/fr/calendar/timeline", "/en/items/import", "/fr/items/import", "/en/items/templates", "/fr/items/templates", "/en/settings/rules", "/fr/settings/rules", "/en/settings/categories", "/fr/settings/categories"];
 
 async function visit(page: Page, path: string) {
   await page.goto(path);
@@ -74,7 +75,7 @@ test("public screens: keyboard", async ({ page }) => {
 });
 
 test("signed-in screens: accessibility, width and keyboard", async ({ page, context }, info) => {
-  test.setTimeout(150_000); // Many screens, each in two themes.
+  test.setTimeout(300_000); // Many screens, each in two themes.
   await signIn(context, await testUser(info, "screens"));
   for (const path of closed) {
     await check(page, path);
@@ -91,6 +92,13 @@ test("signed-in screens: accessibility, width and keyboard", async ({ page, cont
     await check(page, path);
     await checkKeyboard(page, path);
   }
+});
+
+test("an unknown address says so, in the reader's language", async ({ page, context }, info) => {
+  await signIn(context, await testUser(info, "fail"));
+  await page.goto("/fr/no-such-page");
+  await expect(page.getByRole("heading", { level: 1, name: common.missing.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: common.missing.home })).toHaveAttribute("href", "/fr");
 });
 
 test("installs with its name and icons", async ({ page, request }) => {

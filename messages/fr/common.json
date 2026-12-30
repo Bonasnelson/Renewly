@@ -10,5 +10,10 @@
     "analytics": "Analyses",
     "settings": "Paramètres"
   },
-  "offline": "Vous êtes hors ligne. Rien ne peut être enregistré."
+  "offline": "Vous êtes hors ligne. Rien ne peut être enregistré.",
+  "missing": {
+    "title": "Page introuvable",
+    "body": "Cette adresse ne mène nulle part. Elle est peut-être mal saisie, ou la page a été supprimée.",
+    "home": "Aller à Renewly"
+  }
 }

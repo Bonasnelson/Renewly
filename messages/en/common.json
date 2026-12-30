@@ -10,5 +10,10 @@
     "analytics": "Analytics",
     "settings": "Settings"
   },
-  "offline": "You are offline. Nothing can be saved."
+  "offline": "You are offline. Nothing can be saved.",
+  "missing": {
+    "title": "Page not found",
+    "body": "This address leads nowhere. It may be mistyped, or the page was removed.",
+    "home": "Go to Renewly"
+  }
 }
