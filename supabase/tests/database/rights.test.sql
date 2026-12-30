@@ -39,6 +39,9 @@ prepare expected_table_rights as
     ('authenticated', 'public.reminder_sets', 'SELECT'),
     ('authenticated', 'public.price_changes', 'SELECT'),
     ('authenticated', 'public.payments', 'SELECT'),
+    ('authenticated', 'public.user_categories', 'SELECT'),
+    ('authenticated', 'public.field_definitions', 'SELECT'),
+    ('authenticated', 'public.field_values', 'SELECT'),
     ('supabase_auth_admin', 'public.allowed_emails', 'SELECT');
 
 prepare expected_function_rights as
@@ -64,6 +67,11 @@ prepare expected_function_rights as
     ('authenticated', 'public.delete_reminder_set(uuid)'),
     ('authenticated', 'public.record_payment(uuid, numeric, date)'),
     ('authenticated', 'public.remove_payment(uuid)'),
+    ('authenticated', 'public.save_category(uuid, text, text, text)'),
+    ('authenticated', 'public.delete_category(uuid)'),
+    ('authenticated', 'public.save_field(uuid, text, text)'),
+    ('authenticated', 'public.delete_field(uuid)'),
+    ('authenticated', 'public.save_dashboard_cards(text[])'),
     ('authenticated', 'public.suggest_next_date(date, text, integer, integer)'),
     ('authenticated', 'public.renew_due_items()'),
     ('authenticated', 'public.snooze_reminder(uuid, date, time without time zone)'),
