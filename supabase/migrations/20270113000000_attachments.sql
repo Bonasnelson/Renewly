@@ -77,17 +77,18 @@ as $$
   select private.stored_bytes() >= 734003200
 $$;
 
+-- "caller", not "owner", where storage.objects is read: that table has an "owner" column.
 create function public.reserve_document(p_item_id uuid, p_name text, p_type text, p_size integer)
 returns uuid
 language plpgsql security definer
 set search_path = ''
 as $$
 declare
-  owner uuid := private.begin_change();
+  caller uuid := private.begin_change();
   made uuid;
   waiting bigint;
 begin
-  if not exists (select 1 from public.items i where i.id = p_item_id and i.user_id = owner) then
+  if not exists (select 1 from public.items i where i.id = p_item_id and i.user_id = caller) then
     raise exception 'no such item' using errcode = 'P0002';
   end if;
   if p_name is null or btrim(p_name) = '' or char_length(p_name) > 120
@@ -97,9 +98,9 @@ begin
   end if;
   -- A file that lost its row takes a place until the sweep: deleting rows, or their item, would
   -- otherwise let one account fill the storage.
-  if (select count(*) from public.documents d where d.user_id = owner)
+  if (select count(*) from public.documents d where d.user_id = caller)
     + (select count(*) from storage.objects o
-      where o.bucket_id = 'documents' and o.name like owner::text || '/%'
+      where o.bucket_id = 'documents' and o.name like caller::text || '/%'
         and not exists (select 1 from public.documents d
           where o.name = d.user_id::text || '/' || d.id::text)) >= 10 then
     raise exception 'already 10 files' using errcode = 'RN015';
@@ -113,7 +114,7 @@ begin
     raise exception 'storage is full' using errcode = 'RN016';
   end if;
   insert into public.documents (user_id, item_id, name, type, size)
-  values (owner, p_item_id, p_name, p_type, p_size)
+  values (caller, p_item_id, p_name, p_type, p_size)
   returning id into made;
   return made;
 end;
@@ -125,21 +126,21 @@ language plpgsql security definer
 set search_path = ''
 as $$
 declare
-  owner uuid := private.begin_change();
+  caller uuid := private.begin_change();
   label text;
 begin
   -- The size is the file's own: a caller of the storage address could reserve less than they send.
   update public.documents d
   set stored_at = now(), size = coalesce((o.metadata ->> 'size')::integer, d.size)
   from storage.objects o
-  where d.id = p_id and d.user_id = owner and d.stored_at is null
+  where d.id = p_id and d.user_id = caller and d.stored_at is null
     and o.bucket_id = 'documents' and o.name = d.user_id::text || '/' || d.id::text
   returning d.name into label;
   if not found then
     raise exception 'no such file' using errcode = 'P0002';
   end if;
   insert into public.document_events (user_id, document_id, name, action)
-  values (owner, p_id, label, 'added');
+  values (caller, p_id, label, 'added');
 end;
 $$;
 
