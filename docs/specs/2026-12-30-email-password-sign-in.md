@@ -11,6 +11,7 @@ People without a Google account can use Renewly. Google sign-in stays. Cost stay
 | `/[locale]/sign-up` | Email, password, age and privacy notice, Google button. Then "check your email". |
 | `/[locale]/sign-in` | Email, password, Google button, "Forgot password?" |
 | `/[locale]/forgot-password` | Email. Always answers "if an account exists, we sent a link". |
+| `/[locale]/confirm` | Password and "Confirm my address", reached from the emailed link. |
 | `/[locale]/reset-password` | New password, reached from the emailed link. |
 | Landing page | Keeps the Google button, adds "Create an account" and "Sign in with email". |
 
@@ -24,7 +25,8 @@ Design and prototype: `docs/design/sign-in-up.md`, `docs/design/sign-in-up.html`
 - No screen reveals whether an address has an account. The server gives the same answer when the email limit is reached, so the limit cannot reveal it either.
 - The emailed link works on another device (token checked on the server, at `/auth/confirm`).
 - After a password reset, other sessions are signed out.
-- A second sign-up for an unconfirmed address keeps the first password in Supabase, so confirming after one drops the password and asks for a new one.
+- Confirming asks for a password and sets it, so whoever holds the mailbox chooses it, not whoever signed up first (Supabase keeps the first password of a repeated sign-up). A password that is too short is refused before the link is used. If setting it fails for another reason, the old one is replaced with a random one and the person chooses at `/reset-password`.
+- An account whose address is not confirmed is deleted 7 days after the last message sent for it.
 - Setting a password needs an emailed link used in the last 10 minutes (the signed `amr` claim of the session).
 - Answers about an address take a minimum time (3 s where mail is sent, 1 s at sign-in), so the delay does not reveal whether it has an account.
 - The `next` address is checked with the existing `returnPath`.

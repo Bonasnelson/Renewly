@@ -31,6 +31,8 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: "fake.apps.googleusercontent.com",
+        // Cloudflare's published always-pass test key; the specs stand in for its script.
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
         NEXT_PUBLIC_VAPID_PUBLIC_KEY: `B${"A".repeat(86)}`,
       },
     },

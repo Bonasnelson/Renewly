@@ -2,16 +2,17 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 // A static policy, so pages stay static: without a per-request nonce, Next needs 'unsafe-inline'.
-// The accounts.google.com/gsi entries are the ones Google sign-in asks for.
+// The accounts.google.com/gsi entries are the ones Google sign-in asks for, challenges.cloudflare.com
+// the ones the bot check (Turnstile) asks for.
 function securityHeaders(dev: boolean) {
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://accounts.google.com/gsi/client`,
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://accounts.google.com/gsi/client https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self' https://accounts.google.com/gsi/",
-    "frame-src https://accounts.google.com/gsi/",
+    "frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",
     // The full-page Google button may navigate from our page.

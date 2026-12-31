@@ -208,6 +208,14 @@ export default async function SignInPage({ params, searchParams }: Props) {
                 {t("notSetUp")}
               </p>
             )}
+            <p className="mt-3 flex flex-wrap gap-3">
+              <a href={`/${locale}/sign-up${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="btn ghost flex-auto">
+                {t("createAccount")}
+              </a>
+              <a href={`/${locale}/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="btn ghost flex-auto">
+                {t("withEmail")}
+              </a>
+            </p>
             <p className="mt-3 text-small text-muted">
               {t.rich("notice", {
                 policy: (text) => (

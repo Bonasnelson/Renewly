@@ -29,6 +29,12 @@ test("production policy allows Google sign-in and no eval", async () => {
   expect(csp.get("frame-ancestors")).toEqual(["'none'"]);
 });
 
+test("the bot check may load its script and frame, and nothing more", async () => {
+  const csp = directives((await headersFor("production")).get("Content-Security-Policy")!);
+  const turnstile = "https://challenges.cloudflare.com";
+  expect([...csp].filter(([, values]) => values.includes(turnstile)).map(([name]) => name)).toEqual(["script-src", "frame-src"]);
+});
+
 test("other headers", async () => {
   const headers = await headersFor("production");
   expect(headers.get("X-Content-Type-Options")).toBe("nosniff");

@@ -124,6 +124,13 @@ Tiles and dialogs 18px, fields 14px, buttons 22px, chart bars and calendar days 
 - **Motion:** headline rises, sections and bars follow the scroll (CSS). What loops by itself has a Pause button. With reduced motion or without scripting, everything is in place and still.
 - **Honesty:** every claim is true of the app, and made-up data is labelled as an example. No user counts or testimonials.
 
+## Signed-out screens
+Sign up, sign in, forgot password, new password and confirm, picked by the owner on 2026-12-30 (direction B, "Due card", record: `docs/design/sign-in-up.md`). They wear the landing page's look and use its `landing-*` tokens.
+
+- **One card** holds the form: 440px wide, radius 24px, a 14px flame stripe on top, shadow `0 30px 60px rgb(0 0 0 / .7)`. It rests tilted -1.5deg and is straight while a field or button in it has focus. From 900px up, two decorative cards with example dates lie behind it.
+- **Motion:** the card flips in once (360ms), the side cards are dealt once (600ms), straightening takes 260ms. An error nudges twice (240ms, 6px), a meter mark pops (200ms), the success tick draws (600ms). A spinner (700ms) turns only while waiting.
+- **Nothing loops,** so there is no Pause button here. Fields take typing from the first frame. With reduced motion everything is in place and still.
+
 ## Do's and Don'ts
 - Do put the action next to the warning. Do write the name beside the mark.
 - Don't use a second green block, pills as decoration, icon chips on every tile, equal-sized tiles, gradients, glows, or capitals with wide spacing.

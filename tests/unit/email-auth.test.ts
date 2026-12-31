@@ -4,7 +4,6 @@ import {
   confirmTarget,
   requestReset,
   setPassword,
-  signedUpTwice,
   signInWithEmail,
   signUpWithEmail,
   usedEmailLink,
@@ -177,13 +176,51 @@ describe("new password", () => {
   });
 });
 
-test.each([
-  [null, "in"],
-  [error("otp_expired", 403), "expired"],
-  [unreachable, "offline"],
-  [error("over_request_rate_limit", 429), "wait"],
-])("confirming an address: %o", async (failure, state) => {
-  expect(await confirmEmail("token", answer(failure))).toEqual({ state });
+describe("confirming an address", () => {
+  const input = { token: "a".repeat(56), password: "four plain words" };
+  const ports = (over: { verify?: ReturnType<typeof answer>; update?: ReturnType<typeof answer> } = {}) => ({
+    verify: answer(null),
+    update: answer(null),
+    ...over,
+  });
+
+  test("uses the link, then sets the password typed on the page", async () => {
+    const p = ports();
+    expect(await confirmEmail(input, p)).toEqual({ state: "in" });
+    expect(p.verify).toHaveBeenCalledWith(input.token);
+    expect(p.update.mock.calls).toEqual([["four plain words"]]);
+  });
+
+  test.each(["123456789", "é".repeat(37), ""])("%j does not use up the link", async (password) => {
+    const p = ports();
+    expect(await confirmEmail({ ...input, password }, p)).toEqual({ state: "invalid", fields: ["password"] });
+    expect(p.verify).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [error("otp_expired", 403), "expired"],
+    [unreachable, "offline"],
+    [error("over_request_rate_limit", 429), "wait"],
+  ])("a link refused with %o sets no password", async (failure, state) => {
+    const p = ports({ verify: answer(failure) });
+    expect(await confirmEmail(input, p)).toEqual({ state });
+    expect(p.update).not.toHaveBeenCalled();
+  });
+
+  test("the password it already has counts as set", async () => {
+    const p = ports({ update: answer(error("same_password", 422)) });
+    expect(await confirmEmail(input, p)).toEqual({ state: "in" });
+    expect(p.update.mock.calls).toEqual([["four plain words"]]);
+  });
+
+  test.each([error("weak_password", 422), unreachable, error("unexpected_failure", 500)])(
+    "when it cannot be set (%o), the first password stops working and one is chosen again",
+    async (failure) => {
+      const p = ports({ update: answer(failure) });
+      expect(await confirmEmail(input, p)).toEqual({ state: "choose" });
+      expect(p.update.mock.calls).toEqual([["four plain words"], [expect.stringMatching(/^[\w-]{36}$/)]]);
+    },
+  );
 });
 
 describe("the emailed link", () => {
@@ -222,30 +259,18 @@ describe("proof that the mailbox was used just now", () => {
   });
 });
 
-describe("a second sign-up for the same address", () => {
-  const created_at = "2026-12-30T12:00:00Z";
-  test.each([
-    [undefined, false],
-    ["2026-12-30T12:00:02Z", false],
-    ["2026-12-30T12:05:00Z", true],
-  ])("confirmation sent %s", (confirmation_sent_at, twice) => {
-    expect(signedUpTwice({ created_at, confirmation_sent_at })).toBe(twice);
-  });
-});
-
 /** The real actions and Supabase client, with Supabase's HTTP answers made here. */
 describe("actions", () => {
   const calls: { method: string; path: string; body: Record<string, unknown> }[] = [];
   const now = () => Math.floor(Date.now() / 1000);
   const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const user = (sent = "2026-12-30T12:00:00Z") => ({
+  const user = () => ({
     id: "00000000-0000-4000-8000-000000000000",
     aud: "authenticated",
     email: "sam@example.test",
     created_at: "2026-12-30T12:00:00Z",
-    confirmation_sent_at: sent,
   });
-  const session = (method: string, sent?: string) => ({
+  const session = (method: string) => ({
     access_token: [{ alg: "HS256", typ: "JWT" }, { sub: user().id, exp: now() + 3600, amr: [{ method, timestamp: now() }] }]
       .map(part)
       .concat("c2ln")
@@ -254,7 +279,7 @@ describe("actions", () => {
     token_type: "bearer",
     expires_in: 3600,
     expires_at: now() + 3600,
-    user: user(sent),
+    user: user(),
   });
   const form = (fields: Record<string, string>) => {
     const data = new FormData();
@@ -263,13 +288,17 @@ describe("actions", () => {
   };
   const changed = () => calls.filter((c) => c.method === "PUT").map((c) => c.body.password);
 
-  function supabaseAnswers(verified: object) {
+  function supabaseAnswers(verified: object, refuseFirstChange?: string) {
     vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
       const { pathname } = new URL(url);
       const method = init?.method ?? "GET";
       calls.push({ method, path: pathname, body: init?.body ? JSON.parse(String(init.body)) : {} });
       if (pathname.endsWith("/verify")) return Response.json(verified);
-      if (pathname.endsWith("/user")) return Response.json(user());
+      if (pathname.endsWith("/user")) {
+        if (refuseFirstChange && changed().length === 1)
+          return Response.json({ code: 422, error_code: refuseFirstChange, msg: "no" }, { status: 422 });
+        return Response.json(user());
+      }
       if (pathname.endsWith("/logout")) return new Response(null, { status: 204 });
       if (pathname.endsWith("/profiles")) return Response.json([{ language: "en", saved_at: "2026-12-30T12:00:00Z" }]);
       if (pathname.endsWith("/token"))
@@ -291,16 +320,24 @@ describe("actions", () => {
 
   const redirectTo = (path: string) => expect.objectContaining({ digest: expect.stringContaining(`;${path};`) });
 
-  test("confirming a first sign-up keeps the password", async () => {
+  const confirm = (password: string) => confirmAction(null, form({ token_hash: "t", password }));
+
+  test("confirming sets the password typed on the page", async () => {
     supabaseAnswers(session("otp"));
-    await expect(confirmAction(null, form({ token_hash: "t" }))).rejects.toEqual(redirectTo("/en/dashboard"));
-    expect(changed()).toEqual([]);
+    await expect(confirm("four plain words")).rejects.toEqual(redirectTo("/en/dashboard"));
+    expect(changed()).toEqual(["four plain words"]);
   });
 
-  test("confirming after a second sign-up drops the password and asks for a new one", async () => {
-    supabaseAnswers(session("otp", "2026-12-30T12:05:00Z"));
-    await expect(confirmAction(null, form({ token_hash: "t" }))).rejects.toEqual(redirectTo("/en/reset-password"));
-    expect(changed()).toEqual([expect.stringMatching(/^[\w-]{36}$/)]);
+  test("a short password on the confirm page leaves the link unused", async () => {
+    supabaseAnswers(session("otp"));
+    expect(await confirm("short")).toEqual({ state: "invalid", fields: ["password"] });
+    expect(calls).toEqual([]);
+  });
+
+  test("a password Supabase refuses after confirming is chosen on the reset page", async () => {
+    supabaseAnswers(session("otp"), "weak_password");
+    await expect(confirm("four plain words")).rejects.toEqual(redirectTo("/en/reset-password"));
+    expect(changed()).toEqual(["four plain words", expect.stringMatching(/^[\w-]{36}$/)]);
   });
 
   test("a password session cannot set a new password, whatever cookie it carries", async () => {

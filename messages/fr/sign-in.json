@@ -1,4 +1,6 @@
 {
+  "createAccount": "Créer un compte",
+  "withEmail": "Se connecter par courriel",
   "title": "Ne payez pas pour une date oubliée.",
   "intro": "Renouvellements, expirations et essais gratuits. Renewly vous prévient pendant qu’il est encore temps de décider.",
   "notice": "Pour les personnes de 14 ans et plus. En vous connectant, vous acceptez la <policy>politique de confidentialité</policy>.",

@@ -29,13 +29,6 @@ function shared(error: AuthError): EmailState | null {
 export const steady = async <T>(ms: number, work: Promise<T>): Promise<T> =>
   (await Promise.all([work, new Promise((done) => setTimeout(done, ms))]))[0];
 
-/**
- * True when the confirmation was sent again: someone signed up a second time, and Supabase kept the first
- * password. Confirming proves who owns the address, not who chose that password.
- */
-export const signedUpTwice = (user: { created_at: string; confirmation_sent_at?: string }) =>
-  Date.parse(user.confirmation_sent_at ?? user.created_at) - Date.parse(user.created_at) > 30_000;
-
 /** True when this session began with an emailed link in the last ten minutes. Supabase signs the claim. */
 export function usedEmailLink(amr: unknown, now = Date.now() / 1000): boolean {
   return Array.isArray(amr) && amr.some((entry) => entry?.method === "otp" && now - entry.timestamp < 600);
@@ -80,13 +73,28 @@ export async function requestReset(
   return (error && shared(error)) || { state: "sent" };
 }
 
+/**
+ * Confirming proves who owns the address, not who chose the password given at sign-up (Supabase keeps
+ * the first one), so the person who confirms sets it. "choose": it could not be set and is asked again.
+ */
 export async function confirmEmail(
-  token: string,
-  verify: (token: string) => Promise<AuthError | null>,
-): Promise<EmailState> {
-  const error = await verify(token);
-  if (!error) return { state: "in" };
-  return shared(error) ?? { state: "expired" };
+  { token, password }: { token: string; password: string },
+  ports: {
+    verify(token: string): Promise<AuthError | null>;
+    update(password: string): Promise<AuthError | null>;
+  },
+): Promise<EmailState | { state: "choose" }> {
+  // Checked first, so a refused password does not use up the link.
+  if (!isNewPassword(password)) return invalid("password");
+
+  const error = await ports.verify(token);
+  if (error) return shared(error) ?? { state: "expired" };
+
+  const refused = await ports.update(password);
+  if (!refused || refused.code === "same_password") return { state: "in" };
+  // Nobody can tell whose the first password is, so it stops working.
+  await ports.update(crypto.randomUUID());
+  return { state: "choose" };
 }
 
 export async function setPassword(

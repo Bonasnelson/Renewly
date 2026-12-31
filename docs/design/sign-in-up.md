@@ -1,5 +1,5 @@
 # Design: sign up and sign in with email
-Cycle: feature. Status: draft, waiting for the owner to pick a direction. Follows `docs/specs/2026-12-30-email-password-sign-in.md`. Prototype: `sign-in-up-v2.html`. The first prototype, `sign-in-up.html`, is kept for reference: the owner asked for more creative screens with animation.
+Cycle: feature. Status: the owner picked direction B (Due card) on 2026-12-30; built. The landing page stays as it is, plus two links under the Google button. `DESIGN.md` records the result and wins where they differ. Follows `docs/specs/2026-12-30-email-password-sign-in.md`. Prototype: `sign-in-up-v2.html`. The first prototype, `sign-in-up.html`, is kept for reference: the owner asked for more creative screens with animation.
 
 ## Audit
 Reuse: the Bold night tokens, type and motion ideas of the landing page (`app/[locale]/landing.css`); the Google button and its error states; `returnPath`; the landing notice text. Missing: a password field with Show, a layout for signed-out forms, texts in `messages/<language>/auth.json`.
@@ -78,4 +78,4 @@ The form moves into place but never fades or locks, and no animation adds a wait
 | C | line fill 500 ms, dot pulse twice, 600 ms each |
 
 ## Checked
-Static file in Edge; results are added below.
+The static prototype in Edge at 390 and 1440 px, all three directions, English and French, every screen and every answer: no overflow and no blocked control in the last run. Contrast of the B card was computed: 4.5:1 or more for text, 4.85:1 for field borders. The glows and the watermark are copied from the live landing page.

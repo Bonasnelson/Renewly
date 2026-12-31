@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { answerAccount } from "./fake-account.mjs";
+import { answerAuth } from "./fake-auth.mjs";
 import { answerFeed } from "./fake-feed.mjs";
 import { answerItems } from "./fake-items.mjs";
 import { answerCustom } from "./fake-custom.mjs";
@@ -17,10 +18,10 @@ const objects = new Map(); // attached files, by <user>/<document>
 
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
-function session(user) {
+function session(user, claims = {}) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
   // HS256: the client then asks /auth/v1/user instead of checking the signature itself.
-  const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: user.id, exp, jti: randomUUID() })}.${"s".repeat(43)}`;
+  const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: user.id, exp, jti: randomUUID(), ...claims })}.${"s".repeat(43)}`;
   sessions.set(token, user);
   return {
     access_token: token,
@@ -55,7 +56,12 @@ function answer(method, path, body, token, query) {
     users.set(created.email, created);
     return [200, publicUser(created)];
   }
+  const auth = answerAuth({ users, session, publicUser }, user, method, path, body);
+  if (auth) return auth;
   if (path === "/auth/v1/token") {
+    if (body.gotrue_meta_security?.captcha_token === "made-up-bad-answer") {
+      return [400, { error_code: "captcha_failed", msg: "refused" }];
+    }
     const found = users.get(body.email);
     if (found && found.password === body.password) return [200, session(found)];
     // A Google token lands here too and is always refused.
@@ -67,7 +73,9 @@ function answer(method, path, body, token, query) {
   if (path === "/auth/v1/logout") {
     // The library's default scope is global: every session of this user ends.
     if (query.get("scope") === "global") for (const [one, owner] of sessions) if (owner === user) sessions.delete(one);
-    sessions.delete(token);
+    if (query.get("scope") === "others") {
+      for (const [one, owner] of sessions) if (owner === user && one !== token) sessions.delete(one);
+    } else sessions.delete(token);
     return [204];
   }
   if (path === "/rest/v1/profiles") {

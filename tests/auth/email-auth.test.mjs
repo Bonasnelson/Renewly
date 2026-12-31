@@ -100,14 +100,28 @@ test("a second sign-up keeps the first password and moves confirmation_sent_at",
   assert.equal(createdAfter, created);
   assert.ok(sentAfter - sent >= 1, `confirmation_sent_at moved by ${sentAfter - sent} s`);
 
-  // confirmAction compares the two times on the user that the verified link returns.
+  // The first password still works after confirming: why the confirm page asks for one.
+  assert.ifError(
+    (await browser().auth.verifyOtp({ type: "email", token_hash: emailed("confirmation_token", email) })).error,
+  );
+  assert.equal(await signInCode(email, second), "invalid_credentials");
+  assert.equal(await signInCode(email, first), "in");
+});
+
+test("the confirm page's password replaces the one set at sign-up", async () => {
+  const email = listed("confirm");
+  assert.ifError((await browser().auth.signUp({ email, password: first })).error);
+
   const client = browser();
   const { data, error } = await client.auth.verifyOtp({ type: "email", token_hash: emailed("confirmation_token", email) });
   assert.ifError(error);
-  assert.ok(Date.parse(data.user.confirmation_sent_at) - Date.parse(data.user.created_at) >= 1000);
   await otp(client, data.session);
-  assert.equal(await signInCode(email, second), "invalid_credentials");
-  assert.equal(await signInCode(email, first), "in");
+  // As confirmAction does. The same password is refused, which the app counts as success.
+  assert.equal((await client.auth.updateUser({ password: first })).error?.code, "same_password");
+  assert.ifError((await client.auth.updateUser({ password: second })).error);
+
+  assert.equal(await signInCode(email, first), "invalid_credentials");
+  assert.equal(await signInCode(email, second), "in");
 });
 
 test("a reset link gives an otp session, and the other sessions end", async () => {

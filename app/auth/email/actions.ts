@@ -5,7 +5,6 @@ import {
   confirmEmail,
   requestReset,
   setPassword,
-  signedUpTwice,
   signInWithEmail,
   signUpWithEmail,
   steady,
@@ -89,19 +88,21 @@ export async function forgotPasswordAction(_: EmailState | null, form: FormData)
 export async function confirmAction(_: EmailState | null, form: FormData): Promise<EmailState> {
   const supabase = await createClient();
   if (!supabase) return { state: "failed" };
-  let twice = false;
-  const result = await confirmEmail(text(form, "token_hash"), async (token_hash) => {
-    const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash });
-    twice = !error && data.user !== null && signedUpTwice(data.user);
-    return report("confirm", error);
-  });
-  if (result.state !== "in") return result;
-  if (twice) {
-    // Nobody can tell whose password it is, so it stops working and this person chooses one.
-    report("drop-password", (await supabase.auth.updateUser({ password: crypto.randomUUID() })).error);
-    redirect(`/${language(text(form, "locale"))}/reset-password`);
-  }
-  return land(supabase, form);
+  const result = await confirmEmail(
+    { token: text(form, "token_hash"), password: text(form, "password") },
+    {
+      async verify(token_hash) {
+        const { error } = await supabase.auth.verifyOtp({ type: "email", token_hash });
+        return report("confirm", error);
+      },
+      async update(password) {
+        const { error } = await supabase.auth.updateUser({ password });
+        return report("confirm-password", error);
+      },
+    },
+  );
+  if (result.state === "choose") redirect(`/${language(text(form, "locale"))}/reset-password`);
+  return result.state === "in" ? land(supabase, form) : result;
 }
 
 export async function resetPasswordAction(_: EmailState | null, form: FormData): Promise<EmailState> {

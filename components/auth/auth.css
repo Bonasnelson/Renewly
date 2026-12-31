@@ -1,0 +1,59 @@
+/* The signed-out screens (docs/design/sign-in-up.md, direction B). Tokens come from landing.css. */
+.landing.auth { position: relative; min-height: 100dvh; overflow: clip; padding-bottom: 48px; background: var(--color-background); color: var(--color-text); }
+/* Nothing here moves by itself, so there is nothing to pause. `html` outranks landing.css whichever loads last. */
+html .landing.auth :is(.glows, .lines, .watermark, .btn) { animation: none; }
+.auth .top { position: relative; }
+.auth .deck { position: relative; display: grid; grid-template-columns: minmax(0, 440px); justify-content: center; padding: 24px 24px 0; perspective: 1400px; }
+.auth .panel { position: relative; z-index: 1; overflow: hidden; padding: 0 24px 24px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 24px; background: var(--color-surface); box-shadow: 0 30px 60px rgb(0 0 0 / 0.7); rotate: -1.5deg; }
+.auth .panel:focus-within { rotate: 0deg; }
+.auth .panel::before { display: block; height: 14px; margin: 0 -24px 24px; background: var(--flame); content: ""; }
+.auth .side { position: absolute; display: flex; width: 200px; height: 290px; flex-direction: column; justify-content: space-between; padding: 22px; border-radius: 20px; font-size: 24px; font-weight: 900; line-height: 1.1; box-shadow: 0 30px 60px rgb(0 0 0 / 0.7); }
+.auth .side.one { top: 90px; left: calc(50% - 370px); rotate: -12deg; background: var(--flame); color: var(--on-accent); }
+.auth .side.two { top: 130px; left: calc(50% + 170px); rotate: 11deg; background: var(--cream); color: var(--ink); align-items: flex-end; text-align: right; }
+.auth .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.landing.auth h1 { font-size: clamp(34px, 5vw, 56px); }
+.landing.auth h1:focus { outline: none; }
+.landing.auth h1 i { color: var(--color-accent); font-family: var(--font-italic), serif; font-size: 1.14em; font-weight: 400; letter-spacing: 0; }
+.auth :is(.lead, .hint) { color: var(--color-muted); }
+.auth .hint { font-size: 14px; }
+.auth :is(.hint, .links) a, .auth .alert a { text-decoration: underline; }
+.auth .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.auth .field label { font-size: 14px; font-weight: 700; }
+.auth .box { display: flex; border: 1px solid var(--color-control); border-radius: 8px; background: var(--color-background); }
+.auth .box:focus-within { border-color: var(--color-accent); }
+.auth .box:has([aria-invalid="true"]) { border-color: var(--color-warning); }
+.auth .box input { min-width: 0; min-height: 48px; flex: 1; padding: 0 14px; border-radius: 8px; background: none; }
+.auth .box input::-ms-reveal { display: none; }
+.auth .box button { min-width: 44px; padding: 0 12px; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.auth .meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.auth .meter i { height: 8px; border-radius: 2px; background: rgb(255 255 255 / 0.14); }
+.auth .meter i.on { background: var(--color-accent); }
+.auth .error { color: var(--color-warning); font-size: 14px; font-weight: 700; }
+.auth .alert { padding: 12px 14px; border: 1px solid var(--color-warning); border-radius: 8px; color: var(--color-warning); font-size: 14px; font-weight: 700; }
+.auth .or { display: flex; max-width: none; align-items: center; gap: 12px; color: var(--color-muted); font-size: 14px; }
+.auth .or::before, .auth .or::after { height: 1px; flex: 1; background: var(--color-border); content: ""; }
+.auth .turnstile { min-height: 65px; }
+.auth .btn { gap: 10px; cursor: pointer; }
+.auth .btn[aria-disabled="true"] { cursor: progress; }
+.auth .spin { width: 18px; height: 18px; border: 3px solid rgb(22 6 0 / 0.35); border-top-color: var(--on-accent); border-radius: 50%; }
+.auth .links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; font-size: 14px; }
+.auth :is(.links a, .links button, .back a) { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; text-decoration: underline; cursor: pointer; }
+.auth .tick { width: 72px; height: 72px; fill: none; stroke: var(--color-accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 200; }
+.auth .back { position: relative; max-width: none; margin-top: 24px; font-size: 14px; text-align: center; }
+@media (max-width: 899px) { .auth .side { display: none; } }
+
+/* Motion: without it every state looks and reads the same. Fields take typing from the first frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth .panel { transition: rotate 260ms var(--ease-standard); animation: auth-flip 360ms var(--ease-standard); }
+  .auth .side { animation: auth-deal 600ms var(--ease-standard) backwards; }
+  .auth .alert, .auth .error { animation: auth-nudge 240ms var(--ease-standard) 2; }
+  .auth .meter i.on { animation: auth-pop 200ms var(--ease-standard); }
+  .auth .tick { animation: auth-draw 600ms var(--ease-standard) backwards; }
+  .auth .spin { animation: auth-turn 700ms linear infinite; } /* only while waiting for the answer */
+}
+@keyframes auth-flip { from { transform: rotateY(-50deg); } }
+@keyframes auth-deal { from { opacity: 0; rotate: 0deg; translate: 0 60px; } }
+@keyframes auth-nudge { 50% { translate: 6px 0; } }
+@keyframes auth-pop { from { scale: 1 2; } }
+@keyframes auth-draw { from { stroke-dashoffset: 200; } }
+@keyframes auth-turn { to { rotate: 360deg; } }
