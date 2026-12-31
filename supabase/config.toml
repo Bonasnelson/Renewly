@@ -29,6 +29,11 @@ sign_in_sign_ups = 1000
 enable_signup = true
 enable_confirmations = true
 
+# Phone sign-up is unused. Left at the default it confirms by itself, and then a second sign-up for a
+# confirmed address says so, which the hosted projects do not.
+[auth.sms]
+enable_confirmations = true
+
 [auth.email.template.confirmation]
 subject = "Renewly: confirm your address · confirmez votre adresse"
 content_path = "./supabase/templates/confirmation.html"
