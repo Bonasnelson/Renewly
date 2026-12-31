@@ -33,7 +33,7 @@
   },
   "keep": {
     "title": "Durée de conservation",
-    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Une copie que vous choisissez de garder sur votre appareil reste dans ce navigateur jusqu’à ce que vous la désactiviez ou vous déconnectiez. Les notifications, l’activité du compte et le relevé de ce que vos règles ont fait sont supprimés après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau. Un compte dont l’adresse n’est jamais confirmée reste en place jusqu’à ce que vous nous demandiez de le supprimer, à l’adresse ci-dessus."
+    "body": "Vos données sont conservées jusqu’à la suppression de votre compte. Une copie que vous choisissez de garder sur votre appareil reste dans ce navigateur jusqu’à ce que vous la désactiviez ou vous déconnectiez. Les notifications, l’activité du compte et le relevé de ce que vos règles ont fait sont supprimés après 12 mois, les traces techniques des messages et des erreurs après 30 jours. La suppression du compte efface immédiatement le compte et son contenu ; les sauvegardes expirent dans un délai de 30 jours. Un numéro aléatoire du compte supprimé est conservé 60 jours, pour qu’une sauvegarde restaurée le supprime de nouveau. Un compte dont l’adresse n’est pas confirmée est supprimé 7 jours après le dernier message que nous avons envoyé pour ce compte."
   },
   "rights": {
     "title": "Vos droits",

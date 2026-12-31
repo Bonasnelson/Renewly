@@ -33,7 +33,7 @@
   },
   "keep": {
     "title": "How long",
-    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications, account activity and the record of what your rules did are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again. An account whose address is never confirmed stays until you ask us to delete it, at the address above."
+    "body": "Your data is kept until you delete your account. A copy you choose to keep on your device stays in that browser until you turn it off or sign out. Notifications, account activity and the record of what your rules did are deleted after 12 months, technical records of messages and faults after 30 days. Deleting the account removes it and what is stored in it at once; backups expire within 30 days. A random number of the deleted account is kept for 60 days, so that a restored backup deletes it again. An account whose address is not confirmed is deleted 7 days after the last message we sent for it."
   },
   "rights": {
     "title": "Your rights",

@@ -286,7 +286,7 @@ Gmail allows about 500 messages a day, may lock an account it finds suspicious, 
 
 5. [**URL Configuration**](https://supabase.com/dashboard/project/_/auth/url-configuration): **Site URL** is the address the links in the messages open. Live project: the live address. Test project: the preview address. No final slash. The app asks for no other redirect address, so **Redirect URLs** needs no entry.
 6. [**Providers**](https://supabase.com/dashboard/project/_/auth/providers), **Email**: set **Minimum password length** to `10`, turn on **Secure password change** and **Require current password when updating**, and turn **Confirm email** on **in the same save** as the Email switch, or before it. Email on without confirmation would let anyone create an account on someone else's address. The two password switches limit what someone at a signed-in browser can do by calling Supabase directly: a change then needs the current password, or a sign-in in the last 24 hours. A session that began with an emailed link does not need the current password, so password reset keeps working. (Labels and behaviour read in Supabase's source, not tried.)
-7. [**Rate Limits**](https://supabase.com/dashboard/project/_/auth/rate-limits): with custom SMTP the limit is 30 messages an hour, for all users together. Leave it, and leave the minimum interval per user.
+7. [**Rate Limits**](https://supabase.com/dashboard/project/_/auth/rate-limits): with custom SMTP the limit on **sending emails** is 30 an hour, for all users together. Leave it (Gmail's daily limit is lower than a higher figure would allow), and leave **Minimum interval per user**. The limits counted per address are raised in step 14.
 8. Keep **Bot and Abuse Protection** off for now.
 
 ### Turnstile, then the release, then CAPTCHA
@@ -296,6 +296,15 @@ Gmail allows about 500 messages a day, may lock an account it finds suspicious, 
 11. Release the version with the email forms (or redeploy: the key is read at build time). Check that the widget shows on the sign-up, sign-in and forgot-password screens. Supabase ignores its answer while CAPTCHA is off.
 12. Only now, [**Bot and Abuse Protection**](https://supabase.com/dashboard/project/_/auth/protection): **Enable CAPTCHA protection**, choose **Cloudflare Turnstile**, paste the **Secret key**, **Save**. Turning it on before step 11 stops every password sign-in. It does not affect Google sign-in. The secret key goes nowhere else.
 13. **Check** with a real address on a phone: sign up, open the link, confirm, sign in, sign out, reset the password, sign in again. Then sign in with Google. If password sign-in fails with the widget on screen, turn CAPTCHA off and report it. Then run `node --env-file=.env.local scripts/check-signup.mjs --email` (section 7).
+14. Only after step 12, [**Rate Limits**](https://supabase.com/dashboard/project/_/auth/rate-limits) ([guide](https://supabase.com/docs/guides/auth/rate-limits)). The app's server calls Supabase for everyone, so a limit counted per IP address is shared by the people that server is answering. When one is used up, everyone is told to wait. Suggested values, not measured on this app; each is a number of requests in 5 minutes:
+
+    | Setting | Default | Suggested | Used by |
+    |---|---|---|---|
+    | Rate limit for sign-ins (PKCE flow, passwords, ID token) and token refreshes | 150 | 600 | Password and Google sign-in, and keeping people signed in |
+    | Rate limit for sign-ups (email/phone), sign-ins (OTP, magic link), recovery, resends and user updates | 30 | 150 | Sign-up, "Forgot password", setting a password |
+    | Rate limit for token verifications | 30 | 100 | Opening a confirmation or reset link |
+
+    Two things to know first. A higher limit is also higher for one outside address that calls Supabase directly: CAPTCHA guards sign-up, password sign-in and reset, but not link checks or token refreshes, so raise no further than the traffic needs. And Supabase lets about 30 requests arrive at once whatever the rate, so a sudden crowd can still be told to wait. **Enable IP address forwarding** stays off: it needs a secret key in the app's requests, which the app does not send.
 
 A version released without the site key, to any project that has CAPTCHA on, cannot sign in by password. Switch CAPTCHA off first when you go back to an older release.
 
@@ -334,7 +343,8 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
      ('20270113000000_attachments', to_regclass('public.documents') is not null),
      ('20270114000000_sign_out_log_limit', exists (select from pg_proc where oid = to_regprocedure('public.sign_out_everywhere()') and strpos(prosrc, 'interval') > 0)),
      ('20270115000000_reminder_moves', to_regprocedure('private.free_moved_reminders()') is not null),
-     ('20270116000000_undo_keeps_terms', to_regprocedure('private.restore_terms()') is not null)
+     ('20270116000000_undo_keeps_terms', to_regprocedure('private.restore_terms()') is not null),
+     ('20270117000000_unconfirmed_accounts', to_regprocedure('private.forget_unconfirmed()') is not null)
    ) as markers (file, ran)
    order by file;
    ```
@@ -361,11 +371,12 @@ For a project that holds the first version, or only part of it. The 1.1 and 2.0 
    | `20270114` | Signing out everywhere is logged once a minute at most | A function only |
    | `20270115` | A moved reminder comes back for a new date; a sent one is not repeated | Two triggers and a function. Changes no row |
    | `20270116` | Undo brings back an introductory price and a pending cancellation | One column and two triggers. Changes no row |
+   | `20270117` | Unconfirmed accounts are deleted after 7 days, one new scheduled job | Changes no row when run. From the next night, the job deletes every account never confirmed for 7 days, including ones already there |
 
-   No file deletes a row, a table or a column. Value checks and functions that are dropped are created again in the same file. From then on, account activity and rule history older than 12 months are removed by a scheduled job.
+   No file deletes a row, a table or a column when it is run. Value checks and functions that are dropped are created again in the same file. From then on, scheduled jobs remove account activity and rule history older than 12 months, and accounts whose address was not confirmed within 7 days of the last message sent for them. Only a backup brings those back.
 
 4. **Check** in the SQL editor:
-   - `select jobname from cron.job where jobname like 'renewly-%';` lists six jobs, among them `renewly-intro-prices`, `renewly-forget-account-events` and `renewly-sweep-documents`.
+   - `select jobname from cron.job where jobname like 'renewly-%';` lists seven jobs, among them `renewly-forget-unconfirmed`, `renewly-intro-prices`, `renewly-forget-account-events` and `renewly-sweep-documents`.
    - `select (select count(*) from public.items where cost is not null), (select count(distinct item_id) from public.price_changes);` gives the same number twice, if run right after step 3.
 5. **Push function.** `npx supabase functions deploy send-push --project-ref <project ref>`. Its texts changed, and it now sends one message for several reminders.
 6. **App.** Release the code (section 7). Then `https://<your site>/api/health` answers `{"status":"ok"}`, an item can be added and edited, a test message from Settings reaches your phone, and **Settings > Account activity** shows your next sign-in.
@@ -384,8 +395,8 @@ None of this has been tried on a real project.
 For the owner, in this order. A step is done when its check holds.
 
 1. **Database password.** In Supabase, reset the live project's database password, in the project's database settings (label unverified). Do the same in the test project if its password was ever written anywhere but your password manager. Save the new one there. The app does not use it. **Check:** `https://<your site>/api/health` still answers with `"status":"ok"`. Step 6 proves the new password.
-2. **Database files.** "Release 1.1 and 2.0" above, steps 1 to 3. They run `20270113` to `20270116`, and in the test project every older file it lacks. **Check:** the query of step 3 shows no `MISSING`.
+2. **Database files.** "Release 1.1 and 2.0" above, steps 1 to 3. They run `20270113` to `20270117`, and in the test project every older file it lacks. **Check:** the query of step 3 shows no `MISSING`.
 3. **Push function.** Step 5 there. **Check:** the command ends without an error, and `select name from vault.secrets;` lists `send_push_url` and `send_push_secret` (if not: section 9, step 6).
 4. **Variables in Vercel** (section 5). Set `PRIVACY_CONTACT_EMAIL`. Keep `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (section 9, step 4). If Vercel's Supabase integration is connected, disconnect it, and remove every variable that is not in the table under "Variables". Disconnecting may also remove variables it added (unverified), so look at them again before you redeploy. **Check:** after the redeploy, `/en/privacy` shows the contact address, sign-in works and Settings offers notifications.
-5. **Checks.** "Release 1.1 and 2.0", steps 4, 6 and 7. On a phone, turn on notifications in Settings and send a test. **Check:** six jobs are listed, `/api/health` answers `{"status":"ok","storage":"ok"}`, the message arrives and the three file checks hold.
+5. **Checks.** "Release 1.1 and 2.0", steps 4, 6 and 7. On a phone, turn on notifications in Settings and send a test. **Check:** seven jobs are listed, `/api/health` answers `{"status":"ok","storage":"ok"}`, the message arrives and the three file checks hold.
 6. **Backups** (section 8): the key pair, both jobs with the new password in `DB_URL`, and one restore into an empty project. **Check:** both jobs pass when started by hand, and the restored copy holds your items. The privacy page says that GitHub stores encrypted backups. Until this step holds, that is not true: finish it, or change the text in `messages/en/privacy.json` and `messages/fr/privacy.json`.
